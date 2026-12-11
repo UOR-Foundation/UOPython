@@ -7,6 +7,7 @@
 \importmodule{Lifted}
 \importmodule{Loops}
 \importmodule{Classes}
+\importmodule{Instances}
 \title{Text application model}
 \begin{semanticmodule}
 definition{

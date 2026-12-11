@@ -48,3 +48,5 @@ with no violation.
 | R3 | the lifted property `Meter.left` subtracts the wrong way | `proof.rejected` on 14 vectors: 3 of `left`, and 11 of `can`, `record` and `drain`, which read it (`UP-13`) |
 | | every sampled input of a lifted function skips its loop or comprehension (`range(n - 5000)`, a filter nothing passes), so its vectors check nothing about the body | the lift itself: `vectors: no sampled input CPython answered enters the loop`, held by `tests/test_loops.py` (`test_a_loop_no_vector_enters_is_refused`) |
 | R3 | the lifted `SourcePreferences.get_proposals` (ANIMA) keeps every proposal whose `status` is truthy, not only `pending` ones | `proof.rejected` on 2 of its 3 CPython vectors |
+| R3 | the lifted `Registry.has` (`model/instances.py`) looks for the key in the history, not the actions | `proof.rejected` on the 3 of 8 vectors whose key is held (`UP-14`) |
+| R3 | the lifted `Registry.last` answers the first instance, not the last | `proof.rejected` on 6 of 8 vectors (`UP-14`) |

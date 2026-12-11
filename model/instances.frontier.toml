@@ -1,0 +1,108 @@
+# The lift register, written by uopython from instances.py: every function by the
+# kappa of its question (module path, qualified name and its ast). A lifted
+# kappa is a claim Lean's kernel checked against CPython's answers; a later
+# run that decides it unlifted is a regression. [lift] counts the functions
+# by table, and each [[construct]] row is what stops the functions it counts,
+# the one that stops the most first: the work queue.
+
+# Honesty report: 10 of 12 functions are lifted; 2
+# are residue, 0 foreign and 0 effect rows.
+# Residue by cause:
+#   form: 2
+
+spec = "uopython/register/1"
+
+[lift]
+functions = 12
+lifted = 10
+residue = 2
+foreign = 0
+effect = 0
+
+[[construct]]
+construct = "form outside the lift: an instance is opaque: it is held, counted, keyed and tested against None, never compared, inspected or taken for a truth"
+cause = "form"
+functions = 2
+
+[[residue]]
+kappa = "af099fee13b8d86028c4d439130161659d5994f73ca3894ec48d2289bb139684"
+function = "instances.py::Registry.active"
+source = "instances.py:57"
+reason = "form"
+detail = "form outside the lift: an instance is opaque: it is held, counted, keyed and tested against None, never compared, inspected or taken for a truth"
+
+[[residue]]
+kappa = "6c863a61c7026471c3d29168c67cb70e4bbce9f835d7bd78dd8acd079d428572"
+function = "instances.py::Registry.same"
+source = "instances.py:54"
+reason = "form"
+detail = "form outside the lift: an instance is opaque: it is held, counted, keyed and tested against None, never compared, inspected or taken for a truth"
+
+[[lifted]]
+kappa = "238b1a10204bbaa1778b478568d3361f73cd2c4311b13b60709a989a5106ecf6"
+function = "instances.py::Action.__init__"
+source = "instances.py:10"
+definition = "Lifted::py_instances_py_Action_init"
+
+[[lifted]]
+kappa = "cd56b50650cbcc7ed22aeda1b52109eaba63f1a088655bae3a4b93fbfa998ac0"
+function = "instances.py::Registry.__init__"
+source = "instances.py:15"
+definition = "Lifted::py_instances_py_Registry_init"
+divergence = "instances of the project's classes are opaque to the lift, and the vectors sample them as plain values; the vectors cover only inputs CPython answered"
+
+[[lifted]]
+kappa = "99b9c6e1f247e990aeb006b39e3d7d4d53f8c01563873440736343a1a7c71f69"
+function = "instances.py::Registry.count"
+source = "instances.py:26"
+definition = "Lifted::py_instances_py_Registry_count"
+divergence = "instances of the project's classes are opaque to the lift, and the vectors sample them as plain values; the vectors cover only inputs CPython answered"
+
+[[lifted]]
+kappa = "18a7d213fa4b4fc9c743efdd747ae3a9fc7236625da1c1481c1f2874a7a8c516"
+function = "instances.py::Registry.find"
+source = "instances.py:40"
+definition = "Lifted::py_instances_py_Registry_find"
+divergence = "instances of the project's classes are opaque to the lift, and the vectors sample them as plain values; the vectors cover only inputs CPython answered"
+
+[[lifted]]
+kappa = "b7f79c5f5a7e553744ae3c4cc6471e7361d7dd814d8993751058225ddcbf66fe"
+function = "instances.py::Registry.get"
+source = "instances.py:20"
+definition = "Lifted::py_instances_py_Registry_get"
+divergence = "instances of the project's classes are opaque to the lift, and the vectors sample them as plain values; the vectors cover only inputs CPython answered"
+
+[[lifted]]
+kappa = "34771a059787229faf7c6e150b57d3d71cbe95cfd3a6a09b27052a3a6f12fec9"
+function = "instances.py::Registry.has"
+source = "instances.py:23"
+definition = "Lifted::py_instances_py_Registry_has"
+divergence = "instances of the project's classes are opaque to the lift, and the vectors sample them as plain values; the vectors cover only inputs CPython answered"
+
+[[lifted]]
+kappa = "85b62c28b85deb8fee6d689c860d50103b7734aff97f3211bb176552e8cb17cb"
+function = "instances.py::Registry.last"
+source = "instances.py:32"
+definition = "Lifted::py_instances_py_Registry_last"
+divergence = "d[k] and l[i] answer None where Python raises KeyError or IndexError; instances of the project's classes are opaque to the lift, and the vectors sample them as plain values; the vectors cover only inputs CPython answered"
+
+[[lifted]]
+kappa = "a0dd0179d4f82ebcd44daa9b69ea97e3c0c49be7630f1b00c9abfa8dde08e3a1"
+function = "instances.py::Registry.names"
+source = "instances.py:29"
+definition = "Lifted::py_instances_py_Registry_names"
+divergence = "instances of the project's classes are opaque to the lift, and the vectors sample them as plain values; the vectors cover only inputs CPython answered"
+
+[[lifted]]
+kappa = "81597db600f3d8285df9d4af7ec5757841d30d14d43a35c8526989e05b3db38c"
+function = "instances.py::Registry.owned"
+source = "instances.py:37"
+definition = "Lifted::py_instances_py_Registry_owned"
+divergence = "instances of the project's classes are opaque to the lift, and the vectors sample them as plain values; the vectors cover only inputs CPython answered"
+
+[[lifted]]
+kappa = "9a9e59647228d9613a8965b43efcd6b7521eb834c1365dc148e3e0197197a7d7"
+function = "instances.py::Registry.second"
+source = "instances.py:46"
+definition = "Lifted::py_instances_py_Registry_second"
+divergence = "instances of the project's classes are opaque to the lift, and the vectors sample them as plain values; the vectors cover only inputs CPython answered"

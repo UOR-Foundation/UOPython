@@ -21,6 +21,10 @@ A class's record holds its annotated fields (a dataclass's) and the fields __ini
 annotation, a typed parameter or a plain literal; a field of any other kind is left out, and a method
 that reads it is refused. A @property is a getter over the record, read as self.name.
 
+An instance of one of the tree's own classes is opaque: Optional[C], Dict[str, C] and List[C] are held,
+counted, keyed, indexed and iterated, and an instance is returned or tested against None. Anything that
+compares one, takes its truth or reads inside it is refused; the vectors sample instances as plain values.
+
 A loop is lifted only when it is bounded. A for over a list, a dict, a str, items(), keys(), values(),
 enumerate() or range() becomes a definition that recurses structurally over the iterated value and
 carries the names the body changes in a record; break, continue and return inside it are flags of
@@ -48,8 +52,17 @@ EFFECTS = {"open": "Fs", "print": "Stdout", "input": "Stdin", "os": "Os", "sys":
            "smtplib": "Net", "tempfile": "Fs", "glob": "Fs", "pickle": "Fs", "json": "Codec"}
 
 INT, BOOL, STR, VAL = "Int", "Bool", "Str", "Val"
-LEX_TYPE = {INT: "PyInt::Value", BOOL: "Bool", STR: "(List Nat)", VAL: "PyValue::Value"}
+# An instance of one of the project's own classes, or None (OBJ), and a str-keyed dict or a list of them. They are PyValues the
+# lift never looks inside: it holds, counts, keys, indexes and iterates them and tests an instance against None, nothing else.
+OBJ, DOBJ, LOBJ = "Obj", "DictObj", "ListObj"
+OPAQUE = {OBJ, DOBJ, LOBJ}
+PV = {VAL} | OPAQUE
+LEX_TYPE = {INT: "PyInt::Value", BOOL: "Bool", STR: "(List Nat)", VAL: "PyValue::Value", OBJ: "PyValue::Value", DOBJ: "PyValue::Value",
+            LOBJ: "PyValue::Value"}
 NONE = "(PyValue::none)"
+KNOWN = set()   # the names of the classes of the tree being lifted, written by collect
+IS_OPAQUE = "an instance is opaque: it is held, counted, keyed and tested against None, never compared, inspected or taken for a truth"
+SAMPLED_PLAIN = "instances of the project's classes are opaque to the lift, and the vectors sample them as plain values"
 
 
 class Refuse(Exception):
@@ -76,6 +89,11 @@ def ann_type(a):
     s = ast.unparse(a)
     if s in ("int", "bool", "str"):
         return {"int": INT, "bool": BOOL, "str": STR}[s]
+    q = s.replace("'", "").replace('"', "").replace("typing.", "")
+    for pattern, t in ((r"(\w+)", OBJ), (r"Optional\[(\w+)\]", OBJ), (r"(?:Dict|dict)\[str, *(\w+)\]", DOBJ), (r"(?:List|list)\[(\w+)\]", LOBJ)):
+        m = re.fullmatch(pattern, q)
+        if m and m.group(1) in KNOWN:
+            return t
     if re.match(r"^(typing\.)?(Dict|dict|List|list|Any|Optional)\b", s):
         names = set(re.findall(r"[A-Za-z_][A-Za-z_0-9]*", s)) - {"typing"}
         outside = sorted(names - {"Dict", "dict", "List", "list", "Any", "Optional", "None", "str", "int", "bool"})
@@ -284,11 +302,13 @@ def holds(v):
 
 
 def typed_text(v, t):
-    return pv_text(v) if t == VAL else value_text(v)
+    return pv_text(v) if t in PV else value_text(v)
 
 
 def box(text, t):
-    """The PyValue of a typed term."""
+    """The PyValue of a typed term, to be used as a plain value: an opaque one is refused."""
+    if t in OPAQUE:
+        raise Refuse("form", "form outside the lift: " + IS_OPAQUE)
     return {INT: f"(PyValue::ofInt {text})", STR: f"(PyValue::ofStr {text})", BOOL: f"(PyValue::ofBool {text})"}.get(t, text)
 
 
@@ -305,7 +325,7 @@ def equal_text(a, b, t):
         return f"(PyInt::eq {a} {b})"
     if t == STR:
         return f"(PyStr::eq {a} {b})"
-    if t == VAL:
+    if t in PV:
         return f"(PyValue::eq {a} {b})"
     return f"(({a} && {b}) || ((not {a}) && (not {b})))"
 
@@ -317,6 +337,11 @@ class Lifter:
     def __init__(self, fn, lifted):
         self.fn, self.lifted = fn, lifted
         self.ctx = FnCtx(self)
+
+    def read(self, value):
+        if value[1] in OPAQUE:
+            self.fn.divergence.add(SAMPLED_PLAIN)
+        return value
 
     def expr(self, e, env):
         """Translate e under env (name -> (LexLean text, type)). Returns (text, type)."""
@@ -335,7 +360,7 @@ class Lifter:
             raise Refuse("type", f"type outside the lift: {type(v).__name__} literal")
         if isinstance(e, ast.Attribute) and isinstance(e.value, ast.Name) and e.value.id == self.fn.receiver:
             if "__state__" in env and e.attr in env["__state__"]:
-                return env["__state__"][e.attr]
+                return self.read(env["__state__"][e.attr])
             getter = self.lifted.get(f"{self.fn.cls}.{e.attr}")
             if getter and getter.decorator == "property":
                 self.fn.callees.add(getter.key)
@@ -347,7 +372,7 @@ class Lifter:
             if e.id == self.fn.receiver:
                 raise Refuse("state", f"state outside the lift: uses {e.id} as a value")
             if e.id in env:
-                return env[e.id]
+                return self.read(env[e.id])
             if e.id in self.lifted and not self.lifted[e.id].params and not self.lifted[e.id].state:
                 return self.call_text(e.id, [], env), self.lifted[e.id].rtype
             raise Refuse("name", f"name outside the lift: {e.id}")
@@ -423,8 +448,7 @@ class Lifter:
             c, tc = self.expr(e.test, env)
             a, ta = self.expr(e.body, env)
             b, tb = self.expr(e.orelse, env)
-            if ta != tb:
-                a, b, ta = box(a, ta), box(b, tb), VAL
+            a, b, ta = merge(a, ta, b, tb)
             return f"(if {self.truth(c, tc)} then {a} else {b})", ta
         if isinstance(e, ast.Call):
             return self.call(e, env)
@@ -450,9 +474,15 @@ class Lifter:
                 raise Refuse("form", "form outside the lift: a slice")
             base, tb = self.expr(e.value, env)
             key, tk = self.expr(e.slice, env)
-            if tb != VAL:
+            if tb not in (VAL, DOBJ, LOBJ):
                 raise Refuse("form", f"form outside the lift: subscript of {tb.lower()}")
             self.fn.divergence.add("d[k] and l[i] answer None where Python raises KeyError or IndexError")
+            if tb == DOBJ and tk == STR:
+                return f"(PyValue::get {base} {key})", OBJ
+            if tb == LOBJ and tk == INT:
+                return f"(PyValue::index {base} {key})", OBJ
+            if tb != VAL:
+                raise Refuse("type", "type outside the lift: a dict of instances read by other than a str, or a list of them by other than an int")
             if tk == STR:
                 return f"(PyValue::get {base} {key})", VAL
             if tk == INT:
@@ -500,6 +530,12 @@ class Lifter:
             fobj = ast.Name(id=key, ctx=ast.Load())
         if isinstance(fobj, ast.Attribute):
             recv, tr = self.expr(fobj.value, env)
+            if tr == DOBJ and fobj.attr == "get" and (len(e.args) == 1 or (len(e.args) == 2 and isinstance(e.args[1], ast.Constant)
+                                                                           and e.args[1].value is None)):
+                key, tk = self.expr(e.args[0], env)
+                if tk != STR:
+                    raise Refuse("type", "type outside the lift: a .get key other than str")
+                return f"(PyValue::getOr {recv} {key} {NONE})", OBJ
             if tr == VAL and fobj.attr == "get" and len(e.args) in (1, 2):
                 key, tk = self.expr(e.args[0], env)
                 if tk != STR:
@@ -532,7 +568,7 @@ class Lifter:
             return self.truth(*args[0]), BOOL
         if f == "len" and len(args) == 1 and args[0][1] == STR:
             return f"(PyStr::len {args[0][0]})", INT
-        if f == "len" and len(args) == 1 and args[0][1] == VAL:
+        if f == "len" and len(args) == 1 and args[0][1] in (VAL, DOBJ, LOBJ):
             return f"(PyValue::len {args[0][0]})", INT
         if f == "str" and len(args) == 1 and args[0][1] in (INT, STR):
             return (f"(PyStr::ofInt {args[0][0]})" if args[0][1] == INT else args[0][0]), STR
@@ -544,7 +580,7 @@ class Lifter:
             for (a, t), p in zip(args, g.params):
                 if t != g.ptypes[p] and g.ptypes[p] != VAL:
                     raise Refuse("type", f"type outside the lift: {f} takes {g.ptypes[p]} for {p}")
-                texts.append(box(a, t) if g.ptypes[p] == VAL else a)
+                texts.append(box(a, t) if g.ptypes[p] == VAL and t != VAL else a)
             self.fn.callees.add(f)
             return self.call_text(f, texts, env), g.rtype
         if f == self.fn.key:
@@ -567,8 +603,10 @@ class Lifter:
             return text
         if t == STR:
             return f"(PyStr::truthy {text})"
-        if t == VAL:
+        if t in (VAL, DOBJ, LOBJ):
             return f"(PyValue::truthy {text})"
+        if t != INT:
+            raise Refuse("form", "form outside the lift: " + IS_OPAQUE)
         return f"(not (PyInt::eq {text} (PyInt::lit 0)))"
 
     @staticmethod
@@ -577,8 +615,13 @@ class Lifter:
         if o in ("Is", "IsNot"):
             if b != NONE:
                 raise Refuse("form", f"form outside the lift: {o} other than against None")
-            c = f"(PyValue::isNone {box(a, ta)})"
+            c = f"(PyValue::isNone {a if ta in OPAQUE else box(a, ta)})"
             return c if o == "Is" else f"(not {c})"
+        if o in ("In", "NotIn") and tb == DOBJ and ta == STR:
+            c = f"(PyValue::hasKey {b} {a})"
+            return c if o == "In" else f"(not {c})"
+        if ta in OPAQUE or tb in OPAQUE:
+            raise Refuse("form", "form outside the lift: " + IS_OPAQUE)
         if o in ("In", "NotIn") and tb == VAL:
             c = f"(PyValue::contains {b} {box(a, ta)})"
             return c if o == "In" else f"(not {c})"
@@ -634,6 +677,7 @@ class Lifter:
                 value = (ast.BinOp(left=ast.Attribute(value=target.value, attr=target.attr, ctx=ast.Load()), op=s.op, right=s.value)
                          if isinstance(s, ast.AugAssign) else s.value)
                 text, t = self.expr(value, env)
+                t = settle(value, t, st[target.attr][1])
                 if t != st[target.attr][1]:
                     raise Refuse("type", f"type outside the lift: {target.attr} holds {st[target.attr][1]}, assigned {t}")
                 return self.block(rest, {**env, "__state__": {**st, target.attr: (text, t)}})
@@ -657,6 +701,8 @@ class Lifter:
                     raise Refuse("form", "form outside the lift: declaration without value")
                 value = s.value
             text, t = self.expr(value, env)
+            if isinstance(s, ast.AnnAssign):
+                t = settle(value, t, ann_type(s.annotation))
             if isinstance(s, ast.AnnAssign) and ann_type(s.annotation) == VAL and t != VAL:
                 text, t = box(text, t), VAL
             if isinstance(s, ast.AnnAssign) and ann_type(s.annotation) != t:
@@ -697,6 +743,10 @@ class Lifter:
         text, t = self.expr(e, env)
         if t == STR:
             return f"(PyValue::chars {text})", lambda h: (f"(PyValue::asStr {h})", STR)
+        if t == DOBJ:
+            return f"(PyValue::keys {text})", lambda h: (f"(PyValue::asStr {h})", STR)
+        if t == LOBJ:
+            return f"(PyValue::iter {text})", lambda h: (h, OBJ)
         if t == VAL:
             self.fn.divergence.add("a for over a value that is not a list, a dict or a str runs no iteration where Python raises TypeError")
             return f"(PyValue::iter {text})", lambda h: (h, VAL)
@@ -727,15 +777,17 @@ class Lifter:
         if (isinstance(it, ast.Call) and not it.keywords and not it.args and isinstance(it.func, ast.Attribute)
                 and it.func.attr in ("items", "keys", "values")):
             base, tb = self.expr(it.func.value, env)
-            if tb != VAL:
+            if tb not in (VAL, DOBJ):
                 raise Refuse("call", f"call outside the lift: {ast.unparse(it.func)[:60]}")
-            self.fn.divergence.add("items(), keys() and values() of a value that is not a dict are empty where Python raises AttributeError")
+            held = OBJ if tb == DOBJ else VAL
+            if tb == VAL:
+                self.fn.divergence.add("items(), keys() and values() of a value that is not a dict are empty where Python raises AttributeError")
             if it.func.attr == "items":
                 k, v = names(2)
-                return f"(PyValue::items {base})", {k: (f"(PyValue::asStr (PyValue::at {h} 0))", STR), v: (f"(PyValue::at {h} 1)", VAL)}
+                return f"(PyValue::items {base})", {k: (f"(PyValue::asStr (PyValue::at {h} 0))", STR), v: (f"(PyValue::at {h} 1)", held)}
             if it.func.attr == "keys":
                 return f"(PyValue::keys {base})", {names(1)[0]: (f"(PyValue::asStr {h})", STR)}
-            return f"(PyValue::values {base})", {names(1)[0]: (h, VAL)}
+            return f"(PyValue::values {base})", {names(1)[0]: (h, held)}
         src, elem = self.iterable(it, env)
         return src, {names(1)[0]: elem(h)}
 
@@ -825,7 +877,7 @@ class Lifter:
                 body, _ = self.block(s.body, henv)
             finally:
                 self.ctx = saved
-            ret = None if not ctx.ret_types else ctx.ret_types.pop() if len(ctx.ret_types) == 1 else VAL
+            ret = None if not ctx.ret_types else ctx.ret_types.pop() if len(ctx.ret_types) == 1 else OBJ if ctx.ret_types & OPAQUE else VAL
             seen = {"brk": ctx.used_brk, "done": ctx.used_ret, "ret": ret, "fresh": shape["fresh"] & ctx.fresh}
             if seen == shape:
                 break
@@ -862,7 +914,7 @@ class Lifter:
                                rec, ", ".join("{name: %s, type: %s}" % (f, LEX_TYPE[t]) for f, t in fields))
                            + "\ndefinition{\n  name: %s,\n  parameters: [%s],\n  result: %s,\n  body: %s,\n  recursive_argument: %s\n}\n" % (
                                name, sig, rec, text, arg)))
-        zero = {INT: lit_int(0), STR: "(nil Nat)", BOOL: "false", VAL: NONE}
+        zero = {INT: lit_int(0), STR: "(nil Nat)", BOOL: "false", VAL: NONE, OBJ: NONE, DOBJ: NONE, LOBJ: NONE}
         init = ([f"c_{lex_name(n)} := {env[n][0]}" for n in carried] + [f"s_{lex_name(f)} := {state[f][0]}" for f in state_w]
                 + (["brk := false"] if shape["brk"] else []) + (["done := false"] if shape["done"] else [])
                 + ([f"ret := {zero[shape['ret']]}"] if shape["ret"] else []))
@@ -935,7 +987,7 @@ class LoopCtx:
             return self.record(env, done="true")
         self.ret_types.add(value[1])
         want = self.shape["ret"]
-        text = box(*value) if want == VAL else value[0]
+        text = box(*value) if want == VAL and value[1] != VAL else value[0]
         if want is not None and want != VAL and value[1] != want:
             text = "(project loop_acc ret)"
         return self.record(env, done="true", ret=text)
@@ -967,10 +1019,21 @@ def changed_in_place(n):
     return set()
 
 
+def settle(value, t, want):
+    """The type of a plain literal stored where an opaque value is declared: None as an instance, {} and [] as empty containers."""
+    if want in OPAQUE and t == VAL and ((isinstance(value, ast.Constant) and value.value is None and want == OBJ)
+                                        or (isinstance(value, ast.Dict) and not value.keys and want == DOBJ)
+                                        or (isinstance(value, ast.List) and not value.elts and want == LOBJ)):
+        return want
+    return t
+
+
 def merge(a, ta, b, tb):
-    """Two paths as one type: alike, or both as PyValue."""
+    """Two paths as one type: alike, or both as PyValue; None beside an instance is an instance."""
     if ta == tb:
         return a, b, ta
+    if (ta == OBJ and tb == VAL and b == NONE) or (tb == OBJ and ta == VAL and a == NONE):
+        return a, b, OBJ
     if "Loop" in (ta, tb) or ta.startswith("State:") or tb.startswith("State:"):
         raise Refuse("type", "type outside the lift: paths return different types")
     return box(a, ta), box(b, tb), VAL
@@ -1028,6 +1091,10 @@ def samples(fn, n, seed):
     lists = [["a", None, "ab", keys[0], "", "a", None, 0, "b"], [], [{k: keys[0] for k in keys}, {k: keys[-1] for k in keys}, full],
              ["a", "ab", "a"], [1, 2, 3], [None, 0, True, "ab"], ["", "a"], [full, {}],
              [[1], [], ["a"]], [-1, 7], [keys[0], "hello", keys[0]], ["", ""], [{k: "x" for k in keys}, full], [3]]
+    objs = [{"id": 1}, {"id": 2, "name": "x"}, {}]
+    fixed[OBJ] = [objs[0], None, objs[1], objs[2]]
+    fixed[DOBJ] = [{"ab": objs[0], "a": objs[1], "": objs[2]}, {}, {"a": objs[0]}, {"hello": objs[2], "b": objs[0], keys[0]: objs[1]}]
+    fixed[LOBJ] = [[objs[0], objs[1], objs[2]], [], [objs[1]], [objs[2], objs[0]]]
     out, seen = [], set()
 
     def one(t, i, hint=None):
@@ -1037,6 +1104,8 @@ def samples(fn, n, seed):
             return fixed[t][i]
         if t == VAL:
             return rnd.choice(pool)
+        if t in OPAQUE:
+            return rnd.choice(fixed[t])
         if t == BOOL:
             return rnd.choice([True, False])
         if t == STR:
@@ -1047,7 +1116,8 @@ def samples(fn, n, seed):
     def distinct(t):
         """A value no other parameter or field of this round holds, so a swap of two of them shows."""
         k = next(counter)
-        return {INT: k + 1, STR: f"s{k}", BOOL: k % 2 == 0, VAL: {keys[0]: k}}[t]
+        return {INT: k + 1, STR: f"s{k}", BOOL: k % 2 == 0, VAL: {keys[0]: k}, OBJ: {"id": k}, DOBJ: {f"s{k}": {"id": k}, "a": {"id": -k}},
+                LOBJ: [{"id": k}, {"id": -k}]}[t]
     for i in range(n * 8):
         if i == 1:
             args = tuple(distinct(fn.ptypes[p]) for p in fn.params)
@@ -1179,6 +1249,12 @@ def collect(root):
     files = [root] if root.is_file() else sorted(p for p in root.rglob("*.py")
                                                   if not any(x in p.parts for x in (".venv", "venv", "node_modules", "__pycache__", ".git")))
     used, classes, modules, rows = set(), {}, [], []
+    KNOWN.clear()
+    for path in files:
+        try:
+            KNOWN.update(n.name for n in ast.parse(path.read_text(encoding="utf-8", errors="replace")).body if isinstance(n, ast.ClassDef))
+        except SyntaxError:
+            pass
     for path in files:
         rel = path.name if root.is_file() else path.relative_to(root).as_posix()
         try:
@@ -1307,6 +1383,8 @@ def lift_tree(root, vectors=8, excluded=None):
                     body, t = Lifter(fn, lifted).block(fn.node.body, env0)
                     if fn.rtype == VAL and t in (INT, STR, BOOL):
                         body, t = box(body, t), VAL
+                    if fn.rtype in OPAQUE and t == VAL and body == NONE:
+                        t = fn.rtype
                     if fn.rtype is not None and fn.rtype != t:
                         raise Refuse("type", f"type outside the lift: annotated {fn.rtype}, returns {t}")
                     fn.rtype, fn.body = t, body
@@ -1329,10 +1407,10 @@ def lift_tree(root, vectors=8, excluded=None):
                 except Exception:
                     continue
                 if fn.mutates:
-                    if any((not holds(r[f])) if t == VAL else type_of(r[f]) != t for f, t in fn.state["fields"].items()):
+                    if any((not holds(r[f])) if t in PV else type_of(r[f]) != t for f, t in fn.state["fields"].items()):
                         bad = "type outside the lift: a field left with another type"
                         break
-                elif (not holds(r)) if fn.rtype == VAL else type_of(r) != fn.rtype:
+                elif (not holds(r)) if fn.rtype in PV else type_of(r) != fn.rtype:
                     bad = f"type outside the lift: CPython returned {type(r).__name__} where the lift infers {fn.rtype}"
                     break
                 vecs.append((args, r))

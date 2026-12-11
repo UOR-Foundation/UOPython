@@ -40,6 +40,7 @@ npx prism-code build                  # writes app/.prism/build/uopython.holo an
 | Register | `frontier.toml` | Every function by the BLAKE3 kappa of its question: lifted, residue, foreign or effect, with ranked constructs. |
 | Loops | `model/loops.py`, `app/src/Loops.lex.tex`, `model/loops.frontier.toml` | Each admitted loop form once, lifted and held to CPython (`UP-12`), and one `while` with no derived measure, recorded as refused. |
 | Classes | `model/classes.py`, `app/src/Classes.lex.tex`, `model/classes.frontier.toml` | A dataclass and a class whose fields `__init__` sets, as records; properties as getters; transitions (`UP-13`); and one method over a field the record cannot hold, recorded as refused. |
+| Instances | `model/instances.py`, `app/src/Instances.lex.tex`, `model/instances.frontier.toml` | Instances of the project's own classes as opaque values: held, counted, keyed, indexed, iterated and tested against `None` (`UP-14`); two methods that compare one or take its truth, recorded as refused. |
 | Self-lift | `app/src/Lifted.lex.tex` | The lift applied to UOPython's own source (`UP-09`). |
 
 ## The route table
@@ -77,6 +78,13 @@ A class's record holds its annotated fields (a dataclass's) and the fields
 refused. A `@property` is a getter over the record, read as `self.name`; a
 method that writes fields is a transition to the next record.
 
+An instance of one of the project's own classes is an opaque value (`UP-14`):
+`Optional[Action]`, `Dict[str, Action]` and `List[Action]` are held, counted,
+keyed, indexed and iterated, and an instance is returned or tested against
+`None`. Comparing one, taking its truth, reading inside it or storing it in a
+plain dict or list is refused. The vectors sample instances as plain values,
+and the register says so on every row that reads one.
+
 A loop is lifted only when it is bounded (`UP-12`). A `for` over a list, a
 dict, a str, `items()`, `keys()`, `values()`, `enumerate()` or `range()`
 becomes a definition that recurses structurally over the iterated value and
@@ -95,9 +103,11 @@ LexLean refuses a source over 4 MiB.
 
 Measured, not claimed:
 
-- **UOPython itself:** 1 of 95 functions lifted (`lift.py::lit_int`).
+- **UOPython itself:** 1 of 97 functions lifted (`lift.py::lit_int`).
 - **The loop fixture:** 13 of 14 functions lifted, 91 CPython vectors, all
   kernel-checked; the fourteenth is the `while` the lift must refuse.
+- **The instance fixture:** 10 of 12 methods lifted, 80 CPython vectors, all
+  kernel-checked; the other two compare an instance or take its truth.
 - **The class fixture:** 11 of 13 methods lifted, 88 CPython vectors, all
   kernel-checked; the other two touch a field the record cannot hold.
 - **A 2,558-function FastAPI application:** 78 lifted (31 before loops and

@@ -2,7 +2,7 @@
 
   python -m uopython route              answer one request read from stdin, as the model does
   python -m uopython lift PATH [OUT]    lift every function under PATH; write OUT/Lifted.lex.tex and OUT/frontier.toml
-  python -m uopython model              write UOPython's own model in app/src from model/routes.toml, model/loops.py, model/classes.py and its own source
+  python -m uopython model              write UOPython's own model in app/src from model/routes.toml, model/loops.py, model/classes.py, model/instances.py and its own source
 """
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ from . import lift, register, routes
 
 ROOT = routes.ROOT
 # The authored Python each lift capability is held to: (model/NAME.py, its LexLean module, its row of model/ids.toml).
-FIXTURES = [("loops", "Loops", "UP-12"), ("classes", "Classes", "UP-13")]
+FIXTURES = [("loops", "Loops", "UP-12"), ("classes", "Classes", "UP-13"), ("instances", "Instances", "UP-14")]
 
 
 def write(path, text):
