@@ -50,3 +50,4 @@ with no violation.
 | R3 | the lifted `SourcePreferences.get_proposals` (ANIMA) keeps every proposal whose `status` is truthy, not only `pending` ones | `proof.rejected` on 2 of its 3 CPython vectors |
 | R3 | the lifted `Registry.has` (`model/instances.py`) looks for the key in the history, not the actions | `proof.rejected` on the 3 of 8 vectors whose key is held (`UP-14`) |
 | R3 | the lifted `Registry.last` answers the first instance, not the last | `proof.rejected` on 6 of 8 vectors (`UP-14`) |
+| R3 | the lifted `UnstructuredDataProcessor.get_result` (ANIMA) reads `_documents` in place of `_results` | `proof.rejected` on 1 of its 8 CPython vectors; the other 7 sample the two fields alike or miss the key, which is a weak gate |

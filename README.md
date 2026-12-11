@@ -110,14 +110,19 @@ Measured, not claimed:
   kernel-checked; the other two compare an instance or take its truth.
 - **The class fixture:** 11 of 13 methods lifted, 88 CPython vectors, all
   kernel-checked; the other two touch a field the record cannot hold.
-- **A 2,558-function FastAPI application:** 78 lifted (31 before loops and
-  class state), kernel-checked against CPython on 575 sampled inputs. Of the
-  47 new lifts, 30 are properties and 7 are `__init__` transitions; one has a
-  loop. Two more loops translate but are refused, because no sampled input
-  enters them. A planted weakening of the filter in
-  `SourcePreferences.get_proposals` was refused on 2 of its 3 vectors.
-  What stops the rest, first: fields a record cannot hold (235 functions),
-  class instances as values (169), float (100), untyped parameters (92).
+- **A 2,558-function FastAPI application:** 117 lifted (31 before loops,
+  class state and opaque instances), kernel-checked against CPython on 881
+  sampled inputs; the check takes 36 minutes. 27 of the lifts read an opaque
+  instance, sampled as a plain value. One lift has a loop; two more loops
+  translate but are refused, because no sampled input enters them. A planted
+  read of the wrong field in `UnstructuredDataProcessor.get_result` was
+  refused on 1 of its 8 vectors: the others sample the two fields alike.
+  What stops the rest, first: fields a record cannot hold (170 functions),
+  float (112), reading inside an instance (97), untyped parameters (94),
+  methods of self that are not lifted (92).
+- **Effects are not the next unlock there:** with every log call removed,
+  one more function lifts. The functions that log also stop on class state,
+  `try`, nested functions and types.
 
 ## Prover limits found
 
