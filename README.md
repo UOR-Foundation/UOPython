@@ -110,19 +110,23 @@ Measured, not claimed:
   kernel-checked; the other two compare an instance or take its truth.
 - **The class fixture:** 11 of 13 methods lifted, 88 CPython vectors, all
   kernel-checked; the other two touch a field the record cannot hold.
-- **A 2,558-function FastAPI application:** 117 lifted (31 before loops,
-  class state and opaque instances), kernel-checked against CPython on 881
-  sampled inputs; the check takes 36 minutes. 27 of the lifts read an opaque
-  instance, sampled as a plain value. One lift has a loop; two more loops
-  translate but are refused, because no sampled input enters them. A planted
-  read of the wrong field in `UnstructuredDataProcessor.get_result` was
-  refused on 1 of its 8 vectors: the others sample the two fields alike.
-  What stops the rest, first: fields a record cannot hold (170 functions),
-  float (112), reading inside an instance (97), untyped parameters (94),
-  methods of self that are not lifted (92).
-- **Effects are not the next unlock there:** with every log call removed,
-  one more function lifts. The functions that log also stop on class state,
-  `try`, nested functions and types.
+- **ANIMA, the target (3,576 functions, Flask):** 128 lifted, kernel-checked
+  against CPython on 962 sampled inputs; the check takes 45 minutes. 2,037
+  are residue, 409 foreign (pandas 203, numpy 128) and 1,002 effect (clock
+  364, log 329). A planted swap of the two arguments in
+  `CategoricalMapper._key` was refused on 4 of its 8 vectors. What stops the
+  residue, first: nested functions, mostly route handlers (440), fields a
+  record cannot hold (201), untyped parameters (150), float (134), reading
+  inside an instance (119), methods of self that are not lifted (112).
+- **An older ANIMA copy (2,558 functions, FastAPI):** 117 lifted,
+  kernel-checked against CPython on 881 sampled inputs. A planted read of the
+  wrong field in `UnstructuredDataProcessor.get_result` was refused on 1 of
+  its 8 vectors: the others sample the two fields alike.
+- **No single feature is the next unlock.** Measured as upper bounds: with
+  every log call removed and every clock call replaced by an input, 2 more
+  functions of the older copy lift; with `x.field` read from any instance,
+  at most 8 more of the target lift. Each function that stops on one cause
+  stops on another behind it.
 
 ## Prover limits found
 

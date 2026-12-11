@@ -51,3 +51,4 @@ with no violation.
 | R3 | the lifted `Registry.has` (`model/instances.py`) looks for the key in the history, not the actions | `proof.rejected` on the 3 of 8 vectors whose key is held (`UP-14`) |
 | R3 | the lifted `Registry.last` answers the first instance, not the last | `proof.rejected` on 6 of 8 vectors (`UP-14`) |
 | R3 | the lifted `UnstructuredDataProcessor.get_result` (ANIMA) reads `_documents` in place of `_results` | `proof.rejected` on 1 of its 8 CPython vectors; the other 7 sample the two fields alike or miss the key, which is a weak gate |
+| R3 | the lifted `CategoricalMapper._key` (ANIMA, the target copy) joins column and table in the wrong order | `proof.rejected` on 4 of its 8 CPython vectors; the other 4 give both the same value |
