@@ -69,9 +69,11 @@ other lifted functions, and class fields as records.
 Measured, not claimed:
 
 - **UOPython itself:** 1 of 59 functions lifted (`lift.py::lit_int`).
-- **A 2,558-function FastAPI application:** 7 lifted, all kernel-checked,
-  before `str` support. Its ranked blockers were `str` 571, logging 243,
-  clocks 237, `dict` 212 and `async` 170.
+- **A 2,558-function FastAPI application:** 11 lifted with `str` support (7
+  before it), 74 CPython vectors, all kernel-checked. A planted `?` to `!` in a
+  lifted `__str__` was refused on all 8 of its vectors. Its ranked blockers
+  are logging 238, `async` 152, pandas 147, `Dict[str, Any]` 146, `datetime`
+  125, `Dict` 122 and `@property` 118.
 
 ## Prover limits found
 

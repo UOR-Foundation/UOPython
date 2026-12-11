@@ -186,6 +186,10 @@ def lit_int(v):
 
 
 def lit_str(s):
+    """A str literal as code points; a long one as a balanced concatenation, so it nests about 256 + log2(n) deep."""
+    if len(s) > 256:
+        mid = len(s) // 2
+        return f"(PyStr::concat {lit_str(s[:mid])} {lit_str(s[mid:])})"
     out = "(nil Nat)"
     for c in reversed(s):
         out = f"(cons {ord(c)} {out})"
@@ -394,7 +398,7 @@ class Lifter:
             if "__state__" not in env:
                 raise Refuse("call", "call outside the lift: a method over state called without it")
             args = [state_text(g.state, env["__state__"])] + list(args)
-        return f"({g.lex} {' '.join(args)})" if args else g.lex
+        return f"({g.lex} {' '.join(args)})" if args else f"({g.lex})"
 
     @staticmethod
     def truth(text, t):
@@ -742,7 +746,7 @@ def render(fns, module="Lifted", title="Text application model"):
         body.append("definition{\n  name: %s,\n  parameters: [%s],\n  result: %s,\n  body: %s\n}\n" % (fn.lex, params, ty[fn.rtype], fn.body))
         for i, (args, r) in enumerate(fn.vectors, 1):
             texts = [state_value_text(fn.state, a) if isinstance(a, dict) else value_text(a) for a in args]
-            call = f"({fn.lex} {' '.join(texts)})" if texts else fn.lex
+            call = f"({fn.lex} {' '.join(texts)})" if texts else f"({fn.lex})"
             if fn.mutates:
                 checks = [equal_text(f"(project {call} {field_lex(f)})", value_text(v), fn.state["fields"][f]) for f, v in r.items()]
                 conj = checks[-1]
