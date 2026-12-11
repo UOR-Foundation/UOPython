@@ -39,3 +39,7 @@ with no violation.
 | R3 | a lifted comparison weakened from `<` to `<=` (in the ANIMA lift of `AnalysisBudget.can_chart`) | `proof.rejected` on 6 of 8 CPython vectors |
 | | `app/src/Routes.lex.tex` edited by hand | `tests/test_routes.py` (`test_model_is_the_generation_of_the_register`) |
 | R3 | the lifted `APIKey.to_safe_dict` (ANIMA) returns `key_hash` in place of `name` | `proof.rejected` on the 4 of 8 vectors whose `name` and `key_hash` differ |
+| R3 | the lifted `find` (`model/loops.py`) builds its record with `done := false`, so a `return` inside the loop does not stop it | `proof.rejected` on the 2 of 8 vectors that find their element (`UP-12`) |
+| R3 | the lifted `until_blank` builds its record with `brk := false`, so `break` acts as `continue` | `proof.rejected` on the 2 of 8 vectors with an element after the break (`UP-12`). The first sampler had no such vector and passed this defect; `tests/test_loops.py` (`test_the_vectors_tell_each_loop_exit_from_its_absence`) now refuses a vector set that cannot tell |
+| R3 | `PyValue.range` counts one further, so it includes `stop` | `proof.rejected` for `UP-11` (`range_stops_before_stop`, `range_crosses_zero`) and for 11 `UP-12` vectors of `squares`, `table` and `triangle` |
+| | the lift admits a `while` whatever its step (the check that the counter moves toward its bound by a positive literal removed) | `tests/test_loops.py`: `test_whiles_without_a_derived_measure_are_refused`, and CPython leaving a sampled input unanswered within the step budget |

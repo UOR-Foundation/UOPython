@@ -2,7 +2,7 @@
 
   python -m uopython route              answer one request read from stdin, as the model does
   python -m uopython lift PATH [OUT]    lift every function under PATH; write OUT/Lifted.lex.tex and OUT/frontier.toml
-  python -m uopython model              write UOPython's own model in app/src from model/routes.toml and its own source
+  python -m uopython model              write UOPython's own model in app/src from model/routes.toml, model/loops.py and its own source
 """
 from __future__ import annotations
 
@@ -21,12 +21,19 @@ def write(path, text):
     path.write_bytes(text.encode("utf-8"))
 
 
-def lift_to(source, out):
+def lift_to(source, out, module="Lifted", frontier=None):
     rows, fns = lift.lift_tree(source)
-    text, theorems = lift.render(fns)
-    write(pathlib.Path(out) / "Lifted.lex.tex", text)
-    write(pathlib.Path(out) / "frontier.toml", register.frontier(rows, pathlib.Path(source).name))
+    text, theorems = lift.render(fns, module)
+    write(pathlib.Path(out) / f"{module}.lex.tex", text)
+    write(frontier or pathlib.Path(out) / "frontier.toml", register.frontier(rows, pathlib.Path(source).name))
     return rows, theorems
+
+
+def name_theorems(ids, row, theorems):
+    """The register with row's theorems list rewritten: the one line of a generated row the lift owns."""
+    head, tail = ids.split(f'id = "{row}"', 1)
+    tail = re.sub(r"theorems = \[[^\]]*\]", "theorems = [" + ", ".join(f'"{t}"' for t in theorems) + "]", tail, count=1)
+    return head + f'id = "{row}"' + tail
 
 
 def model():
@@ -41,11 +48,11 @@ def model():
     write(ROOT / "app/src/App.lex.tex", app)
     rows, theorems = lift_to(ROOT / "src/uopython", ROOT / "app/src")
     (ROOT / "app/src/frontier.toml").replace(ROOT / "frontier.toml")
+    loop_rows, loop_theorems = lift_to(ROOT / "model/loops.py", ROOT / "app/src", "Loops", ROOT / "model/loops.frontier.toml")
     ids = (ROOT / "model/ids.toml").read_text(encoding="utf-8")
-    head, tail = ids.split('id = "UP-09"', 1)
-    tail = re.sub(r"theorems = \[[^\]]*\]", "theorems = [" + ", ".join(f'"{t}"' for t in theorems) + "]", tail, count=1)
-    write(ROOT / "model/ids.toml", head + 'id = "UP-09"' + tail)
+    write(ROOT / "model/ids.toml", name_theorems(name_theorems(ids, "UP-09", theorems), "UP-12", loop_theorems))
     lifted = sum(r["kind"] == "lifted" for r in rows)
+    print(f"loops: {sum(r['kind'] == 'lifted' for r in loop_rows)} of {len(loop_rows)} functions lifted, {len(loop_theorems)} vector theorems")
     print(f"routes: {len(table)} routes, {len(names)} vector theorems, request limit {routes.limit(table)}")
     print(f"self-lift: {lifted} of {len(rows)} functions lifted, {len(theorems)} vector theorems")
 

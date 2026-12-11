@@ -1,0 +1,117 @@
+# The lift register, written by uopython from loops.py: every function by the
+# kappa of its question (module path, qualified name and its ast). A lifted
+# kappa is a claim Lean's kernel checked against CPython's answers; a later
+# run that decides it unlifted is a regression. [lift] counts the functions
+# by table, and each [[construct]] row is what stops the functions it counts,
+# the one that stops the most first: the work queue.
+
+# Honesty report: 13 of 14 functions are lifted; 1
+# are residue, 0 foreign and 0 effect rows.
+# Residue by cause:
+#   form: 1
+
+spec = "uopython/register/1"
+
+[lift]
+functions = 14
+lifted = 13
+residue = 1
+foreign = 0
+effect = 0
+
+[[construct]]
+construct = "form outside the lift: a while loop whose measure is not derived"
+cause = "form"
+functions = 1
+
+[[residue]]
+kappa = "2640ab3a70c80f40e5e25de7777c6694e1f632434f1260732f8b18b332ee54b4"
+function = "loops.py::halving_steps"
+source = "loops.py:103"
+reason = "form"
+detail = "form outside the lift: a while loop whose measure is not derived"
+
+[[lifted]]
+kappa = "f09989ef71acee9d45bd94989ad758aed05192a2bae8f5e42c44778747903739"
+function = "loops.py::count_true"
+source = "loops.py:8"
+definition = "Lifted::py_loops_py_count_true"
+divergence = "a for over a value that is not a list, a dict or a str runs no iteration where Python raises TypeError; the vectors cover only inputs CPython answered"
+
+[[lifted]]
+kappa = "4fe235ac17bcf725b866162f51ea16ea888a9cb1d72a3e88ea9b77c80b07d9ba"
+function = "loops.py::countdown"
+source = "loops.py:95"
+definition = "Lifted::py_loops_py_countdown"
+
+[[lifted]]
+kappa = "10fa6472e15d5a39d160c9402fdfe77036d6bfff30841b2576d93672524a254b"
+function = "loops.py::digit_sum"
+source = "loops.py:86"
+definition = "Lifted::py_loops_py_digit_sum"
+
+[[lifted]]
+kappa = "9f60ac46941d4ae153d9dfbd317f8f6b023f0d03fd5b60b8e35aa0529d2797dc"
+function = "loops.py::find"
+source = "loops.py:44"
+definition = "Lifted::py_loops_py_find"
+divergence = "a for over a value that is not a list, a dict or a str runs no iteration where Python raises TypeError; the vectors cover only inputs CPython answered"
+
+[[lifted]]
+kappa = "8b8378b6cc076ebf8c7541401bd1eb9c1c92e700d9c1a4897555893413debdf0"
+function = "loops.py::index_of"
+source = "loops.py:82"
+definition = "Lifted::py_loops_py_index_of"
+divergence = "items(), keys() and values() of a value that is not a dict are empty where Python raises AttributeError; the vectors cover only inputs CPython answered"
+
+[[lifted]]
+kappa = "e105486c5c8760b9c2107f05f7a073640e203b25bccdf3903739bef77e2a914c"
+function = "loops.py::join_keys"
+source = "loops.py:16"
+definition = "Lifted::py_loops_py_join_keys"
+divergence = "items(), keys() and values() of a value that is not a dict are empty where Python raises AttributeError; the vectors cover only inputs CPython answered"
+
+[[lifted]]
+kappa = "85d6c5f2eae5e3c37475445bba74b8c8ad15f327002167ce8743a994eac54180"
+function = "loops.py::lengths"
+source = "loops.py:78"
+definition = "Lifted::py_loops_py_lengths"
+divergence = "a for over a value that is not a list, a dict or a str runs no iteration where Python raises TypeError; the vectors cover only inputs CPython answered"
+
+[[lifted]]
+kappa = "bf16fcf63059492f31943ca56623addaadc48fdcacffaa748e8f80790dbcbea0"
+function = "loops.py::present"
+source = "loops.py:62"
+definition = "Lifted::py_loops_py_present"
+divergence = "items(), keys() and values() of a value that is not a dict are empty where Python raises AttributeError; the vectors cover only inputs CPython answered"
+
+[[lifted]]
+kappa = "5142f836b1aac0c46a7dbad49f166d6f7f1766b213e6476bdabf9fbf041b1bf9"
+function = "loops.py::spell"
+source = "loops.py:23"
+definition = "Lifted::py_loops_py_spell"
+
+[[lifted]]
+kappa = "e55a8cf8f7c1242c45af4e48ec27cab81b5acd108470dca33f2d4d66c2ce9776"
+function = "loops.py::squares"
+source = "loops.py:37"
+definition = "Lifted::py_loops_py_squares"
+
+[[lifted]]
+kappa = "e221ad0002e6db162e4a856734a4e3b9c6792ce518abfb42a4671ba426d70200"
+function = "loops.py::table"
+source = "loops.py:70"
+definition = "Lifted::py_loops_py_table"
+
+[[lifted]]
+kappa = "ae34906646f88f58590da681c591cfd01627c5a9ef241a9be2967d75d65b59d3"
+function = "loops.py::triangle"
+source = "loops.py:30"
+definition = "Lifted::py_loops_py_triangle"
+
+[[lifted]]
+kappa = "59e15d7d948775f60986e1e090143783553f98002addcf40890d9a12e1210da3"
+function = "loops.py::until_blank"
+source = "loops.py:51"
+definition = "Lifted::py_loops_py_until_blank"
+divergence = "a for over a value that is not a list, a dict or a str runs no iteration where Python raises TypeError; the vectors cover only inputs CPython answered"

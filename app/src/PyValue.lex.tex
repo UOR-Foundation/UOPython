@@ -350,6 +350,164 @@ definition{
     | Value.DictEnd => false)
 }
 
+definition{
+  name: chars,
+  parameters: [s : (List Nat)],
+  result: Value,
+  body: (match s
+    | List.nil => (ctor Value.Nil)
+    | List.cons c r => (ctor Value.Cons (ctor Value.Str (cons c (nil Nat))) (chars r))),
+  recursive_argument: s
+}
+
+definition{
+  name: keys,
+  parameters: [v : Value],
+  result: Value,
+  body: (match v
+    | Value.None => (ctor Value.Nil)
+    | Value.Bool b => (ctor Value.Nil)
+    | Value.Int i => (ctor Value.Nil)
+    | Value.Str s => (ctor Value.Nil)
+    | Value.Nil => (ctor Value.Nil)
+    | Value.Cons h t => (ctor Value.Nil)
+    | Value.DictEnd => (ctor Value.Nil)
+    | Value.Entry k x r => (ctor Value.Cons (ctor Value.Str k) (keys r))),
+  recursive_argument: v
+}
+
+definition{
+  name: values,
+  parameters: [v : Value],
+  result: Value,
+  body: (match v
+    | Value.None => (ctor Value.Nil)
+    | Value.Bool b => (ctor Value.Nil)
+    | Value.Int i => (ctor Value.Nil)
+    | Value.Str s => (ctor Value.Nil)
+    | Value.Nil => (ctor Value.Nil)
+    | Value.Cons h t => (ctor Value.Nil)
+    | Value.DictEnd => (ctor Value.Nil)
+    | Value.Entry k x r => (ctor Value.Cons x (values r))),
+  recursive_argument: v
+}
+
+definition{
+  name: items,
+  parameters: [v : Value],
+  result: Value,
+  body: (match v
+    | Value.None => (ctor Value.Nil)
+    | Value.Bool b => (ctor Value.Nil)
+    | Value.Int i => (ctor Value.Nil)
+    | Value.Str s => (ctor Value.Nil)
+    | Value.Nil => (ctor Value.Nil)
+    | Value.Cons h t => (ctor Value.Nil)
+    | Value.DictEnd => (ctor Value.Nil)
+    | Value.Entry k x r => (ctor Value.Cons (ctor Value.Cons (ctor Value.Str k) (ctor Value.Cons x (ctor Value.Nil))) (items r))),
+  recursive_argument: v
+}
+
+definition{
+  name: iter,
+  parameters: [v : Value],
+  result: Value,
+  body: (match v
+    | Value.None => (ctor Value.Nil)
+    | Value.Bool b => (ctor Value.Nil)
+    | Value.Int i => (ctor Value.Nil)
+    | Value.Str s => (chars s)
+    | Value.Nil => (ctor Value.Nil)
+    | Value.Cons h t => (ctor Value.Cons h t)
+    | Value.DictEnd => (ctor Value.Nil)
+    | Value.Entry k x r => (ctor Value.Cons (ctor Value.Str k) (keys r)))
+}
+
+definition{
+  name: enumerateFrom,
+  parameters: [l : Value, n : Nat],
+  result: Value,
+  body: (match l
+    | Value.None => (ctor Value.Nil)
+    | Value.Bool b => (ctor Value.Nil)
+    | Value.Int i => (ctor Value.Nil)
+    | Value.Str s => (ctor Value.Nil)
+    | Value.Nil => (ctor Value.Nil)
+    | Value.Cons h t => (ctor Value.Cons (ctor Value.Cons (ctor Value.Int (PyInt::lit n)) (ctor Value.Cons h (ctor Value.Nil))) (enumerateFrom t (n + 1)))
+    | Value.DictEnd => (ctor Value.Nil)
+    | Value.Entry k x r => (ctor Value.Nil)),
+  recursive_argument: l
+}
+
+definition{
+  name: enumerate,
+  parameters: [l : Value],
+  result: Value,
+  body: (enumerateFrom l 0)
+}
+
+definition{
+  name: rangeF,
+  parameters: [fuel : Nat, start : PyInt::Value],
+  result: Value,
+  body: (match fuel
+    | Nat.zero => (ctor Value.Nil)
+    | Nat.succ rest => (ctor Value.Cons (ctor Value.Int start) (rangeF rest (PyInt::add start (PyInt::lit 1))))),
+  recursive_argument: fuel
+}
+
+definition{
+  name: range,
+  parameters: [start : PyInt::Value, stop : PyInt::Value],
+  result: Value,
+  body: (rangeF (if (PyInt::lt start stop) then (project (PyInt::sub stop start) magnitude) else 0) start)
+}
+
+definition{
+  name: asInt,
+  parameters: [v : Value],
+  result: PyInt::Value,
+  body: (match v
+    | Value.None => (PyInt::lit 0)
+    | Value.Bool b => (PyInt::lit (if b then 1 else 0))
+    | Value.Int i => i
+    | Value.Str s => (PyInt::lit 0)
+    | Value.Nil => (PyInt::lit 0)
+    | Value.Cons h t => (PyInt::lit 0)
+    | Value.DictEnd => (PyInt::lit 0)
+    | Value.Entry k x r => (PyInt::lit 0))
+}
+
+definition{
+  name: asStr,
+  parameters: [v : Value],
+  result: (List Nat),
+  body: (match v
+    | Value.None => (nil Nat)
+    | Value.Bool b => (nil Nat)
+    | Value.Int i => (nil Nat)
+    | Value.Str s => s
+    | Value.Nil => (nil Nat)
+    | Value.Cons h t => (nil Nat)
+    | Value.DictEnd => (nil Nat)
+    | Value.Entry k x r => (nil Nat))
+}
+
+definition{
+  name: subscript,
+  parameters: [base : Value, key : Value],
+  result: Value,
+  body: (match key
+    | Value.None => (ctor Value.None)
+    | Value.Bool b => (index base (PyInt::lit (if b then 1 else 0)))
+    | Value.Int i => (index base i)
+    | Value.Str s => (get base s)
+    | Value.Nil => (ctor Value.None)
+    | Value.Cons h t => (ctor Value.None)
+    | Value.DictEnd => (ctor Value.None)
+    | Value.Entry k x r => (ctor Value.None))
+}
+
 theorem{
   name: dict_equality_ignores_order,
   parameters: [],
@@ -418,6 +576,78 @@ theorem{
   name: empty_dict_is_false,
   parameters: [],
   statement: ((truthy (ctor Value.DictEnd)) = false),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: a_dict_iterates_its_keys_in_insertion_order,
+  parameters: [],
+  statement: (((eq (iter (ctor Value.Entry (cons 98 (nil Nat)) (ctor Value.Int (PyInt::lit 1)) (ctor Value.Entry (cons 97 (nil Nat)) (ctor Value.Int (PyInt::lit 2)) (ctor Value.DictEnd)))) (ctor Value.Cons (ctor Value.Str (cons 98 (nil Nat))) (ctor Value.Cons (ctor Value.Str (cons 97 (nil Nat))) (ctor Value.Nil)))) && (not (eq (iter (ctor Value.Entry (cons 98 (nil Nat)) (ctor Value.Int (PyInt::lit 1)) (ctor Value.Entry (cons 97 (nil Nat)) (ctor Value.Int (PyInt::lit 2)) (ctor Value.DictEnd)))) (ctor Value.Cons (ctor Value.Str (cons 97 (nil Nat))) (ctor Value.Cons (ctor Value.Str (cons 98 (nil Nat))) (ctor Value.Nil)))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: a_str_iterates_its_characters,
+  parameters: [],
+  statement: ((eq (iter (ctor Value.Str (cons 97 (cons 98 (nil Nat))))) (ctor Value.Cons (ctor Value.Str (cons 97 (nil Nat))) (ctor Value.Cons (ctor Value.Str (cons 98 (nil Nat))) (ctor Value.Nil)))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: items_pair_each_key_with_its_value,
+  parameters: [],
+  statement: ((eq (items (ctor Value.Entry (cons 98 (nil Nat)) (ctor Value.Int (PyInt::lit 1)) (ctor Value.Entry (cons 97 (nil Nat)) (ctor Value.Int (PyInt::lit 2)) (ctor Value.DictEnd)))) (ctor Value.Cons (ctor Value.Cons (ctor Value.Str (cons 98 (nil Nat))) (ctor Value.Cons (ctor Value.Int (PyInt::lit 1)) (ctor Value.Nil))) (ctor Value.Cons (ctor Value.Cons (ctor Value.Str (cons 97 (nil Nat))) (ctor Value.Cons (ctor Value.Int (PyInt::lit 2)) (ctor Value.Nil))) (ctor Value.Nil)))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: values_follow_insertion_order,
+  parameters: [],
+  statement: ((eq (values (ctor Value.Entry (cons 98 (nil Nat)) (ctor Value.Int (PyInt::lit 1)) (ctor Value.Entry (cons 97 (nil Nat)) (ctor Value.Int (PyInt::lit 2)) (ctor Value.DictEnd)))) (ctor Value.Cons (ctor Value.Int (PyInt::lit 1)) (ctor Value.Cons (ctor Value.Int (PyInt::lit 2)) (ctor Value.Nil)))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: enumerate_counts_from_zero,
+  parameters: [],
+  statement: ((eq (enumerate (ctor Value.Cons (ctor Value.Str (cons 120 (nil Nat))) (ctor Value.Cons (ctor Value.Str (cons 121 (nil Nat))) (ctor Value.Nil)))) (ctor Value.Cons (ctor Value.Cons (ctor Value.Int (PyInt::lit 0)) (ctor Value.Cons (ctor Value.Str (cons 120 (nil Nat))) (ctor Value.Nil))) (ctor Value.Cons (ctor Value.Cons (ctor Value.Int (PyInt::lit 1)) (ctor Value.Cons (ctor Value.Str (cons 121 (nil Nat))) (ctor Value.Nil))) (ctor Value.Nil)))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: range_stops_before_stop,
+  parameters: [],
+  statement: ((eq (range (PyInt::lit 1) (PyInt::lit 4)) (ctor Value.Cons (ctor Value.Int (PyInt::lit 1)) (ctor Value.Cons (ctor Value.Int (PyInt::lit 2)) (ctor Value.Cons (ctor Value.Int (PyInt::lit 3)) (ctor Value.Nil))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: range_crosses_zero,
+  parameters: [],
+  statement: ((eq (range (PyInt::litNeg 1) (PyInt::lit 2)) (ctor Value.Cons (ctor Value.Int (PyInt::litNeg 1)) (ctor Value.Cons (ctor Value.Int (PyInt::lit 0)) (ctor Value.Cons (ctor Value.Int (PyInt::lit 1)) (ctor Value.Nil))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: range_of_a_reversed_bound_is_empty,
+  parameters: [],
+  statement: (((eq (range (PyInt::lit 3) (PyInt::lit 1)) (ctor Value.Nil)) && (eq (range (PyInt::lit 2) (PyInt::lit 2)) (ctor Value.Nil))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: subscript_reads_dicts_by_str_and_lists_by_int,
+  parameters: [],
+  statement: (((eq (subscript (ctor Value.Entry (cons 98 (nil Nat)) (ctor Value.Int (PyInt::lit 1)) (ctor Value.Entry (cons 97 (nil Nat)) (ctor Value.Int (PyInt::lit 2)) (ctor Value.DictEnd))) (ctor Value.Str (cons 97 (nil Nat)))) (ctor Value.Int (PyInt::lit 2))) && (eq (subscript (ctor Value.Cons (ctor Value.Str (cons 120 (nil Nat))) (ctor Value.Cons (ctor Value.Str (cons 121 (nil Nat))) (ctor Value.Nil))) (ctor Value.Int (PyInt::litNeg 1))) (ctor Value.Str (cons 121 (nil Nat))))) = true),
   proof: decide{},
   axioms: []
 }

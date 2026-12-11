@@ -9,3 +9,10 @@ Feature: runtime
     When prism-code check has Lean's kernel prove PyValue.dict_equality_ignores_order
     Then {"a": 1, "b": [1, "x"]} equals {"b": [1, "x"], "a": True}, as CPython answers
     And every other UP-10 theorem states CPython's answer for its case
+
+  @UP-11 @build
+  Scenario: PyValue iterates as CPython does: a dict by its keys in insertion order, a str by its characters, items as key and value pairs, values in insertion order, enumerate counting from zero, and range from start up to but not including stop, empty when stop does not exceed start
+    Given the model in app/src/PyValue.lex.tex
+    When prism-code check has Lean's kernel prove PyValue.a_dict_iterates_its_keys_in_insertion_order
+    Then iterating {"b": 1, "a": 2} gives "b" then "a", and not "a" then "b", as CPython answers
+    And every other UP-11 theorem states CPython's answer for its case

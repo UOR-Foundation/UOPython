@@ -1,0 +1,1124 @@
+\begin{lexlean}{Loops}
+\useglossary{lexlean.std.bool@1.2.0}
+\useglossary{lexlean.std.nat@1.2.0}
+\useglossary{prism.arch@1.0.0}
+\importmodule{PyInt}
+\importmodule{PyStr}
+\importmodule{PyValue}
+\title{Text application model}
+\begin{semanticmodule}
+structure{
+  name: Loop_py_loops_py_count_true_1,
+  type_parameters: [],
+  parameters: [],
+  fields: [{name: c_n, type: PyInt::Value}]
+}
+
+definition{
+  name: loop_py_loops_py_count_true_1,
+  parameters: [loop_it : PyValue::Value, loop_acc : Loop_py_loops_py_count_true_1],
+  result: Loop_py_loops_py_count_true_1,
+  body: (match loop_it
+    | PyValue::Value.None => loop_acc
+    | PyValue::Value.Bool loop_b => loop_acc
+    | PyValue::Value.Int loop_i => loop_acc
+    | PyValue::Value.Str loop_s => loop_acc
+    | PyValue::Value.Nil => loop_acc
+    | PyValue::Value.Cons loop_h loop_t => (loop_py_loops_py_count_true_1 loop_t (if (PyValue::truthy loop_h) then (record Loop_py_loops_py_count_true_1 {c_n := (PyInt::add (project loop_acc c_n) (PyInt::lit 1))}) else (record Loop_py_loops_py_count_true_1 {c_n := (project loop_acc c_n)})))
+    | PyValue::Value.DictEnd => loop_acc
+    | PyValue::Value.Entry loop_k loop_x loop_r => loop_acc),
+  recursive_argument: loop_it
+}
+
+definition{
+  name: py_loops_py_count_true,
+  parameters: [flags : PyValue::Value],
+  result: PyInt::Value,
+  body: (let loop_r1 : Loop_py_loops_py_count_true_1 := (loop_py_loops_py_count_true_1 (PyValue::iter flags) (record Loop_py_loops_py_count_true_1 {c_n := (PyInt::lit 0)})); (project loop_r1 c_n))
+}
+
+theorem{
+  name: v_py_loops_py_count_true_1,
+  parameters: [],
+  statement: ((PyInt::eq (py_loops_py_count_true (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::none) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (cons 98 (nil Nat)))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (nil Nat)) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::none) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 0)) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 98 (nil Nat))) (ctor PyValue::Value.Nil))))))))))) (PyInt::lit 5)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_loops_py_count_true_2,
+  parameters: [],
+  statement: ((PyInt::eq (py_loops_py_count_true (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd))) (PyInt::lit 1)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_loops_py_count_true_3,
+  parameters: [],
+  statement: ((PyInt::eq (py_loops_py_count_true (ctor PyValue::Value.Nil)) (PyInt::lit 0)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_loops_py_count_true_4,
+  parameters: [],
+  statement: ((PyInt::eq (py_loops_py_count_true (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (cons 98 (nil Nat)))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Nil))))) (PyInt::lit 3)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_loops_py_count_true_5,
+  parameters: [],
+  statement: ((PyInt::eq (py_loops_py_count_true (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 2)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 3)) (ctor PyValue::Value.Nil))))) (PyInt::lit 3)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_loops_py_count_true_6,
+  parameters: [],
+  statement: ((PyInt::eq (py_loops_py_count_true (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::litNeg 1)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 7)) (ctor PyValue::Value.Nil)))) (PyInt::lit 2)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_loops_py_count_true_7,
+  parameters: [],
+  statement: ((PyInt::eq (py_loops_py_count_true (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Nil)))) (PyInt::lit 2)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_loops_py_count_true_8,
+  parameters: [],
+  statement: ((PyInt::eq (py_loops_py_count_true (ctor PyValue::Value.Cons (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Nil)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Nil) (ctor PyValue::Value.Cons (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Nil)) (ctor PyValue::Value.Nil))))) (PyInt::lit 2)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+structure{
+  name: Loop_py_loops_py_countdown_1,
+  type_parameters: [],
+  parameters: [],
+  fields: [{name: c_n, type: PyInt::Value}, {name: c_out, type: PyValue::Value}]
+}
+
+definition{
+  name: loop_py_loops_py_countdown_1,
+  parameters: [loop_fuel : Nat, loop_acc : Loop_py_loops_py_countdown_1],
+  result: Loop_py_loops_py_countdown_1,
+  body: (match loop_fuel
+    | Nat.zero => loop_acc
+    | Nat.succ loop_rest => (if (not (PyInt::lt (project loop_acc c_n) (PyInt::lit 1))) then (loop_py_loops_py_countdown_1 loop_rest (record Loop_py_loops_py_countdown_1 {c_n := (PyInt::sub (project loop_acc c_n) (PyInt::lit 2)), c_out := (PyValue::append (project loop_acc c_out) (PyValue::ofInt (project loop_acc c_n)))})) else loop_acc)),
+  recursive_argument: loop_fuel
+}
+
+definition{
+  name: py_loops_py_countdown,
+  parameters: [n : PyInt::Value],
+  result: PyValue::Value,
+  body: (let loop_r1 : Loop_py_loops_py_countdown_1 := (loop_py_loops_py_countdown_1 (if (PyInt::lt n (PyInt::lit 1)) then 0 else ((project (PyInt::sub n (PyInt::lit 1)) magnitude) + 1)) (record Loop_py_loops_py_countdown_1 {c_n := n, c_out := (ctor PyValue::Value.Nil)})); (project loop_r1 c_out))
+}
+
+theorem{
+  name: v_py_loops_py_countdown_1,
+  parameters: [],
+  statement: ((PyValue::eq (py_loops_py_countdown (PyInt::lit 3)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 3)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Nil)))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_loops_py_countdown_2,
+  parameters: [],
+  statement: ((PyValue::eq (py_loops_py_countdown (PyInt::lit 2)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 2)) (ctor PyValue::Value.Nil))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_loops_py_countdown_3,
+  parameters: [],
+  statement: ((PyValue::eq (py_loops_py_countdown (PyInt::lit 0)) (ctor PyValue::Value.Nil)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_loops_py_countdown_4,
+  parameters: [],
+  statement: ((PyValue::eq (py_loops_py_countdown (PyInt::litNeg 1)) (ctor PyValue::Value.Nil)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_loops_py_countdown_5,
+  parameters: [],
+  statement: ((PyValue::eq (py_loops_py_countdown (PyInt::lit 1)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Nil))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_loops_py_countdown_6,
+  parameters: [],
+  statement: ((PyValue::eq (py_loops_py_countdown (PyInt::litNeg 2)) (ctor PyValue::Value.Nil)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_loops_py_countdown_7,
+  parameters: [],
+  statement: ((PyValue::eq (py_loops_py_countdown (PyInt::lit 7)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 7)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 5)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 3)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Nil)))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_loops_py_countdown_8,
+  parameters: [],
+  statement: ((PyValue::eq (py_loops_py_countdown (PyInt::lit 100)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 100)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 98)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 96)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 94)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 92)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 90)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 88)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 86)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 84)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 82)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 80)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 78)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 76)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 74)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 72)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 70)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 68)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 66)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 64)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 62)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 60)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 58)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 56)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 54)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 52)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 50)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 48)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 46)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 44)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 42)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 40)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 38)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 36)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 34)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 32)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 30)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 28)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 26)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 24)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 22)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 20)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 18)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 16)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 14)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 12)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 10)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 8)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 6)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 4)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 2)) (ctor PyValue::Value.Nil)))))))))))))))))))))))))))))))))))))))))))))))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+structure{
+  name: Loop_py_loops_py_digit_sum_1,
+  type_parameters: [],
+  parameters: [],
+  fields: [{name: c_i, type: PyInt::Value}, {name: c_total, type: PyInt::Value}]
+}
+
+definition{
+  name: loop_py_loops_py_digit_sum_1,
+  parameters: [loop_fuel : Nat, loop_acc : Loop_py_loops_py_digit_sum_1, v_n : PyInt::Value],
+  result: Loop_py_loops_py_digit_sum_1,
+  body: (match loop_fuel
+    | Nat.zero => loop_acc
+    | Nat.succ loop_rest => (if (PyInt::lt (project loop_acc c_i) v_n) then (loop_py_loops_py_digit_sum_1 loop_rest (record Loop_py_loops_py_digit_sum_1 {c_i := (PyInt::add (project loop_acc c_i) (PyInt::lit 1)), c_total := (PyInt::add (project loop_acc c_total) (PyInt::mod (project loop_acc c_i) (PyInt::lit 10)))}) v_n) else loop_acc)),
+  recursive_argument: loop_fuel
+}
+
+definition{
+  name: py_loops_py_digit_sum,
+  parameters: [n : PyInt::Value],
+  result: PyInt::Value,
+  body: (let loop_r1 : Loop_py_loops_py_digit_sum_1 := (loop_py_loops_py_digit_sum_1 (if (PyInt::lt (PyInt::lit 0) n) then (project (PyInt::sub n (PyInt::lit 0)) magnitude) else 0) (record Loop_py_loops_py_digit_sum_1 {c_i := (PyInt::lit 0), c_total := (PyInt::lit 0)}) n); (project loop_r1 c_total))
+}
+
+theorem{
+  name: v_py_loops_py_digit_sum_1,
+  parameters: [],
+  statement: ((PyInt::eq (py_loops_py_digit_sum (PyInt::lit 3)) (PyInt::lit 3)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_loops_py_digit_sum_2,
+  parameters: [],
+  statement: ((PyInt::eq (py_loops_py_digit_sum (PyInt::lit 2)) (PyInt::lit 1)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_loops_py_digit_sum_3,
+  parameters: [],
+  statement: ((PyInt::eq (py_loops_py_digit_sum (PyInt::lit 0)) (PyInt::lit 0)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_loops_py_digit_sum_4,
+  parameters: [],
+  statement: ((PyInt::eq (py_loops_py_digit_sum (PyInt::litNeg 1)) (PyInt::lit 0)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_loops_py_digit_sum_5,
+  parameters: [],
+  statement: ((PyInt::eq (py_loops_py_digit_sum (PyInt::lit 1)) (PyInt::lit 0)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_loops_py_digit_sum_6,
+  parameters: [],
+  statement: ((PyInt::eq (py_loops_py_digit_sum (PyInt::litNeg 2)) (PyInt::lit 0)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_loops_py_digit_sum_7,
+  parameters: [],
+  statement: ((PyInt::eq (py_loops_py_digit_sum (PyInt::lit 7)) (PyInt::lit 21)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_loops_py_digit_sum_8,
+  parameters: [],
+  statement: ((PyInt::eq (py_loops_py_digit_sum (PyInt::litNeg 100)) (PyInt::lit 0)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+structure{
+  name: Loop_py_loops_py_find_1,
+  type_parameters: [],
+  parameters: [],
+  fields: [{name: done, type: Bool}, {name: ret, type: PyInt::Value}]
+}
+
+definition{
+  name: loop_py_loops_py_find_1,
+  parameters: [loop_it : PyValue::Value, loop_acc : Loop_py_loops_py_find_1, v_x : (List Nat)],
+  result: Loop_py_loops_py_find_1,
+  body: (match loop_it
+    | PyValue::Value.None => loop_acc
+    | PyValue::Value.Bool loop_b => loop_acc
+    | PyValue::Value.Int loop_i => loop_acc
+    | PyValue::Value.Str loop_s => loop_acc
+    | PyValue::Value.Nil => loop_acc
+    | PyValue::Value.Cons loop_h loop_t => (if (project loop_acc done) then loop_acc else (loop_py_loops_py_find_1 loop_t (if (PyValue::eq (PyValue::at loop_h 1) (PyValue::ofStr v_x)) then (record Loop_py_loops_py_find_1 {done := true, ret := (PyValue::asInt (PyValue::at loop_h 0))}) else (record Loop_py_loops_py_find_1 {done := false, ret := (project loop_acc ret)})) v_x))
+    | PyValue::Value.DictEnd => loop_acc
+    | PyValue::Value.Entry loop_k loop_x loop_r => loop_acc),
+  recursive_argument: loop_it
+}
+
+definition{
+  name: py_loops_py_find,
+  parameters: [xs : PyValue::Value, x : (List Nat)],
+  result: PyInt::Value,
+  body: (let loop_r1 : Loop_py_loops_py_find_1 := (loop_py_loops_py_find_1 (PyValue::enumerate (PyValue::iter xs)) (record Loop_py_loops_py_find_1 {done := false, ret := (PyInt::lit 0)}) x); (if (project loop_r1 done) then (project loop_r1 ret) else (PyInt::negate (PyInt::lit 1))))
+}
+
+theorem{
+  name: v_py_loops_py_find_1,
+  parameters: [],
+  statement: ((PyInt::eq (py_loops_py_find (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::none) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (cons 98 (nil Nat)))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (nil Nat)) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::none) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 0)) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 98 (nil Nat))) (ctor PyValue::Value.Nil)))))))))) (nil Nat)) (PyInt::lit 4)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_loops_py_find_2,
+  parameters: [],
+  statement: ((PyInt::eq (py_loops_py_find (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)) (cons 115 (cons 50 (nil Nat)))) (PyInt::litNeg 1)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_loops_py_find_3,
+  parameters: [],
+  statement: ((PyInt::eq (py_loops_py_find (ctor PyValue::Value.Nil) (cons 97 (cons 98 (nil Nat)))) (PyInt::litNeg 1)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_loops_py_find_4,
+  parameters: [],
+  statement: ((PyInt::eq (py_loops_py_find (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (cons 98 (nil Nat)))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Nil)))) (cons 97 (nil Nat))) (PyInt::lit 0)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_loops_py_find_5,
+  parameters: [],
+  statement: ((PyInt::eq (py_loops_py_find (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 2)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 3)) (ctor PyValue::Value.Nil)))) (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat))))))) (PyInt::litNeg 1)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_loops_py_find_6,
+  parameters: [],
+  statement: ((PyInt::eq (py_loops_py_find (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::litNeg 1)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 7)) (ctor PyValue::Value.Nil))) (cons 100 (cons 97 (cons 116 (cons 97 (cons 46 (cons 99 (cons 115 (cons 118 (nil Nat)))))))))) (PyInt::litNeg 1)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_loops_py_find_7,
+  parameters: [],
+  statement: ((PyInt::eq (py_loops_py_find (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 3)) (ctor PyValue::Value.Nil)) (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat))))))) (PyInt::litNeg 1)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_loops_py_find_8,
+  parameters: [],
+  statement: ((PyInt::eq (py_loops_py_find (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Nil))) (cons 97 (nil Nat))) (PyInt::litNeg 1)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+structure{
+  name: Loop_py_loops_py_index_of_1,
+  type_parameters: [],
+  parameters: [],
+  fields: [{name: c_comp_out, type: PyValue::Value}]
+}
+
+definition{
+  name: loop_py_loops_py_index_of_1,
+  parameters: [loop_it : PyValue::Value, loop_acc : Loop_py_loops_py_index_of_1],
+  result: Loop_py_loops_py_index_of_1,
+  body: (match loop_it
+    | PyValue::Value.None => loop_acc
+    | PyValue::Value.Bool loop_b => loop_acc
+    | PyValue::Value.Int loop_i => loop_acc
+    | PyValue::Value.Str loop_s => loop_acc
+    | PyValue::Value.Nil => loop_acc
+    | PyValue::Value.Cons loop_h loop_t => (loop_py_loops_py_index_of_1 loop_t (record Loop_py_loops_py_index_of_1 {c_comp_out := (PyValue::put (project loop_acc c_comp_out) (PyValue::asStr loop_h) (PyValue::ofInt (PyStr::len (PyValue::asStr loop_h))))}))
+    | PyValue::Value.DictEnd => loop_acc
+    | PyValue::Value.Entry loop_k loop_x loop_r => loop_acc),
+  recursive_argument: loop_it
+}
+
+definition{
+  name: py_loops_py_index_of,
+  parameters: [d : PyValue::Value],
+  result: PyValue::Value,
+  body: (let loop_r1 : Loop_py_loops_py_index_of_1 := (loop_py_loops_py_index_of_1 (PyValue::keys d) (record Loop_py_loops_py_index_of_1 {c_comp_out := (ctor PyValue::Value.DictEnd)})); (project loop_r1 c_comp_out))
+}
+
+theorem{
+  name: v_py_loops_py_index_of_1,
+  parameters: [],
+  statement: ((PyValue::eq (py_loops_py_index_of (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd))) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_loops_py_index_of_2,
+  parameters: [],
+  statement: ((PyValue::eq (py_loops_py_index_of (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.DictEnd)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_loops_py_index_of_3,
+  parameters: [],
+  statement: ((PyValue::eq (py_loops_py_index_of (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.DictEnd))) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_loops_py_index_of_4,
+  parameters: [],
+  statement: ((PyValue::eq (py_loops_py_index_of (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (nil Nat)) (ctor PyValue::Value.DictEnd))) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_loops_py_index_of_5,
+  parameters: [],
+  statement: ((PyValue::eq (py_loops_py_index_of (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofBool true) (ctor PyValue::Value.DictEnd))) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_loops_py_index_of_6,
+  parameters: [],
+  statement: ((PyValue::eq (py_loops_py_index_of (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.DictEnd))) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+structure{
+  name: Loop_py_loops_py_join_keys_1,
+  type_parameters: [],
+  parameters: [],
+  fields: [{name: c_out, type: (List Nat)}]
+}
+
+definition{
+  name: loop_py_loops_py_join_keys_1,
+  parameters: [loop_it : PyValue::Value, loop_acc : Loop_py_loops_py_join_keys_1],
+  result: Loop_py_loops_py_join_keys_1,
+  body: (match loop_it
+    | PyValue::Value.None => loop_acc
+    | PyValue::Value.Bool loop_b => loop_acc
+    | PyValue::Value.Int loop_i => loop_acc
+    | PyValue::Value.Str loop_s => loop_acc
+    | PyValue::Value.Nil => loop_acc
+    | PyValue::Value.Cons loop_h loop_t => (loop_py_loops_py_join_keys_1 loop_t (record Loop_py_loops_py_join_keys_1 {c_out := (PyStr::concat (PyStr::concat (project loop_acc c_out) (PyValue::asStr loop_h)) (cons 44 (nil Nat)))}))
+    | PyValue::Value.DictEnd => loop_acc
+    | PyValue::Value.Entry loop_k loop_x loop_r => loop_acc),
+  recursive_argument: loop_it
+}
+
+definition{
+  name: py_loops_py_join_keys,
+  parameters: [d : PyValue::Value],
+  result: (List Nat),
+  body: (let loop_r1 : Loop_py_loops_py_join_keys_1 := (loop_py_loops_py_join_keys_1 (PyValue::keys d) (record Loop_py_loops_py_join_keys_1 {c_out := (nil Nat)})); (project loop_r1 c_out))
+}
+
+theorem{
+  name: v_py_loops_py_join_keys_1,
+  parameters: [],
+  statement: ((PyStr::eq (py_loops_py_join_keys (ctor PyValue::Value.Entry (nil Nat) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Entry (cons 44 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)))) (cons 44 (cons 44 (cons 44 (nil Nat))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_loops_py_join_keys_2,
+  parameters: [],
+  statement: ((PyStr::eq (py_loops_py_join_keys (ctor PyValue::Value.Entry (nil Nat) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd))) (cons 44 (nil Nat))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_loops_py_join_keys_3,
+  parameters: [],
+  statement: ((PyStr::eq (py_loops_py_join_keys (ctor PyValue::Value.DictEnd)) (nil Nat)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_loops_py_join_keys_4,
+  parameters: [],
+  statement: ((PyStr::eq (py_loops_py_join_keys (ctor PyValue::Value.Entry (nil Nat) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.Entry (cons 44 (nil Nat)) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.DictEnd)))) (cons 44 (cons 44 (cons 44 (nil Nat))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_loops_py_join_keys_5,
+  parameters: [],
+  statement: ((PyStr::eq (py_loops_py_join_keys (ctor PyValue::Value.Entry (nil Nat) (PyValue::ofBool true) (ctor PyValue::Value.DictEnd))) (cons 44 (nil Nat))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_loops_py_join_keys_6,
+  parameters: [],
+  statement: ((PyStr::eq (py_loops_py_join_keys (ctor PyValue::Value.Entry (nil Nat) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Nil))) (ctor PyValue::Value.Entry (cons 44 (nil Nat)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Nil))) (ctor PyValue::Value.DictEnd)))) (cons 44 (cons 44 (cons 44 (nil Nat))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_loops_py_join_keys_7,
+  parameters: [],
+  statement: ((PyStr::eq (py_loops_py_join_keys (ctor PyValue::Value.Entry (nil Nat) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Entry (cons 44 (nil Nat)) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.DictEnd)))) (cons 44 (cons 44 (cons 44 (nil Nat))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+structure{
+  name: Loop_py_loops_py_lengths_1,
+  type_parameters: [],
+  parameters: [],
+  fields: [{name: c_comp_out, type: PyValue::Value}]
+}
+
+definition{
+  name: loop_py_loops_py_lengths_1,
+  parameters: [loop_it : PyValue::Value, loop_acc : Loop_py_loops_py_lengths_1],
+  result: Loop_py_loops_py_lengths_1,
+  body: (match loop_it
+    | PyValue::Value.None => loop_acc
+    | PyValue::Value.Bool loop_b => loop_acc
+    | PyValue::Value.Int loop_i => loop_acc
+    | PyValue::Value.Str loop_s => loop_acc
+    | PyValue::Value.Nil => loop_acc
+    | PyValue::Value.Cons loop_h loop_t => (loop_py_loops_py_lengths_1 loop_t (if (PyValue::truthy loop_h) then (record Loop_py_loops_py_lengths_1 {c_comp_out := (PyValue::append (project loop_acc c_comp_out) (PyValue::ofInt (PyValue::len loop_h)))}) else (record Loop_py_loops_py_lengths_1 {c_comp_out := (project loop_acc c_comp_out)})))
+    | PyValue::Value.DictEnd => loop_acc
+    | PyValue::Value.Entry loop_k loop_x loop_r => loop_acc),
+  recursive_argument: loop_it
+}
+
+definition{
+  name: py_loops_py_lengths,
+  parameters: [xs : PyValue::Value],
+  result: PyValue::Value,
+  body: (let loop_r1 : Loop_py_loops_py_lengths_1 := (loop_py_loops_py_lengths_1 (PyValue::iter xs) (record Loop_py_loops_py_lengths_1 {c_comp_out := (ctor PyValue::Value.Nil)})); (project loop_r1 c_comp_out))
+}
+
+theorem{
+  name: v_py_loops_py_lengths_1,
+  parameters: [],
+  statement: ((PyValue::eq (py_loops_py_lengths (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::none) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (cons 98 (nil Nat)))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (nil Nat)) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::none) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 0)) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 98 (nil Nat))) (ctor PyValue::Value.Nil))))))))))) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 2)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Nil))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_loops_py_lengths_2,
+  parameters: [],
+  statement: ((PyValue::eq (py_loops_py_lengths (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd))) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Nil))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_loops_py_lengths_3,
+  parameters: [],
+  statement: ((PyValue::eq (py_loops_py_lengths (ctor PyValue::Value.Nil)) (ctor PyValue::Value.Nil)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_loops_py_lengths_4,
+  parameters: [],
+  statement: ((PyValue::eq (py_loops_py_lengths (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (cons 98 (nil Nat)))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Nil))))) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 2)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Nil))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_loops_py_lengths_5,
+  parameters: [],
+  statement: ((PyValue::eq (py_loops_py_lengths (ctor PyValue::Value.Cons (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Nil)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Nil) (ctor PyValue::Value.Cons (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Nil)) (ctor PyValue::Value.Nil))))) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Nil)))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_loops_py_lengths_6,
+  parameters: [],
+  statement: ((PyValue::eq (py_loops_py_lengths (ctor PyValue::Value.Cons (PyValue::ofStr (nil Nat)) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Nil)))) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Nil))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_loops_py_lengths_7,
+  parameters: [],
+  statement: ((PyValue::eq (py_loops_py_lengths (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Nil)))) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Nil)))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+structure{
+  name: Loop_py_loops_py_present_1,
+  type_parameters: [],
+  parameters: [],
+  fields: [{name: c_out, type: PyValue::Value}]
+}
+
+definition{
+  name: loop_py_loops_py_present_1,
+  parameters: [loop_it : PyValue::Value, loop_acc : Loop_py_loops_py_present_1],
+  result: Loop_py_loops_py_present_1,
+  body: (match loop_it
+    | PyValue::Value.None => loop_acc
+    | PyValue::Value.Bool loop_b => loop_acc
+    | PyValue::Value.Int loop_i => loop_acc
+    | PyValue::Value.Str loop_s => loop_acc
+    | PyValue::Value.Nil => loop_acc
+    | PyValue::Value.Cons loop_h loop_t => (loop_py_loops_py_present_1 loop_t (if (not (PyValue::isNone (PyValue::at loop_h 1))) then (record Loop_py_loops_py_present_1 {c_out := (PyValue::put (project loop_acc c_out) (PyValue::asStr (PyValue::at loop_h 0)) (PyValue::at loop_h 1))}) else (record Loop_py_loops_py_present_1 {c_out := (project loop_acc c_out)})))
+    | PyValue::Value.DictEnd => loop_acc
+    | PyValue::Value.Entry loop_k loop_x loop_r => loop_acc),
+  recursive_argument: loop_it
+}
+
+definition{
+  name: py_loops_py_present,
+  parameters: [d : PyValue::Value],
+  result: PyValue::Value,
+  body: (let loop_r1 : Loop_py_loops_py_present_1 := (loop_py_loops_py_present_1 (PyValue::items d) (record Loop_py_loops_py_present_1 {c_out := (ctor PyValue::Value.DictEnd)})); (project loop_r1 c_out))
+}
+
+theorem{
+  name: v_py_loops_py_present_1,
+  parameters: [],
+  statement: ((PyValue::eq (py_loops_py_present (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd))) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_loops_py_present_2,
+  parameters: [],
+  statement: ((PyValue::eq (py_loops_py_present (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.DictEnd)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_loops_py_present_3,
+  parameters: [],
+  statement: ((PyValue::eq (py_loops_py_present (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.DictEnd))) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.DictEnd))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_loops_py_present_4,
+  parameters: [],
+  statement: ((PyValue::eq (py_loops_py_present (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.DictEnd))) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.DictEnd))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+structure{
+  name: Loop_py_loops_py_spell_1,
+  type_parameters: [],
+  parameters: [],
+  fields: [{name: c_out, type: PyValue::Value}]
+}
+
+definition{
+  name: loop_py_loops_py_spell_1,
+  parameters: [loop_it : PyValue::Value, loop_acc : Loop_py_loops_py_spell_1],
+  result: Loop_py_loops_py_spell_1,
+  body: (match loop_it
+    | PyValue::Value.None => loop_acc
+    | PyValue::Value.Bool loop_b => loop_acc
+    | PyValue::Value.Int loop_i => loop_acc
+    | PyValue::Value.Str loop_s => loop_acc
+    | PyValue::Value.Nil => loop_acc
+    | PyValue::Value.Cons loop_h loop_t => (loop_py_loops_py_spell_1 loop_t (record Loop_py_loops_py_spell_1 {c_out := (PyValue::append (project loop_acc c_out) (PyValue::ofStr (PyValue::asStr loop_h)))}))
+    | PyValue::Value.DictEnd => loop_acc
+    | PyValue::Value.Entry loop_k loop_x loop_r => loop_acc),
+  recursive_argument: loop_it
+}
+
+definition{
+  name: py_loops_py_spell,
+  parameters: [word : (List Nat)],
+  result: PyValue::Value,
+  body: (let loop_r1 : Loop_py_loops_py_spell_1 := (loop_py_loops_py_spell_1 (PyValue::chars word) (record Loop_py_loops_py_spell_1 {c_out := (ctor PyValue::Value.Nil)})); (project loop_r1 c_out))
+}
+
+theorem{
+  name: v_py_loops_py_spell_1,
+  parameters: [],
+  statement: ((PyValue::eq (py_loops_py_spell (nil Nat)) (ctor PyValue::Value.Nil)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_loops_py_spell_2,
+  parameters: [],
+  statement: ((PyValue::eq (py_loops_py_spell (cons 115 (cons 49 (nil Nat)))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 115 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 49 (nil Nat))) (ctor PyValue::Value.Nil)))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_loops_py_spell_3,
+  parameters: [],
+  statement: ((PyValue::eq (py_loops_py_spell (cons 97 (cons 98 (nil Nat)))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 98 (nil Nat))) (ctor PyValue::Value.Nil)))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_loops_py_spell_4,
+  parameters: [],
+  statement: ((PyValue::eq (py_loops_py_spell (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Nil))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_loops_py_spell_5,
+  parameters: [],
+  statement: ((PyValue::eq (py_loops_py_spell (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat))))))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 104 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 101 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 108 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 108 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 111 (nil Nat))) (ctor PyValue::Value.Nil))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_loops_py_spell_6,
+  parameters: [],
+  statement: ((PyValue::eq (py_loops_py_spell (cons 32 (cons 97 (cons 32 (nil Nat))))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 32 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 32 (nil Nat))) (ctor PyValue::Value.Nil))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_loops_py_spell_7,
+  parameters: [],
+  statement: ((PyValue::eq (py_loops_py_spell (cons 98 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 98 (nil Nat))) (ctor PyValue::Value.Nil))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_loops_py_spell_8,
+  parameters: [],
+  statement: ((PyValue::eq (py_loops_py_spell (cons 100 (cons 97 (cons 116 (cons 97 (cons 46 (cons 99 (cons 115 (cons 118 (nil Nat)))))))))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 100 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 116 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 46 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 99 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 115 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 118 (nil Nat))) (ctor PyValue::Value.Nil)))))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+structure{
+  name: Loop_py_loops_py_squares_1,
+  type_parameters: [],
+  parameters: [],
+  fields: [{name: c_out, type: PyValue::Value}]
+}
+
+definition{
+  name: loop_py_loops_py_squares_1,
+  parameters: [loop_it : PyValue::Value, loop_acc : Loop_py_loops_py_squares_1],
+  result: Loop_py_loops_py_squares_1,
+  body: (match loop_it
+    | PyValue::Value.None => loop_acc
+    | PyValue::Value.Bool loop_b => loop_acc
+    | PyValue::Value.Int loop_i => loop_acc
+    | PyValue::Value.Str loop_s => loop_acc
+    | PyValue::Value.Nil => loop_acc
+    | PyValue::Value.Cons loop_h loop_t => (loop_py_loops_py_squares_1 loop_t (record Loop_py_loops_py_squares_1 {c_out := (PyValue::append (project loop_acc c_out) (PyValue::ofInt (PyInt::mul (PyValue::asInt loop_h) (PyValue::asInt loop_h))))}))
+    | PyValue::Value.DictEnd => loop_acc
+    | PyValue::Value.Entry loop_k loop_x loop_r => loop_acc),
+  recursive_argument: loop_it
+}
+
+definition{
+  name: py_loops_py_squares,
+  parameters: [],
+  result: PyValue::Value,
+  body: (let loop_r1 : Loop_py_loops_py_squares_1 := (loop_py_loops_py_squares_1 (PyValue::range (PyInt::lit 1) (PyInt::lit 5)) (record Loop_py_loops_py_squares_1 {c_out := (ctor PyValue::Value.Nil)})); (project loop_r1 c_out))
+}
+
+theorem{
+  name: v_py_loops_py_squares_1,
+  parameters: [],
+  statement: ((PyValue::eq (py_loops_py_squares) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 4)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 9)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 16)) (ctor PyValue::Value.Nil)))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+structure{
+  name: Loop_py_loops_py_table_2,
+  type_parameters: [],
+  parameters: [],
+  fields: [{name: c_total, type: PyInt::Value}]
+}
+
+definition{
+  name: loop_py_loops_py_table_2,
+  parameters: [loop_it : PyValue::Value, loop_acc : Loop_py_loops_py_table_2, v_i : PyInt::Value],
+  result: Loop_py_loops_py_table_2,
+  body: (match loop_it
+    | PyValue::Value.None => loop_acc
+    | PyValue::Value.Bool loop_b => loop_acc
+    | PyValue::Value.Int loop_i => loop_acc
+    | PyValue::Value.Str loop_s => loop_acc
+    | PyValue::Value.Nil => loop_acc
+    | PyValue::Value.Cons loop_h loop_t => (loop_py_loops_py_table_2 loop_t (record Loop_py_loops_py_table_2 {c_total := (PyInt::add (project loop_acc c_total) (PyInt::mul v_i (PyValue::asInt loop_h)))}) v_i)
+    | PyValue::Value.DictEnd => loop_acc
+    | PyValue::Value.Entry loop_k loop_x loop_r => loop_acc),
+  recursive_argument: loop_it
+}
+
+structure{
+  name: Loop_py_loops_py_table_1,
+  type_parameters: [],
+  parameters: [],
+  fields: [{name: c_total, type: PyInt::Value}]
+}
+
+definition{
+  name: loop_py_loops_py_table_1,
+  parameters: [loop_it : PyValue::Value, loop_acc : Loop_py_loops_py_table_1],
+  result: Loop_py_loops_py_table_1,
+  body: (match loop_it
+    | PyValue::Value.None => loop_acc
+    | PyValue::Value.Bool loop_b => loop_acc
+    | PyValue::Value.Int loop_i => loop_acc
+    | PyValue::Value.Str loop_s => loop_acc
+    | PyValue::Value.Nil => loop_acc
+    | PyValue::Value.Cons loop_h loop_t => (loop_py_loops_py_table_1 loop_t (let loop_r2 : Loop_py_loops_py_table_2 := (loop_py_loops_py_table_2 (PyValue::range (PyInt::lit 0) (PyValue::asInt loop_h)) (record Loop_py_loops_py_table_2 {c_total := (project loop_acc c_total)}) (PyValue::asInt loop_h)); (record Loop_py_loops_py_table_1 {c_total := (project loop_r2 c_total)})))
+    | PyValue::Value.DictEnd => loop_acc
+    | PyValue::Value.Entry loop_k loop_x loop_r => loop_acc),
+  recursive_argument: loop_it
+}
+
+definition{
+  name: py_loops_py_table,
+  parameters: [n : PyInt::Value],
+  result: PyInt::Value,
+  body: (let loop_r1 : Loop_py_loops_py_table_1 := (loop_py_loops_py_table_1 (PyValue::range (PyInt::lit 0) n) (record Loop_py_loops_py_table_1 {c_total := (PyInt::lit 0)})); (project loop_r1 c_total))
+}
+
+theorem{
+  name: v_py_loops_py_table_1,
+  parameters: [],
+  statement: ((PyInt::eq (py_loops_py_table (PyInt::lit 3)) (PyInt::lit 2)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_loops_py_table_2,
+  parameters: [],
+  statement: ((PyInt::eq (py_loops_py_table (PyInt::lit 2)) (PyInt::lit 0)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_loops_py_table_3,
+  parameters: [],
+  statement: ((PyInt::eq (py_loops_py_table (PyInt::lit 0)) (PyInt::lit 0)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_loops_py_table_4,
+  parameters: [],
+  statement: ((PyInt::eq (py_loops_py_table (PyInt::litNeg 1)) (PyInt::lit 0)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_loops_py_table_5,
+  parameters: [],
+  statement: ((PyInt::eq (py_loops_py_table (PyInt::lit 1)) (PyInt::lit 0)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_loops_py_table_6,
+  parameters: [],
+  statement: ((PyInt::eq (py_loops_py_table (PyInt::litNeg 2)) (PyInt::lit 0)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_loops_py_table_7,
+  parameters: [],
+  statement: ((PyInt::eq (py_loops_py_table (PyInt::lit 10)) (PyInt::lit 870)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_loops_py_table_8,
+  parameters: [],
+  statement: ((PyInt::eq (py_loops_py_table (PyInt::lit 7)) (PyInt::lit 175)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+structure{
+  name: Loop_py_loops_py_triangle_1,
+  type_parameters: [],
+  parameters: [],
+  fields: [{name: c_total, type: PyInt::Value}]
+}
+
+definition{
+  name: loop_py_loops_py_triangle_1,
+  parameters: [loop_it : PyValue::Value, loop_acc : Loop_py_loops_py_triangle_1],
+  result: Loop_py_loops_py_triangle_1,
+  body: (match loop_it
+    | PyValue::Value.None => loop_acc
+    | PyValue::Value.Bool loop_b => loop_acc
+    | PyValue::Value.Int loop_i => loop_acc
+    | PyValue::Value.Str loop_s => loop_acc
+    | PyValue::Value.Nil => loop_acc
+    | PyValue::Value.Cons loop_h loop_t => (loop_py_loops_py_triangle_1 loop_t (record Loop_py_loops_py_triangle_1 {c_total := (PyInt::add (project loop_acc c_total) (PyValue::asInt loop_h))}))
+    | PyValue::Value.DictEnd => loop_acc
+    | PyValue::Value.Entry loop_k loop_x loop_r => loop_acc),
+  recursive_argument: loop_it
+}
+
+definition{
+  name: py_loops_py_triangle,
+  parameters: [n : PyInt::Value],
+  result: PyInt::Value,
+  body: (let loop_r1 : Loop_py_loops_py_triangle_1 := (loop_py_loops_py_triangle_1 (PyValue::range (PyInt::lit 0) n) (record Loop_py_loops_py_triangle_1 {c_total := (PyInt::lit 0)})); (project loop_r1 c_total))
+}
+
+theorem{
+  name: v_py_loops_py_triangle_1,
+  parameters: [],
+  statement: ((PyInt::eq (py_loops_py_triangle (PyInt::lit 3)) (PyInt::lit 3)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_loops_py_triangle_2,
+  parameters: [],
+  statement: ((PyInt::eq (py_loops_py_triangle (PyInt::lit 2)) (PyInt::lit 1)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_loops_py_triangle_3,
+  parameters: [],
+  statement: ((PyInt::eq (py_loops_py_triangle (PyInt::lit 0)) (PyInt::lit 0)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_loops_py_triangle_4,
+  parameters: [],
+  statement: ((PyInt::eq (py_loops_py_triangle (PyInt::litNeg 1)) (PyInt::lit 0)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_loops_py_triangle_5,
+  parameters: [],
+  statement: ((PyInt::eq (py_loops_py_triangle (PyInt::lit 1)) (PyInt::lit 0)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_loops_py_triangle_6,
+  parameters: [],
+  statement: ((PyInt::eq (py_loops_py_triangle (PyInt::litNeg 2)) (PyInt::lit 0)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_loops_py_triangle_7,
+  parameters: [],
+  statement: ((PyInt::eq (py_loops_py_triangle (PyInt::lit 100)) (PyInt::lit 4950)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_loops_py_triangle_8,
+  parameters: [],
+  statement: ((PyInt::eq (py_loops_py_triangle (PyInt::lit 1000)) (PyInt::lit 499500)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+structure{
+  name: Loop_py_loops_py_until_blank_1,
+  type_parameters: [],
+  parameters: [],
+  fields: [{name: c_n, type: PyInt::Value}, {name: brk, type: Bool}]
+}
+
+definition{
+  name: loop_py_loops_py_until_blank_1,
+  parameters: [loop_it : PyValue::Value, loop_acc : Loop_py_loops_py_until_blank_1],
+  result: Loop_py_loops_py_until_blank_1,
+  body: (match loop_it
+    | PyValue::Value.None => loop_acc
+    | PyValue::Value.Bool loop_b => loop_acc
+    | PyValue::Value.Int loop_i => loop_acc
+    | PyValue::Value.Str loop_s => loop_acc
+    | PyValue::Value.Nil => loop_acc
+    | PyValue::Value.Cons loop_h loop_t => (if (project loop_acc brk) then loop_acc else (loop_py_loops_py_until_blank_1 loop_t (if (PyValue::isNone loop_h) then (record Loop_py_loops_py_until_blank_1 {c_n := (project loop_acc c_n), brk := false}) else (if (PyValue::eq loop_h (PyValue::ofStr (nil Nat))) then (record Loop_py_loops_py_until_blank_1 {c_n := (project loop_acc c_n), brk := true}) else (record Loop_py_loops_py_until_blank_1 {c_n := (PyInt::add (project loop_acc c_n) (PyInt::lit 1)), brk := false})))))
+    | PyValue::Value.DictEnd => loop_acc
+    | PyValue::Value.Entry loop_k loop_x loop_r => loop_acc),
+  recursive_argument: loop_it
+}
+
+definition{
+  name: py_loops_py_until_blank,
+  parameters: [xs : PyValue::Value],
+  result: PyInt::Value,
+  body: (let loop_r1 : Loop_py_loops_py_until_blank_1 := (loop_py_loops_py_until_blank_1 (PyValue::iter xs) (record Loop_py_loops_py_until_blank_1 {c_n := (PyInt::lit 0), brk := false})); (project loop_r1 c_n))
+}
+
+theorem{
+  name: v_py_loops_py_until_blank_1,
+  parameters: [],
+  statement: ((PyInt::eq (py_loops_py_until_blank (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::none) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (cons 98 (nil Nat)))) (ctor PyValue::Value.Cons (PyValue::ofStr (nil Nat)) (ctor PyValue::Value.Cons (PyValue::ofStr (nil Nat)) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::none) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 0)) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 98 (nil Nat))) (ctor PyValue::Value.Nil))))))))))) (PyInt::lit 2)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_loops_py_until_blank_2,
+  parameters: [],
+  statement: ((PyInt::eq (py_loops_py_until_blank (ctor PyValue::Value.Entry (nil Nat) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd))) (PyInt::lit 0)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_loops_py_until_blank_3,
+  parameters: [],
+  statement: ((PyInt::eq (py_loops_py_until_blank (ctor PyValue::Value.Nil)) (PyInt::lit 0)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_loops_py_until_blank_4,
+  parameters: [],
+  statement: ((PyInt::eq (py_loops_py_until_blank (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (cons 98 (nil Nat)))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Nil))))) (PyInt::lit 3)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_loops_py_until_blank_5,
+  parameters: [],
+  statement: ((PyInt::eq (py_loops_py_until_blank (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 2)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 3)) (ctor PyValue::Value.Nil))))) (PyInt::lit 3)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_loops_py_until_blank_6,
+  parameters: [],
+  statement: ((PyInt::eq (py_loops_py_until_blank (ctor PyValue::Value.Cons (PyValue::ofStr (nil Nat)) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Nil)))) (PyInt::lit 0)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_loops_py_until_blank_7,
+  parameters: [],
+  statement: ((PyInt::eq (py_loops_py_until_blank (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (nil Nat) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (nil Nat) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Nil)))) (PyInt::lit 2)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_loops_py_until_blank_8,
+  parameters: [],
+  statement: ((PyInt::eq (py_loops_py_until_blank (ctor PyValue::Value.Cons (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Nil)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Nil) (ctor PyValue::Value.Cons (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Nil)) (ctor PyValue::Value.Nil))))) (PyInt::lit 3)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+\end{semanticmodule}
+\end{lexlean}

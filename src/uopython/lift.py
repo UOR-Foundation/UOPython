@@ -16,6 +16,14 @@ and return over:
   str   literals, +, ==, !=, <, <=, >, >=, in, len, str(), startswith, endswith, strip(), f-strings
         of int and str parts
 and calls of other lifted functions of the same module or class.
+
+A loop is lifted only when it is bounded. A for over a list, a dict, a str, items(), keys(), values(),
+enumerate() or range() becomes a definition that recurses structurally over the iterated value and
+carries the names the body changes in a record; break, continue and return inside it are flags of
+that record. A list or dict comprehension is the same recursion. A while is lifted only when its
+measure is derived: its test compares an int counter with a bound the body leaves alone, and the body
+steps the counter toward the bound by a positive literal exactly once, at its top level, with no
+continue. Any other while is refused.
 """
 from __future__ import annotations
 
@@ -95,7 +103,8 @@ class Fn:
         self.callees, self.vectors = set(), []
         self.receiver = self.decorator = self.state = None
         self.mutates = False
-        self.divergence = False
+        self.divergence = set()
+        self.helpers, self.loops, self.hints = [], 0, {}
 
 
 # ---------------------------------------------------------------- types
@@ -129,6 +138,8 @@ def infer(fn, sigs, classes):
     types = {}
     for arg in args:
         t = ann_type(arg.annotation)
+        if arg.annotation is not None and re.match(r"^(typing\.)?(List|list)\b", ast.unparse(arg.annotation)):
+            fn.hints[arg.arg] = "list"
         if t is None and arg.arg in defaults and isinstance(defaults[arg.arg], (ast.Dict, ast.List)):
             t = VAL
         if t is None and arg.arg in defaults and isinstance(defaults[arg.arg], ast.Constant) and defaults[arg.arg].value is None:
@@ -148,6 +159,17 @@ def infer(fn, sigs, classes):
             return INT if isinstance(x.value, int) else STR if isinstance(x.value, str) else None
         return STR if isinstance(x, ast.JoinedStr) else None
 
+    for n in ast.walk(node):
+        if isinstance(n, (ast.For, ast.comprehension)):
+            it = n.iter
+            if isinstance(it, ast.Call) and isinstance(it.func, ast.Name) and it.func.id == "range":
+                for x in it.args:
+                    if unknown(x):
+                        types[x.id] = INT
+            elif isinstance(it, ast.Call) and isinstance(it.func, ast.Name) and it.func.id == "enumerate" and it.args and unknown(it.args[0]):
+                types[it.args[0].id], fn.hints[it.args[0].id] = VAL, "list"
+            elif unknown(it):
+                types[it.id], fn.hints[it.id] = VAL, "list"
     for n in ast.walk(node):
         if isinstance(n, ast.Subscript) and unknown(n.value):
             types[n.value.id] = VAL
@@ -290,6 +312,7 @@ def equal_text(a, b, t):
 class Lifter:
     def __init__(self, fn, lifted):
         self.fn, self.lifted = fn, lifted
+        self.ctx = FnCtx(self)
 
     def expr(self, e, env):
         """Translate e under env (name -> (LexLean text, type)). Returns (text, type)."""
@@ -421,16 +444,38 @@ class Lifter:
             key, tk = self.expr(e.slice, env)
             if tb != VAL:
                 raise Refuse("form", f"form outside the lift: subscript of {tb.lower()}")
-            self.fn.divergence = True
+            self.fn.divergence.add("d[k] and l[i] answer None where Python raises KeyError or IndexError")
             if tk == STR:
                 return f"(PyValue::get {base} {key})", VAL
             if tk == INT:
                 return f"(PyValue::index {base} {key})", VAL
+            if tk == VAL:
+                return f"(PyValue::subscript {base} {key})", VAL
             raise Refuse("type", "type outside the lift: a subscript key other than str or int")
+        if isinstance(e, (ast.ListComp, ast.DictComp)):
+            return self.comprehension(e, env)
         kind = type(e).__name__
         label = {"List": "type outside the lift: list", "Dict": "type outside the lift: dict", "Tuple": "type outside the lift: tuple",
                  "Set": "type outside the lift: set"}.get(kind)
         raise Refuse("type" if label else "form", label or f"form outside the lift: {kind}")
+
+    def comprehension(self, e, env):
+        """A comprehension as the loop it abbreviates, over a result only it can reach."""
+        if len(e.generators) != 1 or e.generators[0].is_async:
+            raise Refuse("form", "form outside the lift: a comprehension of more than one for")
+        g, out = e.generators[0], "comp.out"
+        box_ = ast.Name(id=out, ctx=ast.Load())
+        if isinstance(e, ast.ListComp):
+            stmt = ast.Expr(value=ast.Call(func=ast.Attribute(value=box_, attr="append", ctx=ast.Load()), args=[e.elt], keywords=[]))
+            empty = "(ctor PyValue::Value.Nil)"
+        else:
+            stmt = ast.Assign(targets=[ast.Subscript(value=box_, slice=e.key, ctx=ast.Store())], value=e.value)
+            empty = "(ctor PyValue::Value.DictEnd)"
+        for test in reversed(g.ifs):
+            stmt = ast.If(test=test, body=[stmt], orelse=[])
+        loop = ast.For(target=g.target, iter=g.iter, body=[stmt], orelse=[])
+        inner = {**env, out: (empty, VAL), "__fresh__": env.get("__fresh__", frozenset()) | {out}}
+        return self.loop(loop, inner, lambda after: after[out])
 
     def call(self, e, env):
         if e.keywords:
@@ -554,18 +599,20 @@ class Lifter:
         stmts = [s for s in stmts if not (isinstance(s, ast.Expr) and isinstance(s.value, ast.Constant) and isinstance(s.value.value, str))
                  and not isinstance(s, ast.Pass)]
         if not stmts:
-            if self.fn.mutates:
-                return state_text(self.fn.state, env["__state__"]), "State:" + self.fn.state["lex"]
-            return NONE, VAL
+            return self.ctx.fall(env)
         s, rest = stmts[0], stmts[1:]
         if isinstance(s, ast.Return):
             if self.fn.mutates:
                 if s.value is not None and not (isinstance(s.value, ast.Constant) and s.value.value is None):
                     raise Refuse("form", "form outside the lift: changes state and returns a value")
-                return self.block([], env)
-            if s.value is None:
-                return NONE, VAL
-            return self.expr(s.value, env)
+                return self.ctx.ret(None, env)
+            return self.ctx.ret((NONE, VAL) if s.value is None else self.expr(s.value, env), env)
+        if isinstance(s, ast.Break):
+            return self.ctx.brk(env)
+        if isinstance(s, ast.Continue):
+            return self.ctx.fall(env)
+        if isinstance(s, (ast.For, ast.While)):
+            return self.loop(s, env, lambda after: self.block(rest, after))
         if isinstance(s, (ast.Assign, ast.AugAssign, ast.AnnAssign)):
             target = s.targets[0] if isinstance(s, ast.Assign) else s.target
             if isinstance(s, ast.Assign) and len(s.targets) != 1:
@@ -622,17 +669,301 @@ class Lifter:
             c, tc = self.expr(s.test, env)
             a, ta = self.block(s.body if ends(s.body) else s.body + rest, env)
             b, tb = self.block(s.orelse if ends(s.orelse) else s.orelse + rest, env)
-            if ta != tb:
-                if ta.startswith("State:") or tb.startswith("State:"):
-                    raise Refuse("type", "type outside the lift: paths return different types")
-                a, b, ta = box(a, ta), box(b, tb), VAL
+            a, b, ta = merge(a, ta, b, tb)
             return f"(if {self.truth(c, tc)} then {a} else {b})", ta
         kind = type(s).__name__
-        if kind in ("For", "While", "AsyncFor"):
+        if kind == "AsyncFor":
             raise Refuse("form", f"form outside the lift: {kind.lower()} loop")
         if kind in ("Try", "Raise", "With", "AsyncWith"):
             raise Refuse("form", f"form outside the lift: {kind.lower()}")
         raise Refuse("form", f"form outside the lift: {kind} statement")
+
+    # ------------------------------------------------------------ loops
+
+    def iterable(self, e, env):
+        """The list a for walks, and the element as the body reads it."""
+        if isinstance(e, ast.Tuple):
+            e = ast.List(elts=e.elts, ctx=ast.Load())
+        text, t = self.expr(e, env)
+        if t == STR:
+            return f"(PyValue::chars {text})", lambda h: (f"(PyValue::asStr {h})", STR)
+        if t == VAL:
+            self.fn.divergence.add("a for over a value that is not a list, a dict or a str runs no iteration where Python raises TypeError")
+            return f"(PyValue::iter {text})", lambda h: (h, VAL)
+        raise Refuse("type", f"type outside the lift: a loop over {t.lower()}")
+
+    def source(self, s, env):
+        """(the list a for walks, its target names bound to the element loop_h)."""
+        it, tgt, h = s.iter, s.target, "loop_h"
+
+        def names(n):
+            if n == 1 and isinstance(tgt, ast.Name):
+                return [tgt.id]
+            if n == 2 and isinstance(tgt, ast.Tuple) and len(tgt.elts) == 2 and all(isinstance(x, ast.Name) for x in tgt.elts):
+                return [x.id for x in tgt.elts]
+            raise Refuse("form", "form outside the lift: a loop target other than the names its source yields")
+        if isinstance(it, ast.Call) and not it.keywords and isinstance(it.func, ast.Name) and it.func.id == "range":
+            if len(it.args) not in (1, 2):
+                raise Refuse("form", "form outside the lift: range with a step")
+            args = [self.expr(a, env) for a in it.args]
+            if any(t != INT for _, t in args):
+                raise Refuse("type", "type outside the lift: range of a value that is not an int")
+            start = args[0][0] if len(args) == 2 else lit_int(0)
+            return f"(PyValue::range {start} {args[-1][0]})", {names(1)[0]: (f"(PyValue::asInt {h})", INT)}
+        if isinstance(it, ast.Call) and not it.keywords and isinstance(it.func, ast.Name) and it.func.id == "enumerate" and len(it.args) == 1:
+            src, elem = self.iterable(it.args[0], env)
+            i, x = names(2)
+            return f"(PyValue::enumerate {src})", {i: (f"(PyValue::asInt (PyValue::at {h} 0))", INT), x: elem(f"(PyValue::at {h} 1)")}
+        if (isinstance(it, ast.Call) and not it.keywords and not it.args and isinstance(it.func, ast.Attribute)
+                and it.func.attr in ("items", "keys", "values")):
+            base, tb = self.expr(it.func.value, env)
+            if tb != VAL:
+                raise Refuse("call", f"call outside the lift: {ast.unparse(it.func)[:60]}")
+            self.fn.divergence.add("items(), keys() and values() of a value that is not a dict are empty where Python raises AttributeError")
+            if it.func.attr == "items":
+                k, v = names(2)
+                return f"(PyValue::items {base})", {k: (f"(PyValue::asStr (PyValue::at {h} 0))", STR), v: (f"(PyValue::at {h} 1)", VAL)}
+            if it.func.attr == "keys":
+                return f"(PyValue::keys {base})", {names(1)[0]: (f"(PyValue::asStr {h})", STR)}
+            return f"(PyValue::values {base})", {names(1)[0]: (h, VAL)}
+        src, elem = self.iterable(it, env)
+        return src, {names(1)[0]: elem(h)}
+
+    def measure(self, s, env, changed):
+        """The fuel of a while: how far its counter stands from its bound. Refused unless the body provably closes that gap."""
+        refuse = Refuse("form", "form outside the lift: a while loop whose measure is not derived")
+        if any(isinstance(n, ast.Continue) for st in s.body for n in ast.walk(st)):
+            raise refuse
+        tests = s.test.values if isinstance(s.test, ast.BoolOp) and isinstance(s.test.op, ast.And) else [s.test]
+        for t in tests:
+            if not (isinstance(t, ast.Compare) and len(t.ops) == 1 and isinstance(t.ops[0], (ast.Lt, ast.LtE, ast.Gt, ast.GtE))):
+                continue
+            strict = isinstance(t.ops[0], (ast.Lt, ast.Gt))
+            below = isinstance(t.ops[0], (ast.Lt, ast.LtE))
+            for counter, bound, up in ((t.left, t.comparators[0], below), (t.comparators[0], t.left, not below)):
+                if not (isinstance(counter, ast.Name) and env.get(counter.id, (None, None))[1] == INT):
+                    continue
+                if any(not isinstance(n, (ast.Name, ast.Constant, ast.BinOp, ast.operator, ast.expr_context, ast.UnaryOp, ast.unaryop)) for n in ast.walk(bound)):
+                    continue
+                if {n.id for n in ast.walk(bound) if isinstance(n, ast.Name)} & changed:
+                    continue
+                writes = [n for st in s.body for n in ast.walk(st) if counter.id in stored(n)]
+                if len(writes) != 1 or not any(writes[0] is st for st in s.body):
+                    continue
+                w = writes[0]
+                if not (isinstance(w, ast.AugAssign) and isinstance(w.op, ast.Add if up else ast.Sub) and isinstance(w.value, ast.Constant)
+                        and type(w.value.value) is int and w.value.value > 0):
+                    continue
+                b, tb = self.expr(bound, env)
+                if tb != INT:
+                    continue
+                c = env[counter.id][0]
+                lo, hi = (c, b) if up else (b, c)
+                gap = f"(project (PyInt::sub {hi} {lo}) magnitude)"
+                if strict:
+                    return f"(if (PyInt::lt {lo} {hi}) then {gap} else 0)"
+                return f"(if (PyInt::lt {hi} {lo}) then 0 else ({gap} + 1))"
+        raise refuse
+
+    def loop(self, s, env, after):
+        """A for or while as a recursive definition over the names its body changes; after(env) is what follows it."""
+        fn = self.fn
+        if s.orelse:
+            raise Refuse("form", "form outside the lift: a loop with an else clause")
+        body_names, targets, mutated, state_w = set(), set(), set(), set()
+        for st in s.body:
+            for n in ast.walk(st):
+                body_names |= stored(n)
+                mutated |= changed_in_place(n)
+                if isinstance(n, (ast.For, ast.comprehension)):
+                    targets |= {x.id for x in ast.walk(n.target) if isinstance(x, ast.Name)}
+                for t in (n.targets if isinstance(n, ast.Assign) else [n.target] if isinstance(n, (ast.AugAssign, ast.AnnAssign)) else []):
+                    if isinstance(t, ast.Attribute) and isinstance(t.value, ast.Name) and t.value.id == fn.receiver:
+                        state_w.add(t.attr)
+        is_for = isinstance(s, ast.For)
+        if is_for:
+            targets |= {x.id for x in ast.walk(s.target) if isinstance(x, ast.Name)}
+            if {n.id for n in ast.walk(s.iter) if isinstance(n, ast.Name)} & mutated:
+                raise Refuse("state", "state outside the lift: a loop that changes what it iterates")
+            src, bound = self.source(s, env)
+        else:
+            src, bound = self.measure(s, env, body_names | mutated), {}
+        plain = {k for k in env if not k.startswith("__")}
+        carried = sorted(((body_names | mutated) & plain) - targets)
+        read = {n.id for st in s.body + ([] if is_for else [ast.Expr(value=s.test)]) for n in ast.walk(st) if isinstance(n, ast.Name)}
+        frees = sorted((read & plain) - set(carried) - targets)
+        state = env.get("__state__")
+        state_w = sorted(f for f in state_w if state and f in state)
+        state_r = [f for f in (state or {}) if f not in state_w]
+        fn.loops += 1
+        k = fn.loops
+        name, rec, r = f"loop_{fn.lex}_{k}", f"Loop_{fn.lex}_{k}", f"loop_r{k}"
+        types = {n: env[n][1] for n in carried}
+        fresh0 = env.get("__fresh__", frozenset())
+        shape = {"brk": False, "done": False, "ret": None, "fresh": fresh0 & (set(carried) | set(frees))}
+        for _ in range(8):
+            henv = {n: (f"v_{lex_name(n)}", env[n][1]) for n in frees}
+            henv.update({n: (f"(project loop_acc c_{lex_name(n)})", types[n]) for n in carried})
+            if state:
+                henv["__state__"] = {f: ((f"(project loop_acc s_{lex_name(f)})" if f in state_w else f"sf_{lex_name(f)}"), t) for f, (_, t) in state.items()}
+            henv["__fresh__"] = shape["fresh"]
+            henv.update(bound)
+            ctx = LoopCtx(self, rec, carried, types, state_w, shape)
+            saved, self.ctx = self.ctx, ctx
+            try:
+                test = None if is_for else self.truth(*self.expr(s.test, henv))
+                body, _ = self.block(s.body, henv)
+            finally:
+                self.ctx = saved
+            ret = None if not ctx.ret_types else ctx.ret_types.pop() if len(ctx.ret_types) == 1 else VAL
+            seen = {"brk": ctx.used_brk, "done": ctx.used_ret, "ret": ret, "fresh": shape["fresh"] & ctx.fresh}
+            if seen == shape:
+                break
+            shape = seen
+        else:
+            raise Refuse("form", "form outside the lift: a loop whose carried names do not settle")
+        env2 = {n: v for n, v in env.items() if n not in targets}
+        env2["__fresh__"] = fresh0 - ((fresh0 & (set(carried) | set(frees))) - shape["fresh"]) - targets
+        fields = ([(f"c_{lex_name(n)}", types[n]) for n in carried] + [(f"s_{lex_name(f)}", state[f][1]) for f in state_w]
+                  + ([("brk", BOOL)] if shape["brk"] else []) + ([("done", BOOL)] if shape["done"] else [])
+                  + ([("ret", shape["ret"])] if shape["ret"] else []))
+        if not fields:
+            return after(env2)
+        flags = [f"(project loop_acc {f})" for f in ("brk", "done") if shape[f]]
+        stop = flags[0] if len(flags) == 1 else f"({flags[0]} || {flags[1]})" if flags else None
+        params = [f"v_{lex_name(n)}" for n in frees] + [f"sf_{lex_name(f)}" for f in state_r]
+        ptypes = [env[n][1] for n in frees] + [state[f][1] for f in state_r]
+        if is_for:
+            step = f"({' '.join([name, 'loop_t', body] + params)})"
+            if stop:
+                step = f"(if {stop} then loop_acc else {step})"
+            arms = ["None", "Bool loop_b", "Int loop_i", "Str loop_s", "Nil", "Cons loop_h loop_t", "DictEnd", "Entry loop_k loop_x loop_r"]
+            text = "(match loop_it\n" + "\n".join(f"    | PyValue::Value.{a} => {step if a.startswith('Cons') else 'loop_acc'}" for a in arms) + ")"
+            first, arg = "loop_it : PyValue::Value", "loop_it"
+        else:
+            step = f"(if {test} then ({' '.join([name, 'loop_rest', body] + params)}) else loop_acc)"
+            if stop:
+                step = f"(if {stop} then loop_acc else {step})"
+            text = f"(match loop_fuel\n    | Nat.zero => loop_acc\n    | Nat.succ loop_rest => {step})"
+            first, arg = "loop_fuel : Nat", "loop_fuel"
+        sig = ", ".join([first, f"loop_acc : {rec}"] + [f"{p} : {LEX_TYPE[t]}" for p, t in zip(params, ptypes)])
+        fn.helpers.append((name, rec,
+                           "structure{\n  name: %s,\n  type_parameters: [],\n  parameters: [],\n  fields: [%s]\n}\n" % (
+                               rec, ", ".join("{name: %s, type: %s}" % (f, LEX_TYPE[t]) for f, t in fields))
+                           + "\ndefinition{\n  name: %s,\n  parameters: [%s],\n  result: %s,\n  body: %s,\n  recursive_argument: %s\n}\n" % (
+                               name, sig, rec, text, arg)))
+        zero = {INT: lit_int(0), STR: "(nil Nat)", BOOL: "false", VAL: NONE}
+        init = ([f"c_{lex_name(n)} := {env[n][0]}" for n in carried] + [f"s_{lex_name(f)} := {state[f][0]}" for f in state_w]
+                + (["brk := false"] if shape["brk"] else []) + (["done := false"] if shape["done"] else [])
+                + ([f"ret := {zero[shape['ret']]}"] if shape["ret"] else []))
+        call = " ".join([name, src, "(record %s {%s})" % (rec, ", ".join(init))] + [env[n][0] for n in frees] + [state[f][0] for f in state_r])
+        for n in carried:
+            env2[n] = (f"(project {r} c_{lex_name(n)})", types[n])
+        if state_w:
+            env2["__state__"] = {**state, **{f: (f"(project {r} s_{lex_name(f)})", state[f][1]) for f in state_w}}
+        text, t = after(env2)
+        if shape["done"]:
+            a, ta = self.ctx.ret((f"(project {r} ret)", shape["ret"]) if shape["ret"] else None, env2)
+            a, text, t = merge(a, ta, text, t)
+            text = f"(if (project {r} done) then {a} else {text})"
+        return f"(let {r} : {rec} := ({call}); {text})", t
+
+
+class FnCtx:
+    """Where a path of a function body ends: in its value, or, in a transition, in the next state."""
+
+    def __init__(self, lifter):
+        self.lifter = lifter
+
+    def fall(self, env):
+        fn = self.lifter.fn
+        if fn.mutates:
+            return state_text(fn.state, env["__state__"]), "State:" + fn.state["lex"]
+        return NONE, VAL
+
+    def ret(self, value, env):
+        return self.fall(env) if value is None else value
+
+    def brk(self, env):
+        raise Refuse("form", "form outside the lift: break outside a loop")
+
+
+class LoopCtx:
+    """Where a path of a loop body ends: in the record the next iteration starts from."""
+
+    def __init__(self, lifter, rec, carried, types, state_w, shape):
+        self.lifter, self.rec, self.carried, self.types, self.state_w, self.shape = lifter, rec, carried, types, state_w, shape
+        self.used_brk = self.used_ret = False
+        self.ret_types, self.fresh = set(), shape["fresh"]
+
+    def record(self, env, brk="false", done="false", ret="(project loop_acc ret)"):
+        fields = []
+        for n in self.carried:
+            text, t = env[n]
+            if t != self.types[n]:
+                raise Refuse("type", f"type outside the lift: {n} changes type inside a loop")
+            fields.append(f"c_{lex_name(n)} := {text}")
+        fields += [f"s_{lex_name(f)} := {env['__state__'][f][0]}" for f in self.state_w]
+        fields += ([f"brk := {brk}"] if self.shape["brk"] else []) + ([f"done := {done}"] if self.shape["done"] else [])
+        fields += [f"ret := {ret}"] if self.shape["ret"] else []
+        if not fields:
+            return "loop_acc", "Loop"
+        return "(record %s {%s})" % (self.rec, ", ".join(fields)), "Loop"
+
+    def fall(self, env):
+        self.fresh = self.fresh & env.get("__fresh__", frozenset())
+        return self.record(env)
+
+    def brk(self, env):
+        self.used_brk = True
+        self.fresh = self.fresh & env.get("__fresh__", frozenset())
+        return self.record(env, brk="true")
+
+    def ret(self, value, env):
+        self.used_ret = True
+        if value is None:
+            return self.record(env, done="true")
+        self.ret_types.add(value[1])
+        want = self.shape["ret"]
+        text = box(*value) if want == VAL else value[0]
+        if want is not None and want != VAL and value[1] != want:
+            text = "(project loop_acc ret)"
+        return self.record(env, done="true", ret=text)
+
+
+def lex_name(name):
+    return re.sub(r"[^A-Za-z0-9_]", "_", name)
+
+
+def stored(n):
+    """The names statement n binds."""
+    if isinstance(n, (ast.Assign, ast.AugAssign, ast.AnnAssign)):
+        return {t.id for t in (n.targets if isinstance(n, ast.Assign) else [n.target]) if isinstance(t, ast.Name)}
+    if isinstance(n, (ast.For, ast.comprehension)):
+        return {x.id for x in ast.walk(n.target) if isinstance(x, ast.Name)}
+    if isinstance(n, ast.NamedExpr):
+        return {n.target.id}
+    return set()
+
+
+def changed_in_place(n):
+    """The names whose dict or list n changes."""
+    if isinstance(n, (ast.Assign, ast.AugAssign)):
+        return {t.value.id for t in (n.targets if isinstance(n, ast.Assign) else [n.target])
+                if isinstance(t, ast.Subscript) and isinstance(t.value, ast.Name)}
+    if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute) and isinstance(n.func.value, ast.Name) and n.func.attr in (
+            "append", "extend", "insert", "pop", "remove", "clear", "update", "setdefault", "sort", "reverse", "add", "discard", "popitem"):
+        return {n.func.value.id}
+    return set()
+
+
+def merge(a, ta, b, tb):
+    """Two paths as one type: alike, or both as PyValue."""
+    if ta == tb:
+        return a, b, ta
+    if "Loop" in (ta, tb) or ta.startswith("State:") or tb.startswith("State:"):
+        raise Refuse("type", "type outside the lift: paths return different types")
+    return box(a, ta), box(b, tb), VAL
 
 
 def aliases(expr, fresh):
@@ -655,7 +986,7 @@ def ends(stmts):
     if not stmts:
         return False
     last = stmts[-1]
-    if isinstance(last, (ast.Return, ast.Raise)):
+    if isinstance(last, (ast.Return, ast.Raise, ast.Break, ast.Continue)):
         return True
     if isinstance(last, ast.If):
         return ends(last.body) and ends(last.orelse)
@@ -676,9 +1007,14 @@ def samples(fn, n, seed):
     pool = [None, {}, [], full, {k: "x" for k in keys}, {k: None for k in keys}, {k: 0 for k in keys}, {k: [1, "a"] for k in keys},
             {k: {"a": 1} for k in keys}, {keys[0]: True}, {k: "" for k in keys}, [1, 2], ["a", None], "ab", 3, -1, True, {"zz": 1}]
     fixed = {INT: [3, 0, -1, 1], STR: ["", "ab", "a", "hello"], BOOL: [True, False, True, False], VAL: [full, {}, None, {k: "x" for k in keys}]}
+    # A loop's vectors must reach past its exits: the first list holds every kind of element, with more after each.
+    lists = [["a", None, "ab", keys[0], "", "a", None, 0, "b"], [], ["a", "ab", "a"], [1, 2, 3], [None, 0, True, "ab"], ["", "a"], [full, {}],
+             [[1], [], ["a"]], [-1, 7], [keys[0], "hello", keys[0]], ["", ""], [{k: "x" for k in keys}, full], [3]]
     out, seen = [], set()
 
-    def one(t, i):
+    def one(t, i, hint=None):
+        if hint == "list":
+            return lists[i] if i < 4 else rnd.choice(lists)
         if i < 4:
             return fixed[t][i]
         if t == VAL:
@@ -701,7 +1037,7 @@ def samples(fn, n, seed):
                 args = ({f: distinct(t) for f, t in fn.state["fields"].items()},) + args
         else:
             j = i - 1 if i > 1 else i
-            args = tuple(one(fn.ptypes[p], j) for p in fn.params)
+            args = tuple(one(fn.ptypes[p], j, fn.hints.get(p)) for p in fn.params)
             if fn.state:
                 args = ({f: one(t, j) for f, t in fn.state["fields"].items()},) + args
         key = repr(args)
@@ -713,10 +1049,34 @@ def samples(fn, n, seed):
     return out
 
 
+STEPS = 200_000
+
+
+class Unanswered(Exception):
+    """CPython did not answer within STEPS lines: the function may not terminate, so it is no vector."""
+
+
 def run_python(fn, lifted, args):
-    """Run the original function in a namespace holding only it and the lifted functions it calls."""
+    """Run the original function in a namespace holding only it and the lifted functions it calls, within STEPS lines."""
+    import sys
+    left = [STEPS]
+
+    def tracer(frame, event, arg):
+        left[0] -= 1
+        if left[0] < 0:
+            raise Unanswered()
+        return tracer
+    before = sys.gettrace()
+    sys.settrace(tracer)
+    try:
+        return run_untraced(fn, lifted, args)
+    finally:
+        sys.settrace(before)
+
+
+def run_untraced(fn, lifted, args):
     import builtins
-    ns = {"__builtins__": {"abs": abs, "min": min, "max": max, "int": int, "bool": bool, "str": str, "len": len,
+    ns = {"__builtins__": {"abs": abs, "min": min, "max": max, "int": int, "bool": bool, "str": str, "len": len, "range": range, "enumerate": enumerate,
                            "staticmethod": staticmethod, "classmethod": classmethod, "__build_class__": builtins.__build_class__,
                            "__name__": "lifted"}, "__name__": "lifted"}
     seen, order = set(), []
@@ -838,7 +1198,7 @@ def lift_tree(root, vectors=8, excluded=None):
                 try:
                     infer(fn, sigs, classes)
                     fn.lex = fn.lex or ident(rel, fn.qual, used)
-                    fn.callees = set()
+                    fn.callees, fn.helpers, fn.loops, fn.divergence = set(), [], 0, set()
                     env0 = {p: (p, fn.ptypes[p]) for p in fn.params}
                     if fn.state:
                         env0["__state__"] = {f: (f"(project st {field_lex(f)})", t) for f, t in fn.state["fields"].items()}
@@ -848,6 +1208,7 @@ def lift_tree(root, vectors=8, excluded=None):
                     if fn.rtype is not None and fn.rtype != t:
                         raise Refuse("type", f"type outside the lift: annotated {fn.rtype}, returns {t}")
                     fn.rtype, fn.body = t, body
+                    fn.helpers = used_helpers(fn)
                     lifted[fn.key] = fn
                     pending.remove(fn)
                     verdict.pop(fn, None)
@@ -859,6 +1220,9 @@ def lift_tree(root, vectors=8, excluded=None):
             for args in samples(fn, vectors, seed_of(rel, fn.qual)):
                 try:
                     r = run_python(fn, lifted, args)
+                except Unanswered:
+                    bad = f"vectors: CPython did not answer a sampled input within {STEPS} lines"
+                    break
                 except Exception:
                     continue
                 if fn.mutates:
@@ -870,14 +1234,13 @@ def lift_tree(root, vectors=8, excluded=None):
                     break
                 vecs.append((args, r))
             if bad or not vecs:
-                verdict[fn] = {"kind": "residue", "reason": "type" if bad else "vectors", "detail": bad or "vectors: CPython raised on every sampled input"}
+                verdict[fn] = {"kind": "residue", "reason": "type" if bad and bad.startswith("type") else "vectors", "detail": bad or "vectors: CPython raised on every sampled input"}
                 del lifted[key]
             else:
                 fn.vectors = vecs
                 verdict[fn] = {"kind": "lifted", "definition": f"Lifted::{fn.lex}"}
                 if fn.divergence:
-                    verdict[fn]["divergence"] = ("d[k] and l[i] answer None where Python raises KeyError or IndexError; "
-                                                 "the vectors cover only inputs CPython answered")
+                    verdict[fn]["divergence"] = "; ".join(sorted(fn.divergence)) + "; the vectors cover only inputs CPython answered"
         changed = True
         while changed:
             changed = False
@@ -891,6 +1254,16 @@ def lift_tree(root, vectors=8, excluded=None):
                          "question": f"{rel}::{fn.qual}\n{ast.dump(fn.node, include_attributes=False)}", **verdict[fn]})
         lifted_all.extend(topo(lifted))
     return rows, lifted_all
+
+
+def used_helpers(fn):
+    """The loop definitions the body reaches, in the order they were written; a pass that did not settle leaves others behind."""
+    keep, text = [], fn.body
+    for name, rec, definition in reversed(fn.helpers):
+        if re.search(r"\b%s\b" % re.escape(name), text):
+            keep.append((name, rec, definition))
+            text += definition
+    return keep[::-1]
 
 
 def seed_of(rel, qual):
@@ -931,6 +1304,7 @@ def render(fns, module="Lifted", title="Text application model"):
         ty["State:" + info["lex"]] = info["lex"]
     for fn in fns:
         params = ", ".join(([f"st : {fn.state['lex']}"] if fn.state else []) + [f"{p} : {ty[fn.ptypes[p]]}" for p in fn.params])
+        body.extend(definition for _, _, definition in fn.helpers)
         body.append("definition{\n  name: %s,\n  parameters: [%s],\n  result: %s,\n  body: %s\n}\n" % (fn.lex, params, ty[fn.rtype], fn.body))
         for i, (args, r) in enumerate(fn.vectors, 1):
             plain = list(args[1:] if fn.state else args)

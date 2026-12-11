@@ -36,8 +36,9 @@ npx prism-code build                  # writes app/.prism/build/uopython.holo an
 | Route model | `app/src/Routes.lex.tex` | The table as UOPython's own Prism app, written by `uopython model`. Its theorems prove the table total and every pair of routes refused as ambiguous. |
 | Python router | `src/uopython/routes.py` | The same router in Python. `tests/test_routes.py` holds it to the model byte for byte. |
 | Lift | `src/uopython/lift.py` | Python `ast` to LexLean: int, bool and str values, records for class state, transitions for methods that change it. |
-| Runtime models | `app/src/PyInt.lex.tex`, `PyStr.lex.tex`, `PyValue.lex.tex` | Python's unbounded `int` (floor division, modulo), `str` (code points, `strip` over Python's whitespace set, `str(int)`), and dynamic values: `None`, lists and str-keyed dicts with insertion order, order-free dict equality and `True == 1` (`UP-10`). |
+| Runtime models | `app/src/PyInt.lex.tex`, `PyStr.lex.tex`, `PyValue.lex.tex` | Python's unbounded `int` (floor division, modulo), `str` (code points, `strip` over Python's whitespace set, `str(int)`), and dynamic values: `None`, lists and str-keyed dicts with insertion order, order-free dict equality and `True == 1` (`UP-10`), and iteration: dict keys in insertion order, `items`, `values`, `enumerate` and `range` (`UP-11`). |
 | Register | `frontier.toml` | Every function by the BLAKE3 kappa of its question: lifted, residue, foreign or effect, with ranked constructs. |
+| Loops | `model/loops.py`, `app/src/Loops.lex.tex`, `model/loops.frontier.toml` | Each admitted loop form once, lifted and held to CPython (`UP-12`), and one `while` with no derived measure, recorded as refused. |
 | Self-lift | `app/src/Lifted.lex.tex` | The lift applied to UOPython's own source (`UP-09`). |
 
 ## The route table
@@ -69,9 +70,21 @@ comparisons, `and`/`or`/`not`, conditional expressions, `abs`, `min`, `max`,
 `len`, `str()`, `in`, `startswith`, `endswith`, `strip()`, f-strings, calls of
 other lifted functions, and class fields as records.
 
+A loop is lifted only when it is bounded (`UP-12`). A `for` over a list, a
+dict, a str, `items()`, `keys()`, `values()`, `enumerate()` or `range()`
+becomes a definition that recurses structurally over the iterated value and
+carries the names the body changes in a record; `break`, `continue` and
+`return` inside it are flags of that record, and a list or dict comprehension
+is the same recursion. A `while` is lifted only when its measure is derived:
+its test compares an int counter with a bound the body leaves alone, and the
+body steps the counter toward the bound by a positive literal exactly once.
+Any other `while` is refused, as is a loop that changes what it iterates.
+
 Measured, not claimed:
 
-- **UOPython itself:** 1 of 59 functions lifted (`lift.py::lit_int`).
+- **UOPython itself:** 1 of 89 functions lifted (`lift.py::lit_int`).
+- **The loop fixture:** 13 of 14 functions lifted, 89 CPython vectors, all
+  kernel-checked; the fourteenth is the `while` the lift must refuse.
 - **A 2,558-function FastAPI application:** 31 lifted with PyValue (11 with
   `str`, 7 with `int` and `bool`), 217 CPython vectors, all kernel-checked.
   Most new lifts are `to_dict` methods. A planted leak of `key_hash` into
