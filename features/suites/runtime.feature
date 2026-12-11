@@ -1,6 +1,6 @@
 Feature: runtime
 
-  The runtime models the lift translates into: PyInt, PyStr and PyValue, held
+  The runtime models the lift translates into: PyInt, PyStr, PyValue and PyFloat, held
   to CPython's own answers.
 
   @UP-10 @build
@@ -16,3 +16,10 @@ Feature: runtime
     When prism-code check has Lean's kernel prove PyValue.a_dict_iterates_its_keys_in_insertion_order
     Then iterating {"b": 1, "a": 2} gives "b" then "a", and not "a" then "b", as CPython answers
     And every other UP-11 theorem states CPython's answer for its case
+
+  @UP-15 @build
+  Scenario: PyFloat, the model of Python's float as an IEEE 754 binary64 value held exactly, answers as CPython does: sums, differences, products and quotients round to the nearest double with ties to even, an int converts the same way, a result past the largest double is infinity, half the smallest is zero, negative zero equals zero, nan equals nothing, round to places reads the binary value, round takes a half to the even int, and int truncates toward zero
+    Given the model in app/src/PyFloat.lex.tex
+    When prism-code check has Lean's kernel prove PyFloat.a_tenth_and_two_tenths_rounds_up
+    Then 0.1 + 0.2 is 0.30000000000000004 and does not equal 0.3, as CPython answers
+    And every other UP-15 theorem states CPython's answer for its case

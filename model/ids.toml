@@ -121,6 +121,13 @@ statement = "PyValue iterates as CPython does: a dict by its keys in insertion o
 theorems = ["PyValue.a_dict_iterates_its_keys_in_insertion_order", "PyValue.a_str_iterates_its_characters", "PyValue.items_pair_each_key_with_its_value", "PyValue.values_follow_insertion_order", "PyValue.enumerate_counts_from_zero", "PyValue.range_stops_before_stop", "PyValue.range_crosses_zero", "PyValue.range_of_a_reversed_bound_is_empty", "PyValue.subscript_reads_dicts_by_str_and_lists_by_int"]
 
 [[id]]
+id = "UP-15"
+level = "build"
+suite = "runtime"
+statement = "PyFloat, the model of Python's float as an IEEE 754 binary64 value held exactly, answers as CPython does: sums, differences, products and quotients round to the nearest double with ties to even, an int converts the same way, a result past the largest double is infinity, half the smallest is zero, negative zero equals zero, nan equals nothing, round to places reads the binary value, round takes a half to the even int, and int truncates toward zero"
+theorems = ["PyFloat.a_tenth_and_two_tenths_is_not_three_tenths", "PyFloat.a_tenth_and_two_tenths_rounds_up", "PyFloat.subtraction_rounds_to_the_nearest_double", "PyFloat.a_third_is_the_nearest_double", "PyFloat.an_int_on_a_tie_rounds_to_even", "PyFloat.the_next_tie_rounds_up_to_even", "PyFloat.past_the_largest_double_is_infinity", "PyFloat.half_the_smallest_double_is_zero", "PyFloat.negative_zero_equals_zero", "PyFloat.negative_zero_is_not_zero_bit_for_bit", "PyFloat.nan_does_not_equal_itself", "PyFloat.infinity_less_infinity_is_nan", "PyFloat.round_to_two_places_reads_the_binary_value", "PyFloat.round_takes_a_half_to_the_even_int", "PyFloat.int_truncates_toward_zero", "PyFloat.less_than_orders_across_zero"]
+
+[[id]]
 id = "UP-12"
 level = "build"
 suite = "loops"
