@@ -1016,15 +1016,17 @@ def samples(fn, n, seed):
     full = {k: 1 for k in keys}
     pool = [None, {}, [], full, {k: "x" for k in keys}, {k: None for k in keys}, {k: 0 for k in keys}, {k: [1, "a"] for k in keys},
             {k: {"a": 1} for k in keys}, {keys[0]: True}, {k: "" for k in keys}, [1, 2], ["a", None], "ab", 3, -1, True, {"zz": 1}]
-    # One nested value, so a loop over d[k] whose body reads each element's keys has two elements to read. It grows with the
+    # Nested values, so a loop over d[k] whose body reads each element's keys has two elements to read. They grow with the
     # square of the function's str constants, and the kernel pays for every entry, so a function with many gets none.
     fixed = {INT: [3, 0, -1, 1], STR: ["", "ab", "a", "hello"], BOOL: [True, False, True, False], VAL: [full, {}, None, {k: "x" for k in keys}]}
-    if len(keys) <= 12:
-        nested = {k: [{j: "x" + j for j in keys}, {j: 1 for j in keys}] for k in keys}
-        pool.append(nested)
-        fixed[VAL].append(nested)
+    if len(keys) <= 16:
+        leaf = {j: "x" + j for j in keys}
+        nested = [{k: [leaf, {j: 1 for j in keys}] for k in keys}, {k: {"a": leaf, "b": {j: [j] for j in keys}} for k in keys}]
+        pool += nested
+        fixed[VAL] += nested
     # A loop's vectors must reach past its exits: the first list holds every kind of element, with more after each.
-    lists = [["a", None, "ab", keys[0], "", "a", None, 0, "b"], [], ["a", "ab", "a"], [1, 2, 3], [None, 0, True, "ab"], ["", "a"], [full, {}],
+    lists = [["a", None, "ab", keys[0], "", "a", None, 0, "b"], [], [{k: keys[0] for k in keys}, {k: keys[-1] for k in keys}, full],
+             ["a", "ab", "a"], [1, 2, 3], [None, 0, True, "ab"], ["", "a"], [full, {}],
              [[1], [], ["a"]], [-1, 7], [keys[0], "hello", keys[0]], ["", ""], [{k: "x" for k in keys}, full], [3]]
     out, seen = [], set()
 
@@ -1088,16 +1090,40 @@ def run_python(fn, lifted, args, reached=None):
     before = sys.gettrace()
     sys.settrace(tracer)
     try:
-        return run_untraced(fn, lifted, args)
+        return run_untraced(fn, lifted, args, reached)
     finally:
         sys.settrace(before)
 
 
-def run_untraced(fn, lifted, args):
+class Marked(ast.NodeTransformer):
+    """A comprehension whose every element passes through __hit__, so a run tells whether it produced one."""
+
+    def visit_ListComp(self, node):
+        self.generic_visit(node)
+        node.elt = self.mark(node, node.elt)
+        return node
+
+    def visit_DictComp(self, node):
+        self.generic_visit(node)
+        node.value = self.mark(node, node.value)
+        return node
+
+    @staticmethod
+    def mark(node, value):
+        key = ast.Tuple(elts=[ast.Constant(value=node.lineno), ast.Constant(value=node.col_offset)], ctx=ast.Load())
+        return ast.Call(func=ast.Name(id="__hit__", ctx=ast.Load()), args=[key, value], keywords=[])
+
+
+def run_untraced(fn, lifted, args, reached=None):
     import builtins
+
+    def hit(key, value):
+        if reached is not None:
+            reached.add(key)
+        return value
     ns = {"__builtins__": {"abs": abs, "min": min, "max": max, "int": int, "bool": bool, "str": str, "len": len, "range": range, "enumerate": enumerate,
                            "staticmethod": staticmethod, "classmethod": classmethod, "property": property, "__build_class__": builtins.__build_class__,
-                           "__name__": "lifted"}, "__name__": "lifted"}
+                           "__name__": "lifted"}, "__name__": "lifted", "__hit__": hit}
     seen, order = set(), []
 
     def need(f):
@@ -1110,7 +1136,7 @@ def run_untraced(fn, lifted, args):
     need(fn)
 
     def plain(f):
-        return ast.FunctionDef(name=f.node.name, args=f.node.args, body=f.node.body,
+        return ast.FunctionDef(name=f.node.name, args=f.node.args, body=Marked().visit(copy.deepcopy(f.node)).body if f is fn else f.node.body,
                                decorator_list=[ast.Name(id=f.decorator, ctx=ast.Load())] if f.decorator else [],
                                returns=None, lineno=1, col_offset=0)
     body = [plain(f) for f in order if not f.cls]
@@ -1314,6 +1340,8 @@ def lift_tree(root, vectors=8, excluded=None):
             # A loop no vector entered is a loop nothing was checked about. A body on its header's line cannot be told apart.
             unentered = [n.lineno for n in ast.walk(fn.node) if isinstance(n, (ast.For, ast.While))
                          and n.body[0].lineno != n.lineno and n.body[0].lineno not in reached]
+            unentered += [n.lineno for n in ast.walk(fn.node) if isinstance(n, (ast.ListComp, ast.DictComp))
+                          and (n.lineno, n.col_offset) not in reached]
             if vecs and not bad and unentered:
                 bad = f"vectors: no sampled input CPython answered enters the loop at line {unentered[0]}"
             if bad or not vecs:

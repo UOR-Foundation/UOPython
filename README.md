@@ -88,15 +88,15 @@ body steps the counter toward the bound by a positive literal exactly once.
 Any other `while` is refused, as is a loop that changes what it iterates.
 
 CPython answers each sampled input within a step budget, and a function with a
-loop is lifted only if some answered input enters that loop's body: vectors
+loop or a comprehension is lifted only if some answered input enters it: vectors
 that all skip a loop check nothing about it. A large lift is written as
 several modules (`Lifted`, `Lifted2`, ...), cut between source files, because
 LexLean refuses a source over 4 MiB.
 
 Measured, not claimed:
 
-- **UOPython itself:** 1 of 90 functions lifted (`lift.py::lit_int`).
-- **The loop fixture:** 13 of 14 functions lifted, 90 CPython vectors, all
+- **UOPython itself:** 1 of 95 functions lifted (`lift.py::lit_int`).
+- **The loop fixture:** 13 of 14 functions lifted, 91 CPython vectors, all
   kernel-checked; the fourteenth is the `while` the lift must refuse.
 - **The class fixture:** 11 of 13 methods lifted, 88 CPython vectors, all
   kernel-checked; the other two touch a field the record cannot hold.

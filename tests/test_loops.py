@@ -100,6 +100,10 @@ class Loops(unittest.TestCase):
                        "def near(n: int) -> int:\n    total = 0\n    for i in range(n):\n        total += i\n    return total\n")
         self.assertEqual((got["far"]["kind"], got["far"]["detail"]), ("residue", "vectors: no sampled input CPython answered enters the loop at line 3"))
         self.assertEqual(got["near"]["kind"], "lifted")
+        got = verdicts("def none(n: int) -> list:\n    return [i for i in range(n) if i > 5000]\n\n"
+                       "def some(n: int) -> list:\n    return [i for i in range(n) if i > 0]\n")
+        self.assertEqual((got["none"]["kind"], got["none"]["detail"]), ("residue", "vectors: no sampled input CPython answered enters the loop at line 2"))
+        self.assertEqual(got["some"]["kind"], "lifted")
 
     def test_pyvalue_iteration_theorems_state_cpython(self):
         """UP-11's theorems, as CPython answers them."""
