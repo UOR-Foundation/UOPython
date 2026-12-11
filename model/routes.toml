@@ -1,0 +1,247 @@
+# model/routes.toml --- UOPython's route table, the single source both sides read.
+#
+# A route maps one kind of Python fact, which the ingest stage reads from a
+# Python project (pyproject.toml, the lockfile, the `ast` of every module), to
+# the one kind of Prism record the emitter writes for it, and the facet that
+# record belongs to.
+#
+# Two implementations of this table must agree byte for byte:
+#
+# * the LexLean model `app/src/Routes.lex.tex`, UOPython's own Prism
+#   application, whose acceptance vectors (below, `[[vector]]`) `prism-code
+#   build` replays and whose theorems prove the table total and ambiguity
+#   refused;
+# * the Python router `src/uopython/routes.py`, whose conformance test
+#   (`tests/test_routes.py`) replays the same vectors.
+#
+# `python -m uopython model` writes the model and its vectors from this file,
+# so the two cannot drift: the test refuses a model that is not that
+# generation byte for byte.
+#
+# Request: one fact's classification tags, one per line, UTF-8, at most
+# `limit` bytes. The limit is derived, not chosen: the length of the request
+# that names every kind below once. Response: lines joined with a line feed,
+# no trailing line feed.
+#
+#   every tag known, all naming one route -> route <id> / fact <tag> /
+#                                            record <prism_record> / facet <facet>
+#   empty request                         -> error empty
+#   more than the limit                   -> error too-large
+#   not UTF-8                             -> error invalid-utf8
+#   a blank line                          -> error blank-fact
+#   a tag no route names                  -> refused unknown-fact / fact <tag>
+#   two known tags naming different routes-> refused ambiguous / fact <a> / fact <b>
+#
+# The first offending line decides a refusal or error. A refusal is never a
+# default: the engine records it as an open claim against the fact's source.
+#
+# `facet` is one of: arch, features, behavior, design, sec, qual, release.
+
+spec = "uopython/routes/1"
+
+[[route]]
+id = "UP-R01"
+python_fact = "console-script"
+prism_record = "Foundation.Arch::Component"
+facet = "arch"
+
+[[route]]
+id = "UP-R02"
+python_fact = "import-package"
+prism_record = "Foundation.Arch::Component"
+facet = "arch"
+
+[[route]]
+id = "UP-R03"
+python_fact = "package-doc"
+prism_record = "Foundation.Arch::Concern"
+facet = "arch"
+
+[[route]]
+id = "UP-R04"
+python_fact = "package-author"
+prism_record = "Foundation.Arch::Stakeholder"
+facet = "arch"
+
+[[route]]
+id = "UP-R05"
+python_fact = "dependency-edge"
+prism_record = "Foundation.Arch::Edge"
+facet = "arch"
+
+[[route]]
+id = "UP-R06"
+python_fact = "cli-subcommand"
+prism_record = "Foundation.Arch::Feature"
+facet = "features"
+
+[[route]]
+id = "UP-R07"
+python_fact = "public-def"
+prism_record = "Feature.calls"
+facet = "features"
+
+[[route]]
+id = "UP-R08"
+python_fact = "public-class"
+prism_record = "Feature.calls"
+facet = "features"
+
+[[route]]
+id = "UP-R09"
+python_fact = "example-script"
+prism_record = "Foundation.Arch::Journey"
+facet = "features"
+
+[[route]]
+id = "UP-R10"
+python_fact = "test-function"
+prism_record = "Feature.acceptance"
+facet = "features"
+
+[[route]]
+id = "UP-R11"
+python_fact = "doctest"
+prism_record = "Feature.acceptance"
+facet = "features"
+
+[[route]]
+id = "UP-R12"
+python_fact = "exception-class"
+prism_record = "LexLean.inductive"
+facet = "behavior"
+
+[[route]]
+id = "UP-R13"
+python_fact = "def-body"
+prism_record = "LexLean.definition"
+facet = "behavior"
+
+[[route]]
+id = "UP-R14"
+python_fact = "dynamic-exec"
+prism_record = "Foundation.Sec::Threat"
+facet = "sec"
+
+[[route]]
+id = "UP-R15"
+python_fact = "native-extension"
+prism_record = "Foundation.Sec::Threat"
+facet = "sec"
+
+[[route]]
+id = "UP-R16"
+python_fact = "fs-use"
+prism_record = "Foundation.Sec::Asset"
+facet = "sec"
+
+[[route]]
+id = "UP-R17"
+python_fact = "net-use"
+prism_record = "Foundation.Sec::Asset"
+facet = "sec"
+
+[[route]]
+id = "UP-R18"
+python_fact = "process-use"
+prism_record = "Foundation.Sec::Asset"
+facet = "sec"
+
+[[route]]
+id = "UP-R19"
+python_fact = "env-use"
+prism_record = "Foundation.Sec::Asset"
+facet = "sec"
+
+[[route]]
+id = "UP-R20"
+python_fact = "security-lint"
+prism_record = "Foundation.Sec::ApplicationSecurityControl"
+facet = "sec"
+
+[[route]]
+id = "UP-R21"
+python_fact = "advisory"
+prism_record = "Foundation.Sec::Risk"
+facet = "sec"
+
+[[route]]
+id = "UP-R22"
+python_fact = "lock-package"
+prism_record = "System.SpdxPackage"
+facet = "release"
+
+[[route]]
+id = "UP-R23"
+python_fact = "lint-config"
+prism_record = "Foundation.Qual::QualityRequirement"
+facet = "qual"
+
+[[route]]
+id = "UP-R24"
+python_fact = "requires-python"
+prism_record = "Foundation.Qual::QualityRequirement"
+facet = "qual"
+
+[[route]]
+id = "UP-R25"
+python_fact = "bench-function"
+prism_record = "Foundation.Qual::QualityMeasure"
+facet = "qual"
+
+[[route]]
+id = "UP-R26"
+python_fact = "state-enum"
+prism_record = "Foundation.Arch::UmlState"
+facet = "design"
+
+[[route]]
+id = "UP-R27"
+python_fact = "call-edge"
+prism_record = "Foundation.Arch::UmlMessage"
+facet = "design"
+
+[[route]]
+id = "UP-R28"
+python_fact = "module"
+prism_record = "Foundation.Arch::OpmThing"
+facet = "design"
+
+[[route]]
+id = "UP-R29"
+python_fact = "wheel-package"
+prism_record = "Foundation.Library.V1.Model::NativeLibrary"
+facet = "release"
+
+# Every route's own fact, then every refusal and error, in this order.
+# `request_hex` is given where the request is not printable text.
+
+[[vector]]
+request = "def-body"
+
+[[vector]]
+request = "fs-use"
+
+[[vector]]
+request = "module\nmodule"
+
+[[vector]]
+request = ""
+
+[[vector]]
+request = "def-body\n"
+
+[[vector]]
+request = "goroutine"
+
+[[vector]]
+request = "module\ngoroutine"
+
+[[vector]]
+request = "fs-use\nnet-use"
+
+[[vector]]
+request_hex = "ff"
+
+[[vector]]
+request_repeat = ["public-def\n", 40]

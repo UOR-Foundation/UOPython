@@ -1,0 +1,130 @@
+\begin{lexlean}{PyStr}
+\useglossary{lexlean.std.bool@1.2.0}
+\useglossary{lexlean.std.nat@1.2.0}
+\useglossary{prism.arch@1.0.0}
+\importmodule{PyInt}
+\title{Text application model}
+\begin{semanticmodule}
+definition{
+  name: eq,
+  parameters: [a : (List Nat), b : (List Nat)],
+  result: Bool,
+  body: (match a
+    | List.nil => (match b | List.nil => true | List.cons y ys => false)
+    | List.cons x xs => (match b | List.nil => false | List.cons y ys => ((x =? y) && (eq xs ys)))),
+  recursive_argument: a
+}
+
+definition{
+  name: lt,
+  parameters: [a : (List Nat), b : (List Nat)],
+  result: Bool,
+  body: (match a
+    | List.nil => (match b | List.nil => false | List.cons y ys => true)
+    | List.cons x xs => (match b | List.nil => false | List.cons y ys => (if (x <? y) then true else (if (y <? x) then false else (lt xs ys))))),
+  recursive_argument: a
+}
+
+definition{
+  name: truthy,
+  parameters: [a : (List Nat)],
+  result: Bool,
+  body: (match a | List.nil => false | List.cons x xs => true)
+}
+
+definition{
+  name: len,
+  parameters: [a : (List Nat)],
+  result: PyInt::Value,
+  body: (PyInt::lit (prim length a : Nat))
+}
+
+definition{
+  name: concat,
+  parameters: [a : (List Nat), b : (List Nat)],
+  result: (List Nat),
+  body: (prim append a b : (List Nat))
+}
+
+definition{
+  name: startsWith,
+  parameters: [s : (List Nat), p : (List Nat)],
+  result: Bool,
+  body: (match p
+    | List.nil => true
+    | List.cons y ys => (match s | List.nil => false | List.cons x xs => ((x =? y) && (startsWith xs ys)))),
+  recursive_argument: p
+}
+
+definition{
+  name: contains,
+  parameters: [s : (List Nat), p : (List Nat)],
+  result: Bool,
+  body: (match s
+    | List.nil => (startsWith (nil Nat) p)
+    | List.cons x xs => ((startsWith (cons x xs) p) || (contains xs p))),
+  recursive_argument: s
+}
+
+definition{
+  name: revOnto,
+  parameters: [s : (List Nat), acc : (List Nat)],
+  result: (List Nat),
+  body: (match s | List.nil => acc | List.cons x xs => (revOnto xs (cons x acc))),
+  recursive_argument: s
+}
+
+definition{
+  name: rev,
+  parameters: [s : (List Nat)],
+  result: (List Nat),
+  body: (revOnto s (nil Nat))
+}
+
+definition{
+  name: endsWith,
+  parameters: [s : (List Nat), p : (List Nat)],
+  result: Bool,
+  body: (startsWith (rev s) (rev p))
+}
+
+definition{
+  name: isSpace,
+  parameters: [c : Nat],
+  result: Bool,
+  body: ((c =? 9) || ((c =? 10) || ((c =? 11) || ((c =? 12) || ((c =? 13) || ((c =? 28) || ((c =? 29) || ((c =? 30) || ((c =? 31) || ((c =? 32) || ((c =? 133) || ((c =? 160) || ((c =? 5760) || ((c =? 8192) || ((c =? 8193) || ((c =? 8194) || ((c =? 8195) || ((c =? 8196) || ((c =? 8197) || ((c =? 8198) || ((c =? 8199) || ((c =? 8200) || ((c =? 8201) || ((c =? 8202) || ((c =? 8232) || ((c =? 8233) || ((c =? 8239) || ((c =? 8287) || (c =? 12288)))))))))))))))))))))))))))))
+}
+
+definition{
+  name: lstrip,
+  parameters: [s : (List Nat)],
+  result: (List Nat),
+  body: (match s | List.nil => (nil Nat) | List.cons x xs => (if (isSpace x) then (lstrip xs) else (cons x xs))),
+  recursive_argument: s
+}
+
+definition{
+  name: strip,
+  parameters: [s : (List Nat)],
+  result: (List Nat),
+  body: (rev (lstrip (rev (lstrip s))))
+}
+
+definition{
+  name: digits,
+  parameters: [n : Nat, fuel : Nat, acc : (List Nat)],
+  result: (List Nat),
+  body: (match fuel
+    | Nat.zero => acc
+    | Nat.succ rest => (if (n <? 10) then (cons (48 + n) acc) else (digits (prim quotient n 10 0 : Nat) rest (cons (48 + (prim remainder n 10 0 : Nat)) acc)))),
+  recursive_argument: fuel
+}
+
+definition{
+  name: ofInt,
+  parameters: [v : PyInt::Value],
+  result: (List Nat),
+  body: (if (project v negative) then (cons 45 (digits (project v magnitude) ((project v magnitude) + 1) (nil Nat))) else (digits (project v magnitude) ((project v magnitude) + 1) (nil Nat)))
+}
+\end{semanticmodule}
+\end{lexlean}

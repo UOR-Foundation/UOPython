@@ -1,0 +1,6 @@
+name = "PrismUopython"
+version = "0.1.0"
+defaultTargets = ["PrismUopython"]
+
+[[lean_lib]]
+name = "PrismUopython"

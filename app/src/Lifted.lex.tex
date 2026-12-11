@@ -1,0 +1,81 @@
+\begin{lexlean}{Lifted}
+\useglossary{lexlean.std.bool@1.2.0}
+\useglossary{lexlean.std.nat@1.2.0}
+\useglossary{prism.arch@1.0.0}
+\importmodule{PyInt}
+\importmodule{PyStr}
+\title{Text application model}
+\begin{semanticmodule}
+definition{
+  name: py_lift_py_lit_int,
+  parameters: [v : PyInt::Value],
+  result: (List Nat),
+  body: (if (not (PyInt::lt v (PyInt::lit 0))) then (PyStr::concat (cons 40 (cons 80 (cons 121 (cons 73 (cons 110 (cons 116 (cons 58 (cons 58 (cons 108 (cons 105 (cons 116 (cons 32 (nil Nat))))))))))))) (PyStr::concat (PyStr::ofInt v) (cons 41 (nil Nat)))) else (PyStr::concat (cons 40 (cons 80 (cons 121 (cons 73 (cons 110 (cons 116 (cons 58 (cons 58 (cons 108 (cons 105 (cons 116 (cons 78 (cons 101 (cons 103 (cons 32 (nil Nat)))))))))))))))) (PyStr::concat (PyStr::ofInt (PyInt::negate v)) (cons 41 (nil Nat)))))
+}
+
+theorem{
+  name: v_py_lift_py_lit_int_1,
+  parameters: [],
+  statement: ((PyStr::eq (py_lift_py_lit_int (PyInt::lit 3)) (cons 40 (cons 80 (cons 121 (cons 73 (cons 110 (cons 116 (cons 58 (cons 58 (cons 108 (cons 105 (cons 116 (cons 32 (cons 51 (cons 41 (nil Nat)))))))))))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_lift_py_lit_int_2,
+  parameters: [],
+  statement: ((PyStr::eq (py_lift_py_lit_int (PyInt::lit 0)) (cons 40 (cons 80 (cons 121 (cons 73 (cons 110 (cons 116 (cons 58 (cons 58 (cons 108 (cons 105 (cons 116 (cons 32 (cons 48 (cons 41 (nil Nat)))))))))))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_lift_py_lit_int_3,
+  parameters: [],
+  statement: ((PyStr::eq (py_lift_py_lit_int (PyInt::litNeg 1)) (cons 40 (cons 80 (cons 121 (cons 73 (cons 110 (cons 116 (cons 58 (cons 58 (cons 108 (cons 105 (cons 116 (cons 78 (cons 101 (cons 103 (cons 32 (cons 49 (cons 41 (nil Nat))))))))))))))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_lift_py_lit_int_4,
+  parameters: [],
+  statement: ((PyStr::eq (py_lift_py_lit_int (PyInt::lit 1)) (cons 40 (cons 80 (cons 121 (cons 73 (cons 110 (cons 116 (cons 58 (cons 58 (cons 108 (cons 105 (cons 116 (cons 32 (cons 49 (cons 41 (nil Nat)))))))))))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_lift_py_lit_int_5,
+  parameters: [],
+  statement: ((PyStr::eq (py_lift_py_lit_int (PyInt::lit 2)) (cons 40 (cons 80 (cons 121 (cons 73 (cons 110 (cons 116 (cons 58 (cons 58 (cons 108 (cons 105 (cons 116 (cons 32 (cons 50 (cons 41 (nil Nat)))))))))))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_lift_py_lit_int_6,
+  parameters: [],
+  statement: ((PyStr::eq (py_lift_py_lit_int (PyInt::litNeg 2)) (cons 40 (cons 80 (cons 121 (cons 73 (cons 110 (cons 116 (cons 58 (cons 58 (cons 108 (cons 105 (cons 116 (cons 78 (cons 101 (cons 103 (cons 32 (cons 50 (cons 41 (nil Nat))))))))))))))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_lift_py_lit_int_7,
+  parameters: [],
+  statement: ((PyStr::eq (py_lift_py_lit_int (PyInt::litNeg 100)) (cons 40 (cons 80 (cons 121 (cons 73 (cons 110 (cons 116 (cons 58 (cons 58 (cons 108 (cons 105 (cons 116 (cons 78 (cons 101 (cons 103 (cons 32 (cons 49 (cons 48 (cons 48 (cons 41 (nil Nat))))))))))))))))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_lift_py_lit_int_8,
+  parameters: [],
+  statement: ((PyStr::eq (py_lift_py_lit_int (PyInt::lit 7)) (cons 40 (cons 80 (cons 121 (cons 73 (cons 110 (cons 116 (cons 58 (cons 58 (cons 108 (cons 105 (cons 116 (cons 32 (cons 55 (cons 41 (nil Nat)))))))))))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+\end{semanticmodule}
+\end{lexlean}
