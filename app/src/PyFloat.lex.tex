@@ -235,6 +235,27 @@ definition{
   body: (not (isZero a))
 }
 
+definition{
+  name: eqInt,
+  parameters: [a : Value, i : PyInt::Value],
+  result: Bool,
+  body: (((project a kind) =? 0) && (((isZero a) && ((project i magnitude) =? 0)) || ((((project a negative) && (project i negative)) || ((not (project a negative)) && (not (project i negative)))) && ((units a 0) =? (prim multiply (project i magnitude) (pow2 1074) : Nat)))))
+}
+
+definition{
+  name: exact,
+  parameters: [i : PyInt::Value],
+  result: Value,
+  body: (finite (project i negative) (project i magnitude) 1074)
+}
+
+definition{
+  name: divInt,
+  parameters: [a : PyInt::Value, b : PyInt::Value],
+  result: Value,
+  body: (if ((project b magnitude) =? 0) then (nan) else (ratio (not (PyInt::sameSign a b)) (prim multiply (project a magnitude) (pow2 1074) : Nat) (project b magnitude)))
+}
+
 theorem{
   name: a_tenth_and_two_tenths_is_not_three_tenths,
   parameters: [],
@@ -359,6 +380,30 @@ theorem{
   name: less_than_orders_across_zero,
   parameters: [],
   statement: (((lt (finite true 3 1073) (finite false 1 0)) && ((not (lt (finite false 0 0) (finite true 0 0))) && (not (lt (finite true 0 0) (finite false 0 0))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: an_int_equals_a_float_only_exactly,
+  parameters: [],
+  statement: (((eqInt (finite false 1 1127) (PyInt::lit 9007199254740992)) && (not (eqInt (finite false 1 1127) (PyInt::lit 9007199254740993)))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: int_division_rounds_the_exact_quotient,
+  parameters: [],
+  statement: (((same (divInt (PyInt::lit 1) (PyInt::lit 3)) (finite false 6004799503160661 1020)) && ((same (divInt (PyInt::litNeg 7) (PyInt::lit 2)) (finite true 7 1073)) && ((same (divInt (PyInt::lit 3885995305596567549) (PyInt::lit 55606209479351114)) (finite false 2458831595387493 1029)) && (not (same (div (ofInt (PyInt::lit 3885995305596567549)) (ofInt (PyInt::lit 55606209479351114))) (finite false 2458831595387493 1029)))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: an_int_beside_a_float_compares_exactly,
+  parameters: [],
+  statement: (((lt (finite false 1 1127) (exact (PyInt::lit 9007199254740993))) && (not (eq (finite false 1 1127) (exact (PyInt::lit 9007199254740993))))) = true),
   proof: decide{},
   axioms: []
 }

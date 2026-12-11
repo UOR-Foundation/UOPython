@@ -42,6 +42,7 @@ npx prism-code build                  # writes app/.prism/build/uopython.holo an
 | Loops | `model/loops.py`, `app/src/Loops.lex.tex`, `model/loops.frontier.toml` | Each admitted loop form once, lifted and held to CPython (`UP-12`), and one `while` with no derived measure, recorded as refused. |
 | Classes | `model/classes.py`, `app/src/Classes.lex.tex`, `model/classes.frontier.toml` | A dataclass and a class whose fields `__init__` sets, as records; properties as getters; transitions (`UP-13`); and one method over a field the record cannot hold, recorded as refused. |
 | Instances | `model/instances.py`, `app/src/Instances.lex.tex`, `model/instances.frontier.toml` | Instances of the project's own classes as opaque values: held, counted, keyed, indexed, iterated and tested against `None` (`UP-14`); two methods that compare one or take its truth, recorded as refused. |
+| Floats | `model/floats.py`, `app/src/Floats.lex.tex`, `model/floats.frontier.toml` | Float arithmetic, comparison, rounding and a dataclass that holds floats, each float answer checked to be CPython's double bit for bit (`UP-16`); one function that takes the str of a float, recorded as refused. |
 | Self-lift | `app/src/Lifted.lex.tex` | The lift applied to UOPython's own source (`UP-09`). |
 
 ## The route table
@@ -79,6 +80,14 @@ A class's record holds its annotated fields (a dataclass's) and the fields
 refused. A `@property` is a getter over the record, read as `self.name`; a
 method that writes fields is a transition to the next record.
 
+A float is the IEEE 754 double CPython holds (`UP-15`, `UP-16`), never an
+approximation: `+`, `-`, `*`, `/`, `float()`, `int()`, `round()`, `abs`,
+`min`, `max` and comparison, with ints beside floats compared exactly. A float
+result is checked to be the same double bit for bit. Inside a dict or list a
+float is compared as Python's `==` does, so `1.0` there equals `1`. `//`,
+`%`, `**`, `math` and the str of a float are refused. `x / 0` answers nan
+where Python raises, and the register says so on each row that divides.
+
 An instance of one of the project's own classes is an opaque value (`UP-14`):
 `Optional[Action]`, `Dict[str, Action]` and `List[Action]` are held, counted,
 keyed, indexed and iterated, and an instance is returned or tested against
@@ -104,9 +113,11 @@ LexLean refuses a source over 4 MiB.
 
 Measured, not claimed:
 
-- **UOPython itself:** 1 of 97 functions lifted (`lift.py::lit_int`).
+- **UOPython itself:** 1 of 99 functions lifted (`lift.py::lit_int`).
 - **The loop fixture:** 13 of 14 functions lifted, 91 CPython vectors, all
   kernel-checked; the fourteenth is the `while` the lift must refuse.
+- **The float fixture:** 14 of 15 functions lifted, 112 CPython vectors, all
+  kernel-checked; the other takes the str of a float.
 - **The instance fixture:** 10 of 12 methods lifted, 80 CPython vectors, all
   kernel-checked; the other two compare an instance or take its truth.
 - **The class fixture:** 11 of 13 methods lifted, 88 CPython vectors, all

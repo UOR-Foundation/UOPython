@@ -1,0 +1,1013 @@
+\begin{lexlean}{Floats}
+\useglossary{lexlean.std.bool@1.2.0}
+\useglossary{lexlean.std.nat@1.2.0}
+\useglossary{prism.arch@1.0.0}
+\importmodule{PyInt}
+\importmodule{PyStr}
+\importmodule{PyFloat}
+\importmodule{PyValue}
+\title{Text application model}
+\begin{semanticmodule}
+structure{
+  name: py_floats_py_SignalState,
+  type_parameters: [],
+  parameters: [],
+  fields: [{name: f_name, type: (List Nat)}, {name: f_strength, type: PyFloat::Value}, {name: f_decay, type: PyFloat::Value}, {name: f_hits, type: PyInt::Value}]
+}
+
+definition{
+  name: py_floats_py_Signal_boost,
+  parameters: [st : py_floats_py_SignalState, by : PyFloat::Value],
+  result: py_floats_py_SignalState,
+  body: (record py_floats_py_SignalState {f_name := (project st f_name), f_strength := (if (PyFloat::lt (PyFloat::add (project st f_strength) by) (PyFloat::finite false 1 1074)) then (PyFloat::add (project st f_strength) by) else (PyFloat::finite false 1 1074)), f_decay := (project st f_decay), f_hits := (PyInt::add (project st f_hits) (PyInt::lit 1))})
+}
+
+theorem{
+  name: v_py_floats_py_Signal_boost_1,
+  parameters: [],
+  statement: (((PyStr::eq (project (py_floats_py_Signal_boost (record py_floats_py_SignalState {f_name := (nil Nat), f_strength := (PyFloat::finite false 1 1073), f_decay := (PyFloat::finite false 1 1073), f_hits := (PyInt::lit 3)}) (PyFloat::finite false 1 1073)) f_name) (nil Nat)) && ((PyFloat::same (project (py_floats_py_Signal_boost (record py_floats_py_SignalState {f_name := (nil Nat), f_strength := (PyFloat::finite false 1 1073), f_decay := (PyFloat::finite false 1 1073), f_hits := (PyInt::lit 3)}) (PyFloat::finite false 1 1073)) f_strength) (PyFloat::finite false 1 1074)) && ((PyFloat::same (project (py_floats_py_Signal_boost (record py_floats_py_SignalState {f_name := (nil Nat), f_strength := (PyFloat::finite false 1 1073), f_decay := (PyFloat::finite false 1 1073), f_hits := (PyInt::lit 3)}) (PyFloat::finite false 1 1073)) f_decay) (PyFloat::finite false 1 1073)) && (PyInt::eq (project (py_floats_py_Signal_boost (record py_floats_py_SignalState {f_name := (nil Nat), f_strength := (PyFloat::finite false 1 1073), f_decay := (PyFloat::finite false 1 1073), f_hits := (PyInt::lit 3)}) (PyFloat::finite false 1 1073)) f_hits) (PyInt::lit 4))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_floats_py_Signal_boost_2,
+  parameters: [],
+  statement: (((PyStr::eq (project (py_floats_py_Signal_boost (record py_floats_py_SignalState {f_name := (cons 115 (cons 50 (nil Nat))), f_strength := (PyFloat::finite false 13 1072), f_decay := (PyFloat::finite false 17 1072), f_hits := (PyInt::lit 6)}) (PyFloat::finite false 5 1072)) f_name) (cons 115 (cons 50 (nil Nat)))) && ((PyFloat::same (project (py_floats_py_Signal_boost (record py_floats_py_SignalState {f_name := (cons 115 (cons 50 (nil Nat))), f_strength := (PyFloat::finite false 13 1072), f_decay := (PyFloat::finite false 17 1072), f_hits := (PyInt::lit 6)}) (PyFloat::finite false 5 1072)) f_strength) (PyFloat::finite false 1 1074)) && ((PyFloat::same (project (py_floats_py_Signal_boost (record py_floats_py_SignalState {f_name := (cons 115 (cons 50 (nil Nat))), f_strength := (PyFloat::finite false 13 1072), f_decay := (PyFloat::finite false 17 1072), f_hits := (PyInt::lit 6)}) (PyFloat::finite false 5 1072)) f_decay) (PyFloat::finite false 17 1072)) && (PyInt::eq (project (py_floats_py_Signal_boost (record py_floats_py_SignalState {f_name := (cons 115 (cons 50 (nil Nat))), f_strength := (PyFloat::finite false 13 1072), f_decay := (PyFloat::finite false 17 1072), f_hits := (PyInt::lit 6)}) (PyFloat::finite false 5 1072)) f_hits) (PyInt::lit 7))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_floats_py_Signal_boost_3,
+  parameters: [],
+  statement: (((PyStr::eq (project (py_floats_py_Signal_boost (record py_floats_py_SignalState {f_name := (cons 97 (cons 98 (nil Nat))), f_strength := (PyFloat::finite false 0 0), f_decay := (PyFloat::finite false 0 0), f_hits := (PyInt::lit 0)}) (PyFloat::finite false 0 0)) f_name) (cons 97 (cons 98 (nil Nat)))) && ((PyFloat::same (project (py_floats_py_Signal_boost (record py_floats_py_SignalState {f_name := (cons 97 (cons 98 (nil Nat))), f_strength := (PyFloat::finite false 0 0), f_decay := (PyFloat::finite false 0 0), f_hits := (PyInt::lit 0)}) (PyFloat::finite false 0 0)) f_strength) (PyFloat::finite false 0 0)) && ((PyFloat::same (project (py_floats_py_Signal_boost (record py_floats_py_SignalState {f_name := (cons 97 (cons 98 (nil Nat))), f_strength := (PyFloat::finite false 0 0), f_decay := (PyFloat::finite false 0 0), f_hits := (PyInt::lit 0)}) (PyFloat::finite false 0 0)) f_decay) (PyFloat::finite false 0 0)) && (PyInt::eq (project (py_floats_py_Signal_boost (record py_floats_py_SignalState {f_name := (cons 97 (cons 98 (nil Nat))), f_strength := (PyFloat::finite false 0 0), f_decay := (PyFloat::finite false 0 0), f_hits := (PyInt::lit 0)}) (PyFloat::finite false 0 0)) f_hits) (PyInt::lit 1))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_floats_py_Signal_boost_4,
+  parameters: [],
+  statement: (((PyStr::eq (project (py_floats_py_Signal_boost (record py_floats_py_SignalState {f_name := (cons 97 (nil Nat)), f_strength := (PyFloat::finite true 3 1073), f_decay := (PyFloat::finite true 3 1073), f_hits := (PyInt::litNeg 1)}) (PyFloat::finite true 3 1073)) f_name) (cons 97 (nil Nat))) && ((PyFloat::same (project (py_floats_py_Signal_boost (record py_floats_py_SignalState {f_name := (cons 97 (nil Nat)), f_strength := (PyFloat::finite true 3 1073), f_decay := (PyFloat::finite true 3 1073), f_hits := (PyInt::litNeg 1)}) (PyFloat::finite true 3 1073)) f_strength) (PyFloat::finite true 3 1074)) && ((PyFloat::same (project (py_floats_py_Signal_boost (record py_floats_py_SignalState {f_name := (cons 97 (nil Nat)), f_strength := (PyFloat::finite true 3 1073), f_decay := (PyFloat::finite true 3 1073), f_hits := (PyInt::litNeg 1)}) (PyFloat::finite true 3 1073)) f_decay) (PyFloat::finite true 3 1073)) && (PyInt::eq (project (py_floats_py_Signal_boost (record py_floats_py_SignalState {f_name := (cons 97 (nil Nat)), f_strength := (PyFloat::finite true 3 1073), f_decay := (PyFloat::finite true 3 1073), f_hits := (PyInt::litNeg 1)}) (PyFloat::finite true 3 1073)) f_hits) (PyInt::lit 0))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_floats_py_Signal_boost_5,
+  parameters: [],
+  statement: (((PyStr::eq (project (py_floats_py_Signal_boost (record py_floats_py_SignalState {f_name := (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat)))))), f_strength := (PyFloat::finite false 3 1074), f_decay := (PyFloat::finite false 3 1074), f_hits := (PyInt::lit 1)}) (PyFloat::finite false 3 1074)) f_name) (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat))))))) && ((PyFloat::same (project (py_floats_py_Signal_boost (record py_floats_py_SignalState {f_name := (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat)))))), f_strength := (PyFloat::finite false 3 1074), f_decay := (PyFloat::finite false 3 1074), f_hits := (PyInt::lit 1)}) (PyFloat::finite false 3 1074)) f_strength) (PyFloat::finite false 1 1074)) && ((PyFloat::same (project (py_floats_py_Signal_boost (record py_floats_py_SignalState {f_name := (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat)))))), f_strength := (PyFloat::finite false 3 1074), f_decay := (PyFloat::finite false 3 1074), f_hits := (PyInt::lit 1)}) (PyFloat::finite false 3 1074)) f_decay) (PyFloat::finite false 3 1074)) && (PyInt::eq (project (py_floats_py_Signal_boost (record py_floats_py_SignalState {f_name := (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat)))))), f_strength := (PyFloat::finite false 3 1074), f_decay := (PyFloat::finite false 3 1074), f_hits := (PyInt::lit 1)}) (PyFloat::finite false 3 1074)) f_hits) (PyInt::lit 2))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_floats_py_Signal_boost_6,
+  parameters: [],
+  statement: (((PyStr::eq (project (py_floats_py_Signal_boost (record py_floats_py_SignalState {f_name := (nil Nat), f_strength := (PyFloat::finite false 3602879701896397 1019), f_decay := (PyFloat::finite false 3602879701896397 1019), f_hits := (PyInt::litNeg 1)}) (PyFloat::finite false 3602879701896397 1019)) f_name) (nil Nat)) && ((PyFloat::same (project (py_floats_py_Signal_boost (record py_floats_py_SignalState {f_name := (nil Nat), f_strength := (PyFloat::finite false 3602879701896397 1019), f_decay := (PyFloat::finite false 3602879701896397 1019), f_hits := (PyInt::litNeg 1)}) (PyFloat::finite false 3602879701896397 1019)) f_strength) (PyFloat::finite false 3602879701896397 1020)) && ((PyFloat::same (project (py_floats_py_Signal_boost (record py_floats_py_SignalState {f_name := (nil Nat), f_strength := (PyFloat::finite false 3602879701896397 1019), f_decay := (PyFloat::finite false 3602879701896397 1019), f_hits := (PyInt::litNeg 1)}) (PyFloat::finite false 3602879701896397 1019)) f_decay) (PyFloat::finite false 3602879701896397 1019)) && (PyInt::eq (project (py_floats_py_Signal_boost (record py_floats_py_SignalState {f_name := (nil Nat), f_strength := (PyFloat::finite false 3602879701896397 1019), f_decay := (PyFloat::finite false 3602879701896397 1019), f_hits := (PyInt::litNeg 1)}) (PyFloat::finite false 3602879701896397 1019)) f_hits) (PyInt::lit 0))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_floats_py_Signal_boost_7,
+  parameters: [],
+  statement: (((PyStr::eq (project (py_floats_py_Signal_boost (record py_floats_py_SignalState {f_name := (cons 100 (cons 97 (cons 116 (cons 97 (cons 46 (cons 99 (cons 115 (cons 118 (nil Nat))))))))), f_strength := (PyFloat::finite false 3011782250804019 1024), f_decay := (PyFloat::finite false 3011782250804019 1024), f_hits := (PyInt::lit 2)}) (PyFloat::finite false 3011782250804019 1024)) f_name) (cons 100 (cons 97 (cons 116 (cons 97 (cons 46 (cons 99 (cons 115 (cons 118 (nil Nat)))))))))) && ((PyFloat::same (project (py_floats_py_Signal_boost (record py_floats_py_SignalState {f_name := (cons 100 (cons 97 (cons 116 (cons 97 (cons 46 (cons 99 (cons 115 (cons 118 (nil Nat))))))))), f_strength := (PyFloat::finite false 3011782250804019 1024), f_decay := (PyFloat::finite false 3011782250804019 1024), f_hits := (PyInt::lit 2)}) (PyFloat::finite false 3011782250804019 1024)) f_strength) (PyFloat::finite false 1 1074)) && ((PyFloat::same (project (py_floats_py_Signal_boost (record py_floats_py_SignalState {f_name := (cons 100 (cons 97 (cons 116 (cons 97 (cons 46 (cons 99 (cons 115 (cons 118 (nil Nat))))))))), f_strength := (PyFloat::finite false 3011782250804019 1024), f_decay := (PyFloat::finite false 3011782250804019 1024), f_hits := (PyInt::lit 2)}) (PyFloat::finite false 3011782250804019 1024)) f_decay) (PyFloat::finite false 3011782250804019 1024)) && (PyInt::eq (project (py_floats_py_Signal_boost (record py_floats_py_SignalState {f_name := (cons 100 (cons 97 (cons 116 (cons 97 (cons 46 (cons 99 (cons 115 (cons 118 (nil Nat))))))))), f_strength := (PyFloat::finite false 3011782250804019 1024), f_decay := (PyFloat::finite false 3011782250804019 1024), f_hits := (PyInt::lit 2)}) (PyFloat::finite false 3011782250804019 1024)) f_hits) (PyInt::lit 3))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_floats_py_Signal_boost_8,
+  parameters: [],
+  statement: (((PyStr::eq (project (py_floats_py_Signal_boost (record py_floats_py_SignalState {f_name := (cons 97 (cons 98 (nil Nat))), f_strength := (PyFloat::finite false 879565321755689 1031), f_decay := (PyFloat::finite false 3537115888337719 1024), f_hits := (PyInt::litNeg 2)}) (PyFloat::finite false 3 1072)) f_name) (cons 97 (cons 98 (nil Nat)))) && ((PyFloat::same (project (py_floats_py_Signal_boost (record py_floats_py_SignalState {f_name := (cons 97 (cons 98 (nil Nat))), f_strength := (PyFloat::finite false 879565321755689 1031), f_decay := (PyFloat::finite false 3537115888337719 1024), f_hits := (PyInt::litNeg 2)}) (PyFloat::finite false 3 1072)) f_strength) (PyFloat::finite false 1 1074)) && ((PyFloat::same (project (py_floats_py_Signal_boost (record py_floats_py_SignalState {f_name := (cons 97 (cons 98 (nil Nat))), f_strength := (PyFloat::finite false 879565321755689 1031), f_decay := (PyFloat::finite false 3537115888337719 1024), f_hits := (PyInt::litNeg 2)}) (PyFloat::finite false 3 1072)) f_decay) (PyFloat::finite false 3537115888337719 1024)) && (PyInt::eq (project (py_floats_py_Signal_boost (record py_floats_py_SignalState {f_name := (cons 97 (cons 98 (nil Nat))), f_strength := (PyFloat::finite false 879565321755689 1031), f_decay := (PyFloat::finite false 3537115888337719 1024), f_hits := (PyInt::litNeg 2)}) (PyFloat::finite false 3 1072)) f_hits) (PyInt::litNeg 1))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+definition{
+  name: py_floats_py_Signal_faded,
+  parameters: [st : py_floats_py_SignalState],
+  result: PyFloat::Value,
+  body: (PyFloat::mul (project st f_strength) (PyFloat::sub (PyFloat::finite false 1 1074) (project st f_decay)))
+}
+
+theorem{
+  name: v_py_floats_py_Signal_faded_1,
+  parameters: [],
+  statement: ((PyFloat::same (py_floats_py_Signal_faded (record py_floats_py_SignalState {f_name := (nil Nat), f_strength := (PyFloat::finite false 1 1073), f_decay := (PyFloat::finite false 1 1073), f_hits := (PyInt::lit 3)})) (PyFloat::finite false 1 1072)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_floats_py_Signal_faded_2,
+  parameters: [],
+  statement: ((PyFloat::same (py_floats_py_Signal_faded (record py_floats_py_SignalState {f_name := (cons 115 (cons 49 (nil Nat))), f_strength := (PyFloat::finite false 9 1072), f_decay := (PyFloat::finite false 13 1072), f_hits := (PyInt::lit 5)})) (PyFloat::finite true 81 1070)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_floats_py_Signal_faded_3,
+  parameters: [],
+  statement: ((PyFloat::same (py_floats_py_Signal_faded (record py_floats_py_SignalState {f_name := (cons 97 (cons 98 (nil Nat))), f_strength := (PyFloat::finite false 0 0), f_decay := (PyFloat::finite false 0 0), f_hits := (PyInt::lit 0)})) (PyFloat::finite false 0 0)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_floats_py_Signal_faded_4,
+  parameters: [],
+  statement: ((PyFloat::same (py_floats_py_Signal_faded (record py_floats_py_SignalState {f_name := (cons 97 (nil Nat)), f_strength := (PyFloat::finite true 3 1073), f_decay := (PyFloat::finite true 3 1073), f_hits := (PyInt::litNeg 1)})) (PyFloat::finite true 15 1072)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_floats_py_Signal_faded_5,
+  parameters: [],
+  statement: ((PyFloat::same (py_floats_py_Signal_faded (record py_floats_py_SignalState {f_name := (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat)))))), f_strength := (PyFloat::finite false 3 1074), f_decay := (PyFloat::finite false 3 1074), f_hits := (PyInt::lit 1)})) (PyFloat::finite true 3 1075)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_floats_py_Signal_faded_6,
+  parameters: [],
+  statement: ((PyFloat::same (py_floats_py_Signal_faded (record py_floats_py_SignalState {f_name := (nil Nat), f_strength := (PyFloat::finite false 3602879701896397 1019), f_decay := (PyFloat::finite false 3602879701896397 1019), f_hits := (PyInt::lit 1)})) (PyFloat::finite false 6485183463413515 1018)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_floats_py_Signal_faded_7,
+  parameters: [],
+  statement: ((PyFloat::same (py_floats_py_Signal_faded (record py_floats_py_SignalState {f_name := (cons 97 (cons 98 (nil Nat))), f_strength := (PyFloat::finite false 3011782250804019 1024), f_decay := (PyFloat::finite false 3011782250804019 1024), f_hits := (PyInt::litNeg 1)})) (PyFloat::finite true 5044735270096731 1024)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_floats_py_Signal_faded_8,
+  parameters: [],
+  statement: ((PyFloat::same (py_floats_py_Signal_faded (record py_floats_py_SignalState {f_name := (cons 72 (cons 105 (cons 32 (cons 116 (cons 104 (cons 101 (cons 114 (cons 101 (nil Nat))))))))), f_strength := (PyFloat::finite false 3537115888337719 1024), f_decay := (PyFloat::finite false 8106479329266893 1021), f_hits := (PyInt::lit 0)})) (PyFloat::finite false 5659385421340349 1020)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+definition{
+  name: py_floats_py_Signal_live,
+  parameters: [st : py_floats_py_SignalState],
+  result: Bool,
+  body: (PyFloat::lt (PyFloat::finite false 3602879701896397 1018) (project st f_strength))
+}
+
+theorem{
+  name: v_py_floats_py_Signal_live_1,
+  parameters: [],
+  statement: ((py_floats_py_Signal_live (record py_floats_py_SignalState {f_name := (nil Nat), f_strength := (PyFloat::finite false 1 1073), f_decay := (PyFloat::finite false 1 1073), f_hits := (PyInt::lit 3)})) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_floats_py_Signal_live_2,
+  parameters: [],
+  statement: ((py_floats_py_Signal_live (record py_floats_py_SignalState {f_name := (cons 115 (cons 49 (nil Nat))), f_strength := (PyFloat::finite false 9 1072), f_decay := (PyFloat::finite false 13 1072), f_hits := (PyInt::lit 5)})) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_floats_py_Signal_live_3,
+  parameters: [],
+  statement: ((py_floats_py_Signal_live (record py_floats_py_SignalState {f_name := (cons 97 (cons 98 (nil Nat))), f_strength := (PyFloat::finite false 0 0), f_decay := (PyFloat::finite false 0 0), f_hits := (PyInt::lit 0)})) = false),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_floats_py_Signal_live_4,
+  parameters: [],
+  statement: ((py_floats_py_Signal_live (record py_floats_py_SignalState {f_name := (cons 97 (nil Nat)), f_strength := (PyFloat::finite true 3 1073), f_decay := (PyFloat::finite true 3 1073), f_hits := (PyInt::litNeg 1)})) = false),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_floats_py_Signal_live_5,
+  parameters: [],
+  statement: ((py_floats_py_Signal_live (record py_floats_py_SignalState {f_name := (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat)))))), f_strength := (PyFloat::finite false 3 1074), f_decay := (PyFloat::finite false 3 1074), f_hits := (PyInt::lit 1)})) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_floats_py_Signal_live_6,
+  parameters: [],
+  statement: ((py_floats_py_Signal_live (record py_floats_py_SignalState {f_name := (cons 49 (cons 48 (nil Nat))), f_strength := (PyFloat::finite false 3602879701896397 1019), f_decay := (PyFloat::finite false 3602879701896397 1019), f_hits := (PyInt::lit 0)})) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_floats_py_Signal_live_7,
+  parameters: [],
+  statement: ((py_floats_py_Signal_live (record py_floats_py_SignalState {f_name := (cons 72 (cons 105 (cons 32 (cons 116 (cons 104 (cons 101 (cons 114 (cons 101 (nil Nat))))))))), f_strength := (PyFloat::finite false 3011782250804019 1024), f_decay := (PyFloat::finite false 3011782250804019 1024), f_hits := (PyInt::litNeg 1)})) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_floats_py_Signal_live_8,
+  parameters: [],
+  statement: ((py_floats_py_Signal_live (record py_floats_py_SignalState {f_name := (cons 97 (cons 98 (nil Nat))), f_strength := (PyFloat::finite true 11 1072), f_decay := (PyFloat::finite false 1 1073), f_hits := (PyInt::lit 2)})) = false),
+  proof: decide{},
+  axioms: []
+}
+
+definition{
+  name: py_floats_py_Signal_to_dict,
+  parameters: [st : py_floats_py_SignalState],
+  result: PyValue::Value,
+  body: (PyValue::put (PyValue::put (PyValue::put (PyValue::put (PyValue::put (ctor PyValue::Value.DictEnd) (cons 110 (cons 97 (cons 109 (cons 101 (nil Nat))))) (PyValue::ofStr (project st f_name))) (cons 115 (cons 116 (cons 114 (cons 101 (cons 110 (cons 103 (cons 116 (cons 104 (nil Nat))))))))) (PyValue::ofFloat (PyFloat::roundTo (project st f_strength) 1000))) (cons 100 (cons 101 (cons 99 (cons 97 (cons 121 (nil Nat)))))) (PyValue::ofFloat (project st f_decay))) (cons 104 (cons 105 (cons 116 (cons 115 (nil Nat))))) (PyValue::ofInt (project st f_hits))) (cons 108 (cons 105 (cons 118 (cons 101 (nil Nat))))) (PyValue::ofBool (py_floats_py_Signal_live (record py_floats_py_SignalState {f_name := (project st f_name), f_strength := (project st f_strength), f_decay := (project st f_decay), f_hits := (project st f_hits)}))))
+}
+
+theorem{
+  name: v_py_floats_py_Signal_to_dict_1,
+  parameters: [],
+  statement: ((PyValue::eq (py_floats_py_Signal_to_dict (record py_floats_py_SignalState {f_name := (nil Nat), f_strength := (PyFloat::finite false 1 1073), f_decay := (PyFloat::finite false 1 1073), f_hits := (PyInt::lit 3)})) (ctor PyValue::Value.Entry (cons 110 (cons 97 (cons 109 (cons 101 (nil Nat))))) (PyValue::ofStr (nil Nat)) (ctor PyValue::Value.Entry (cons 115 (cons 116 (cons 114 (cons 101 (cons 110 (cons 103 (cons 116 (cons 104 (nil Nat))))))))) (PyValue::ofFloat (PyFloat::finite false 1 1073)) (ctor PyValue::Value.Entry (cons 100 (cons 101 (cons 99 (cons 97 (cons 121 (nil Nat)))))) (PyValue::ofFloat (PyFloat::finite false 1 1073)) (ctor PyValue::Value.Entry (cons 104 (cons 105 (cons 116 (cons 115 (nil Nat))))) (PyValue::ofInt (PyInt::lit 3)) (ctor PyValue::Value.Entry (cons 108 (cons 105 (cons 118 (cons 101 (nil Nat))))) (PyValue::ofBool true) (ctor PyValue::Value.DictEnd))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_floats_py_Signal_to_dict_2,
+  parameters: [],
+  statement: ((PyValue::eq (py_floats_py_Signal_to_dict (record py_floats_py_SignalState {f_name := (cons 115 (cons 49 (nil Nat))), f_strength := (PyFloat::finite false 9 1072), f_decay := (PyFloat::finite false 13 1072), f_hits := (PyInt::lit 5)})) (ctor PyValue::Value.Entry (cons 110 (cons 97 (cons 109 (cons 101 (nil Nat))))) (PyValue::ofStr (cons 115 (cons 49 (nil Nat)))) (ctor PyValue::Value.Entry (cons 115 (cons 116 (cons 114 (cons 101 (cons 110 (cons 103 (cons 116 (cons 104 (nil Nat))))))))) (PyValue::ofFloat (PyFloat::finite false 9 1072)) (ctor PyValue::Value.Entry (cons 100 (cons 101 (cons 99 (cons 97 (cons 121 (nil Nat)))))) (PyValue::ofFloat (PyFloat::finite false 13 1072)) (ctor PyValue::Value.Entry (cons 104 (cons 105 (cons 116 (cons 115 (nil Nat))))) (PyValue::ofInt (PyInt::lit 5)) (ctor PyValue::Value.Entry (cons 108 (cons 105 (cons 118 (cons 101 (nil Nat))))) (PyValue::ofBool true) (ctor PyValue::Value.DictEnd))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_floats_py_Signal_to_dict_3,
+  parameters: [],
+  statement: ((PyValue::eq (py_floats_py_Signal_to_dict (record py_floats_py_SignalState {f_name := (cons 97 (cons 98 (nil Nat))), f_strength := (PyFloat::finite false 0 0), f_decay := (PyFloat::finite false 0 0), f_hits := (PyInt::lit 0)})) (ctor PyValue::Value.Entry (cons 110 (cons 97 (cons 109 (cons 101 (nil Nat))))) (PyValue::ofStr (cons 97 (cons 98 (nil Nat)))) (ctor PyValue::Value.Entry (cons 115 (cons 116 (cons 114 (cons 101 (cons 110 (cons 103 (cons 116 (cons 104 (nil Nat))))))))) (PyValue::ofFloat (PyFloat::finite false 0 0)) (ctor PyValue::Value.Entry (cons 100 (cons 101 (cons 99 (cons 97 (cons 121 (nil Nat)))))) (PyValue::ofFloat (PyFloat::finite false 0 0)) (ctor PyValue::Value.Entry (cons 104 (cons 105 (cons 116 (cons 115 (nil Nat))))) (PyValue::ofInt (PyInt::lit 0)) (ctor PyValue::Value.Entry (cons 108 (cons 105 (cons 118 (cons 101 (nil Nat))))) (PyValue::ofBool false) (ctor PyValue::Value.DictEnd))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_floats_py_Signal_to_dict_4,
+  parameters: [],
+  statement: ((PyValue::eq (py_floats_py_Signal_to_dict (record py_floats_py_SignalState {f_name := (cons 97 (nil Nat)), f_strength := (PyFloat::finite true 3 1073), f_decay := (PyFloat::finite true 3 1073), f_hits := (PyInt::litNeg 1)})) (ctor PyValue::Value.Entry (cons 110 (cons 97 (cons 109 (cons 101 (nil Nat))))) (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Entry (cons 115 (cons 116 (cons 114 (cons 101 (cons 110 (cons 103 (cons 116 (cons 104 (nil Nat))))))))) (PyValue::ofFloat (PyFloat::finite true 3 1073)) (ctor PyValue::Value.Entry (cons 100 (cons 101 (cons 99 (cons 97 (cons 121 (nil Nat)))))) (PyValue::ofFloat (PyFloat::finite true 3 1073)) (ctor PyValue::Value.Entry (cons 104 (cons 105 (cons 116 (cons 115 (nil Nat))))) (PyValue::ofInt (PyInt::litNeg 1)) (ctor PyValue::Value.Entry (cons 108 (cons 105 (cons 118 (cons 101 (nil Nat))))) (PyValue::ofBool false) (ctor PyValue::Value.DictEnd))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_floats_py_Signal_to_dict_5,
+  parameters: [],
+  statement: ((PyValue::eq (py_floats_py_Signal_to_dict (record py_floats_py_SignalState {f_name := (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat)))))), f_strength := (PyFloat::finite false 3 1074), f_decay := (PyFloat::finite false 3 1074), f_hits := (PyInt::lit 1)})) (ctor PyValue::Value.Entry (cons 110 (cons 97 (cons 109 (cons 101 (nil Nat))))) (PyValue::ofStr (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat))))))) (ctor PyValue::Value.Entry (cons 115 (cons 116 (cons 114 (cons 101 (cons 110 (cons 103 (cons 116 (cons 104 (nil Nat))))))))) (PyValue::ofFloat (PyFloat::finite false 3 1074)) (ctor PyValue::Value.Entry (cons 100 (cons 101 (cons 99 (cons 97 (cons 121 (nil Nat)))))) (PyValue::ofFloat (PyFloat::finite false 3 1074)) (ctor PyValue::Value.Entry (cons 104 (cons 105 (cons 116 (cons 115 (nil Nat))))) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Entry (cons 108 (cons 105 (cons 118 (cons 101 (nil Nat))))) (PyValue::ofBool true) (ctor PyValue::Value.DictEnd))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_floats_py_Signal_to_dict_6,
+  parameters: [],
+  statement: ((PyValue::eq (py_floats_py_Signal_to_dict (record py_floats_py_SignalState {f_name := (cons 32 (cons 97 (cons 32 (nil Nat)))), f_strength := (PyFloat::finite false 3602879701896397 1019), f_decay := (PyFloat::finite false 3602879701896397 1019), f_hits := (PyInt::litNeg 1)})) (ctor PyValue::Value.Entry (cons 110 (cons 97 (cons 109 (cons 101 (nil Nat))))) (PyValue::ofStr (cons 32 (cons 97 (cons 32 (nil Nat))))) (ctor PyValue::Value.Entry (cons 115 (cons 116 (cons 114 (cons 101 (cons 110 (cons 103 (cons 116 (cons 104 (nil Nat))))))))) (PyValue::ofFloat (PyFloat::finite false 3602879701896397 1019)) (ctor PyValue::Value.Entry (cons 100 (cons 101 (cons 99 (cons 97 (cons 121 (nil Nat)))))) (PyValue::ofFloat (PyFloat::finite false 3602879701896397 1019)) (ctor PyValue::Value.Entry (cons 104 (cons 105 (cons 116 (cons 115 (nil Nat))))) (PyValue::ofInt (PyInt::litNeg 1)) (ctor PyValue::Value.Entry (cons 108 (cons 105 (cons 118 (cons 101 (nil Nat))))) (PyValue::ofBool true) (ctor PyValue::Value.DictEnd))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_floats_py_Signal_to_dict_7,
+  parameters: [],
+  statement: ((PyValue::eq (py_floats_py_Signal_to_dict (record py_floats_py_SignalState {f_name := (cons 100 (cons 97 (cons 116 (cons 97 (cons 46 (cons 99 (cons 115 (cons 118 (nil Nat))))))))), f_strength := (PyFloat::finite false 3011782250804019 1024), f_decay := (PyFloat::finite false 3011782250804019 1024), f_hits := (PyInt::litNeg 2)})) (ctor PyValue::Value.Entry (cons 110 (cons 97 (cons 109 (cons 101 (nil Nat))))) (PyValue::ofStr (cons 100 (cons 97 (cons 116 (cons 97 (cons 46 (cons 99 (cons 115 (cons 118 (nil Nat)))))))))) (ctor PyValue::Value.Entry (cons 115 (cons 116 (cons 114 (cons 101 (cons 110 (cons 103 (cons 116 (cons 104 (nil Nat))))))))) (PyValue::ofFloat (PyFloat::finite false 3011782250804019 1024)) (ctor PyValue::Value.Entry (cons 100 (cons 101 (cons 99 (cons 97 (cons 121 (nil Nat)))))) (PyValue::ofFloat (PyFloat::finite false 3011782250804019 1024)) (ctor PyValue::Value.Entry (cons 104 (cons 105 (cons 116 (cons 115 (nil Nat))))) (PyValue::ofInt (PyInt::litNeg 2)) (ctor PyValue::Value.Entry (cons 108 (cons 105 (cons 118 (cons 101 (nil Nat))))) (PyValue::ofBool true) (ctor PyValue::Value.DictEnd))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_floats_py_Signal_to_dict_8,
+  parameters: [],
+  statement: ((PyValue::eq (py_floats_py_Signal_to_dict (record py_floats_py_SignalState {f_name := (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat)))))), f_strength := (PyFloat::finite true 1 1074), f_decay := (PyFloat::finite false 1 1073), f_hits := (PyInt::litNeg 1)})) (ctor PyValue::Value.Entry (cons 110 (cons 97 (cons 109 (cons 101 (nil Nat))))) (PyValue::ofStr (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat))))))) (ctor PyValue::Value.Entry (cons 115 (cons 116 (cons 114 (cons 101 (cons 110 (cons 103 (cons 116 (cons 104 (nil Nat))))))))) (PyValue::ofFloat (PyFloat::finite true 1 1074)) (ctor PyValue::Value.Entry (cons 100 (cons 101 (cons 99 (cons 97 (cons 121 (nil Nat)))))) (PyValue::ofFloat (PyFloat::finite false 1 1073)) (ctor PyValue::Value.Entry (cons 104 (cons 105 (cons 116 (cons 115 (nil Nat))))) (PyValue::ofInt (PyInt::litNeg 1)) (ctor PyValue::Value.Entry (cons 108 (cons 105 (cons 118 (cons 101 (nil Nat))))) (PyValue::ofBool false) (ctor PyValue::Value.DictEnd))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+definition{
+  name: py_floats_py_above,
+  parameters: [x : PyFloat::Value, threshold : PyFloat::Value],
+  result: Bool,
+  body: (PyFloat::le threshold x)
+}
+
+theorem{
+  name: v_py_floats_py_above_1,
+  parameters: [],
+  statement: ((py_floats_py_above (PyFloat::finite false 1 1073) (PyFloat::finite false 1 1073)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_floats_py_above_2,
+  parameters: [],
+  statement: ((py_floats_py_above (PyFloat::finite false 5 1072) (PyFloat::finite false 9 1072)) = false),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_floats_py_above_3,
+  parameters: [],
+  statement: ((py_floats_py_above (PyFloat::finite false 0 0) (PyFloat::finite false 0 0)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_floats_py_above_4,
+  parameters: [],
+  statement: ((py_floats_py_above (PyFloat::finite true 3 1073) (PyFloat::finite true 3 1073)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_floats_py_above_5,
+  parameters: [],
+  statement: ((py_floats_py_above (PyFloat::finite false 3 1074) (PyFloat::finite false 3 1074)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_floats_py_above_6,
+  parameters: [],
+  statement: ((py_floats_py_above (PyFloat::finite false 3602879701896397 1019) (PyFloat::finite false 3602879701896397 1019)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_floats_py_above_7,
+  parameters: [],
+  statement: ((py_floats_py_above (PyFloat::finite false 3011782250804019 1024) (PyFloat::finite false 3011782250804019 1024)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_floats_py_above_8,
+  parameters: [],
+  statement: ((py_floats_py_above (PyFloat::finite false 5 1073) (PyFloat::finite true 1 1074)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+definition{
+  name: py_floats_py_blend,
+  parameters: [a : PyFloat::Value, b : PyFloat::Value, weight : PyFloat::Value],
+  result: PyFloat::Value,
+  body: (PyFloat::add (PyFloat::mul a weight) (PyFloat::mul b (PyFloat::sub (PyFloat::finite false 1 1074) weight)))
+}
+
+theorem{
+  name: v_py_floats_py_blend_1,
+  parameters: [],
+  statement: ((PyFloat::same (py_floats_py_blend (PyFloat::finite false 1 1073) (PyFloat::finite false 1 1073) (PyFloat::finite false 1 1073)) (PyFloat::finite false 1 1073)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_floats_py_blend_2,
+  parameters: [],
+  statement: ((PyFloat::same (py_floats_py_blend (PyFloat::finite false 5 1072) (PyFloat::finite false 9 1072) (PyFloat::finite false 13 1072)) (PyFloat::finite true 1 1074)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_floats_py_blend_3,
+  parameters: [],
+  statement: ((PyFloat::same (py_floats_py_blend (PyFloat::finite false 0 0) (PyFloat::finite false 0 0) (PyFloat::finite false 0 0)) (PyFloat::finite false 0 0)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_floats_py_blend_4,
+  parameters: [],
+  statement: ((PyFloat::same (py_floats_py_blend (PyFloat::finite true 3 1073) (PyFloat::finite true 3 1073) (PyFloat::finite true 3 1073)) (PyFloat::finite true 3 1073)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_floats_py_blend_5,
+  parameters: [],
+  statement: ((PyFloat::same (py_floats_py_blend (PyFloat::finite false 3 1074) (PyFloat::finite false 3 1074) (PyFloat::finite false 3 1074)) (PyFloat::finite false 3 1074)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_floats_py_blend_6,
+  parameters: [],
+  statement: ((PyFloat::same (py_floats_py_blend (PyFloat::finite false 3602879701896397 1019) (PyFloat::finite false 3602879701896397 1019) (PyFloat::finite false 3602879701896397 1019)) (PyFloat::finite false 3602879701896397 1019)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_floats_py_blend_7,
+  parameters: [],
+  statement: ((PyFloat::same (py_floats_py_blend (PyFloat::finite false 3011782250804019 1024) (PyFloat::finite false 3011782250804019 1024) (PyFloat::finite false 3011782250804019 1024)) (PyFloat::finite false 3011782250804019 1024)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_floats_py_blend_8,
+  parameters: [],
+  statement: ((PyFloat::same (py_floats_py_blend (PyFloat::finite false 25 1076) (PyFloat::finite false 1 1073) (PyFloat::finite true 1 1073)) (PyFloat::finite true 197 1072)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+definition{
+  name: py_floats_py_cents,
+  parameters: [x : PyFloat::Value],
+  result: PyInt::Value,
+  body: (PyFloat::roundInt (PyFloat::mul x (PyFloat::ofInt (PyInt::lit 100))))
+}
+
+theorem{
+  name: v_py_floats_py_cents_1,
+  parameters: [],
+  statement: ((PyInt::eq (py_floats_py_cents (PyFloat::finite false 1 1073)) (PyInt::lit 50)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_floats_py_cents_2,
+  parameters: [],
+  statement: ((PyInt::eq (py_floats_py_cents (PyFloat::finite false 5 1072)) (PyInt::lit 125)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_floats_py_cents_3,
+  parameters: [],
+  statement: ((PyInt::eq (py_floats_py_cents (PyFloat::finite false 0 0)) (PyInt::lit 0)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_floats_py_cents_4,
+  parameters: [],
+  statement: ((PyInt::eq (py_floats_py_cents (PyFloat::finite true 3 1073)) (PyInt::litNeg 150)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_floats_py_cents_5,
+  parameters: [],
+  statement: ((PyInt::eq (py_floats_py_cents (PyFloat::finite false 3 1074)) (PyInt::lit 300)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_floats_py_cents_6,
+  parameters: [],
+  statement: ((PyInt::eq (py_floats_py_cents (PyFloat::finite false 3602879701896397 1019)) (PyInt::lit 10)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_floats_py_cents_7,
+  parameters: [],
+  statement: ((PyInt::eq (py_floats_py_cents (PyFloat::finite false 3011782250804019 1024)) (PyInt::lit 268)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_floats_py_cents_8,
+  parameters: [],
+  statement: ((PyInt::eq (py_floats_py_cents (PyFloat::finite false 879565321755689 1031)) (PyInt::lit 10000)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+definition{
+  name: py_floats_py_clamp,
+  parameters: [x : PyFloat::Value],
+  result: PyFloat::Value,
+  body: (if (PyFloat::lt (PyFloat::finite false 0 0) (if (PyFloat::lt x (PyFloat::finite false 1 1074)) then x else (PyFloat::finite false 1 1074))) then (if (PyFloat::lt x (PyFloat::finite false 1 1074)) then x else (PyFloat::finite false 1 1074)) else (PyFloat::finite false 0 0))
+}
+
+theorem{
+  name: v_py_floats_py_clamp_1,
+  parameters: [],
+  statement: ((PyFloat::same (py_floats_py_clamp (PyFloat::finite false 1 1073)) (PyFloat::finite false 1 1073)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_floats_py_clamp_2,
+  parameters: [],
+  statement: ((PyFloat::same (py_floats_py_clamp (PyFloat::finite false 5 1072)) (PyFloat::finite false 1 1074)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_floats_py_clamp_3,
+  parameters: [],
+  statement: ((PyFloat::same (py_floats_py_clamp (PyFloat::finite false 0 0)) (PyFloat::finite false 0 0)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_floats_py_clamp_4,
+  parameters: [],
+  statement: ((PyFloat::same (py_floats_py_clamp (PyFloat::finite true 3 1073)) (PyFloat::finite false 0 0)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_floats_py_clamp_5,
+  parameters: [],
+  statement: ((PyFloat::same (py_floats_py_clamp (PyFloat::finite false 3 1074)) (PyFloat::finite false 1 1074)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_floats_py_clamp_6,
+  parameters: [],
+  statement: ((PyFloat::same (py_floats_py_clamp (PyFloat::finite false 3602879701896397 1019)) (PyFloat::finite false 3602879701896397 1019)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_floats_py_clamp_7,
+  parameters: [],
+  statement: ((PyFloat::same (py_floats_py_clamp (PyFloat::finite false 3011782250804019 1024)) (PyFloat::finite false 1 1074)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_floats_py_clamp_8,
+  parameters: [],
+  statement: ((PyFloat::same (py_floats_py_clamp (PyFloat::finite false 1 1074)) (PyFloat::finite false 1 1074)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+definition{
+  name: py_floats_py_gap,
+  parameters: [a : PyFloat::Value, b : PyFloat::Value],
+  result: PyFloat::Value,
+  body: (PyFloat::abs (PyFloat::sub a b))
+}
+
+theorem{
+  name: v_py_floats_py_gap_1,
+  parameters: [],
+  statement: ((PyFloat::same (py_floats_py_gap (PyFloat::finite false 1 1073) (PyFloat::finite false 1 1073)) (PyFloat::finite false 0 0)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_floats_py_gap_2,
+  parameters: [],
+  statement: ((PyFloat::same (py_floats_py_gap (PyFloat::finite false 5 1072) (PyFloat::finite false 9 1072)) (PyFloat::finite false 1 1074)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_floats_py_gap_3,
+  parameters: [],
+  statement: ((PyFloat::same (py_floats_py_gap (PyFloat::finite false 0 0) (PyFloat::finite false 0 0)) (PyFloat::finite false 0 0)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_floats_py_gap_4,
+  parameters: [],
+  statement: ((PyFloat::same (py_floats_py_gap (PyFloat::finite true 3 1073) (PyFloat::finite true 3 1073)) (PyFloat::finite false 0 0)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_floats_py_gap_5,
+  parameters: [],
+  statement: ((PyFloat::same (py_floats_py_gap (PyFloat::finite false 3 1074) (PyFloat::finite false 3 1074)) (PyFloat::finite false 0 0)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_floats_py_gap_6,
+  parameters: [],
+  statement: ((PyFloat::same (py_floats_py_gap (PyFloat::finite false 3602879701896397 1019) (PyFloat::finite false 3602879701896397 1019)) (PyFloat::finite false 0 0)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_floats_py_gap_7,
+  parameters: [],
+  statement: ((PyFloat::same (py_floats_py_gap (PyFloat::finite false 3011782250804019 1024) (PyFloat::finite false 3011782250804019 1024)) (PyFloat::finite false 0 0)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_floats_py_gap_8,
+  parameters: [],
+  statement: ((PyFloat::same (py_floats_py_gap (PyFloat::finite false 3 1072) (PyFloat::finite false 25 1076)) (PyFloat::finite false 397 1072)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+definition{
+  name: py_floats_py_grade,
+  parameters: [score : PyFloat::Value],
+  result: (List Nat),
+  body: (if (PyFloat::le (PyFloat::finite false 8106479329266893 1021) score) then (cons 104 (cons 105 (cons 103 (cons 104 (nil Nat))))) else (if (PyFloat::lt (PyFloat::finite false 1 1073) score) then (cons 109 (cons 101 (cons 100 (cons 105 (cons 117 (cons 109 (nil Nat))))))) else (cons 108 (cons 111 (cons 119 (nil Nat))))))
+}
+
+theorem{
+  name: v_py_floats_py_grade_1,
+  parameters: [],
+  statement: ((PyStr::eq (py_floats_py_grade (PyFloat::finite false 1 1073)) (cons 108 (cons 111 (cons 119 (nil Nat))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_floats_py_grade_2,
+  parameters: [],
+  statement: ((PyStr::eq (py_floats_py_grade (PyFloat::finite false 5 1072)) (cons 104 (cons 105 (cons 103 (cons 104 (nil Nat)))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_floats_py_grade_3,
+  parameters: [],
+  statement: ((PyStr::eq (py_floats_py_grade (PyFloat::finite false 0 0)) (cons 108 (cons 111 (cons 119 (nil Nat))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_floats_py_grade_4,
+  parameters: [],
+  statement: ((PyStr::eq (py_floats_py_grade (PyFloat::finite false 3152519739159347 1022)) (cons 109 (cons 101 (cons 100 (cons 105 (cons 117 (cons 109 (nil Nat)))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_floats_py_grade_5,
+  parameters: [],
+  statement: ((PyStr::eq (py_floats_py_grade (PyFloat::finite true 3 1073)) (cons 108 (cons 111 (cons 119 (nil Nat))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_floats_py_grade_6,
+  parameters: [],
+  statement: ((PyStr::eq (py_floats_py_grade (PyFloat::finite false 3 1074)) (cons 104 (cons 105 (cons 103 (cons 104 (nil Nat)))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_floats_py_grade_7,
+  parameters: [],
+  statement: ((PyStr::eq (py_floats_py_grade (PyFloat::finite false 3602879701896397 1019)) (cons 108 (cons 111 (cons 119 (nil Nat))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_floats_py_grade_8,
+  parameters: [],
+  statement: ((PyStr::eq (py_floats_py_grade (PyFloat::finite false 3011782250804019 1024)) (cons 104 (cons 105 (cons 103 (cons 104 (nil Nat)))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+definition{
+  name: py_floats_py_mean,
+  parameters: [total : PyFloat::Value, count : PyInt::Value],
+  result: PyFloat::Value,
+  body: (if (not (PyInt::lt (PyInt::lit 0) count)) then (PyFloat::finite false 0 0) else (PyFloat::div total (PyFloat::ofInt count)))
+}
+
+theorem{
+  name: v_py_floats_py_mean_1,
+  parameters: [],
+  statement: ((PyFloat::same (py_floats_py_mean (PyFloat::finite false 1 1073) (PyInt::lit 3)) (PyFloat::finite false 6004799503160661 1019)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_floats_py_mean_2,
+  parameters: [],
+  statement: ((PyFloat::same (py_floats_py_mean (PyFloat::finite false 5 1072) (PyInt::lit 3)) (PyFloat::finite false 7505999378950827 1020)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_floats_py_mean_3,
+  parameters: [],
+  statement: ((PyFloat::same (py_floats_py_mean (PyFloat::finite false 0 0) (PyInt::lit 0)) (PyFloat::finite false 0 0)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_floats_py_mean_4,
+  parameters: [],
+  statement: ((PyFloat::same (py_floats_py_mean (PyFloat::finite true 3 1073) (PyInt::litNeg 1)) (PyFloat::finite false 0 0)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_floats_py_mean_5,
+  parameters: [],
+  statement: ((PyFloat::same (py_floats_py_mean (PyFloat::finite false 3 1074) (PyInt::lit 1)) (PyFloat::finite false 3 1074)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_floats_py_mean_6,
+  parameters: [],
+  statement: ((PyFloat::same (py_floats_py_mean (PyFloat::finite false 3602879701896397 1019) (PyInt::litNeg 1)) (PyFloat::finite false 0 0)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_floats_py_mean_7,
+  parameters: [],
+  statement: ((PyFloat::same (py_floats_py_mean (PyFloat::finite false 3011782250804019 1024) (PyInt::lit 0)) (PyFloat::finite false 0 0)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_floats_py_mean_8,
+  parameters: [],
+  statement: ((PyFloat::same (py_floats_py_mean (PyFloat::finite true 1 1074) (PyInt::lit 1)) (PyFloat::finite true 1 1074)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+definition{
+  name: py_floats_py_share,
+  parameters: [part : PyInt::Value, whole : PyInt::Value],
+  result: PyFloat::Value,
+  body: (if (PyInt::eq whole (PyInt::lit 0)) then (PyFloat::finite false 0 0) else (PyFloat::divInt part whole))
+}
+
+theorem{
+  name: v_py_floats_py_share_1,
+  parameters: [],
+  statement: ((PyFloat::same (py_floats_py_share (PyInt::lit 3) (PyInt::lit 3)) (PyFloat::finite false 1 1074)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_floats_py_share_2,
+  parameters: [],
+  statement: ((PyFloat::same (py_floats_py_share (PyInt::lit 2) (PyInt::lit 3)) (PyFloat::finite false 6004799503160661 1021)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_floats_py_share_3,
+  parameters: [],
+  statement: ((PyFloat::same (py_floats_py_share (PyInt::lit 0) (PyInt::lit 0)) (PyFloat::finite false 0 0)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_floats_py_share_4,
+  parameters: [],
+  statement: ((PyFloat::same (py_floats_py_share (PyInt::litNeg 1) (PyInt::litNeg 1)) (PyFloat::finite false 1 1074)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_floats_py_share_5,
+  parameters: [],
+  statement: ((PyFloat::same (py_floats_py_share (PyInt::lit 1) (PyInt::lit 1)) (PyFloat::finite false 1 1074)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_floats_py_share_6,
+  parameters: [],
+  statement: ((PyFloat::same (py_floats_py_share (PyInt::lit 3) (PyInt::litNeg 1)) (PyFloat::finite true 3 1074)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_floats_py_share_7,
+  parameters: [],
+  statement: ((PyFloat::same (py_floats_py_share (PyInt::litNeg 1) (PyInt::lit 3)) (PyFloat::finite true 6004799503160661 1020)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_floats_py_share_8,
+  parameters: [],
+  statement: ((PyFloat::same (py_floats_py_share (PyInt::lit 2) (PyInt::lit 0)) (PyFloat::finite false 0 0)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+definition{
+  name: py_floats_py_tidy,
+  parameters: [x : PyFloat::Value],
+  result: PyFloat::Value,
+  body: (PyFloat::roundTo x 100)
+}
+
+theorem{
+  name: v_py_floats_py_tidy_1,
+  parameters: [],
+  statement: ((PyFloat::same (py_floats_py_tidy (PyFloat::finite false 1 1073)) (PyFloat::finite false 1 1073)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_floats_py_tidy_2,
+  parameters: [],
+  statement: ((PyFloat::same (py_floats_py_tidy (PyFloat::finite false 5 1072)) (PyFloat::finite false 5 1072)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_floats_py_tidy_3,
+  parameters: [],
+  statement: ((PyFloat::same (py_floats_py_tidy (PyFloat::finite false 0 0)) (PyFloat::finite false 0 0)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_floats_py_tidy_4,
+  parameters: [],
+  statement: ((PyFloat::same (py_floats_py_tidy (PyFloat::finite true 3 1073)) (PyFloat::finite true 3 1073)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_floats_py_tidy_5,
+  parameters: [],
+  statement: ((PyFloat::same (py_floats_py_tidy (PyFloat::finite false 3 1074)) (PyFloat::finite false 3 1074)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_floats_py_tidy_6,
+  parameters: [],
+  statement: ((PyFloat::same (py_floats_py_tidy (PyFloat::finite false 3602879701896397 1019)) (PyFloat::finite false 3602879701896397 1019)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_floats_py_tidy_7,
+  parameters: [],
+  statement: ((PyFloat::same (py_floats_py_tidy (PyFloat::finite false 3011782250804019 1024)) (PyFloat::finite false 1503076375634903 1025)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_floats_py_tidy_8,
+  parameters: [],
+  statement: ((PyFloat::same (py_floats_py_tidy (PyFloat::finite false 3 1073)) (PyFloat::finite false 3 1073)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+definition{
+  name: py_floats_py_whole,
+  parameters: [x : PyFloat::Value],
+  result: Bool,
+  body: (PyFloat::eq x (PyFloat::exact (PyFloat::trunc x)))
+}
+
+theorem{
+  name: v_py_floats_py_whole_1,
+  parameters: [],
+  statement: ((py_floats_py_whole (PyFloat::finite false 1 1073)) = false),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_floats_py_whole_2,
+  parameters: [],
+  statement: ((py_floats_py_whole (PyFloat::finite false 5 1072)) = false),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_floats_py_whole_3,
+  parameters: [],
+  statement: ((py_floats_py_whole (PyFloat::finite false 0 0)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_floats_py_whole_4,
+  parameters: [],
+  statement: ((py_floats_py_whole (PyFloat::finite true 3 1073)) = false),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_floats_py_whole_5,
+  parameters: [],
+  statement: ((py_floats_py_whole (PyFloat::finite false 3 1074)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_floats_py_whole_6,
+  parameters: [],
+  statement: ((py_floats_py_whole (PyFloat::finite false 3602879701896397 1019)) = false),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_floats_py_whole_7,
+  parameters: [],
+  statement: ((py_floats_py_whole (PyFloat::finite false 3011782250804019 1024)) = false),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_floats_py_whole_8,
+  parameters: [],
+  statement: ((py_floats_py_whole (PyFloat::finite false 25 1076)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+\end{semanticmodule}
+\end{lexlean}

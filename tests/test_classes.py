@@ -60,7 +60,7 @@ class Classes(unittest.TestCase):
 
     def test_fields_the_record_cannot_hold_are_left_out(self):
         got = verdicts(
-            "class B:\n    def __init__(self, n: int, f: float, o, late: int):\n        self.n = n\n        self.f = f\n        self.o = o\n"
+            "class B:\n    def __init__(self, n: int, f: bytes, o, late: int):\n        self.n = n\n        self.f = f\n        self.o = o\n"
             "        self.twice = 0\n        self.twice = 'a'\n        self.a, self.b = 1, 2\n        late = 'x'\n        self.late = late\n\n"
             "    def get_n(self) -> int:\n        return self.n\n\n"
             "    def get_f(self):\n        return self.f\n\n"

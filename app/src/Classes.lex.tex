@@ -4,6 +4,7 @@
 \useglossary{prism.arch@1.0.0}
 \importmodule{PyInt}
 \importmodule{PyStr}
+\importmodule{PyFloat}
 \importmodule{PyValue}
 \title{Text application model}
 \begin{semanticmodule}
@@ -36,6 +37,7 @@ definition{
     | PyValue::Value.None => loop_acc
     | PyValue::Value.Bool loop_b => loop_acc
     | PyValue::Value.Int loop_i => loop_acc
+    | PyValue::Value.Float loop_g => loop_acc
     | PyValue::Value.Str loop_s => loop_acc
     | PyValue::Value.Nil => loop_acc
     | PyValue::Value.Cons loop_h loop_t => (if (project loop_acc done) then loop_acc else (loop_py_classes_py_Key_allows_1 loop_t (if ((PyValue::eq loop_h (PyValue::ofStr v_scope)) || (PyValue::eq loop_h (PyValue::ofStr (cons 42 (nil Nat))))) then (record Loop_py_classes_py_Key_allows_1 {done := true, ret := true}) else (record Loop_py_classes_py_Key_allows_1 {done := false, ret := (project loop_acc ret)})) v_scope sf_name sf_secret sf_uses sf_active sf_scopes sf_meta))
@@ -343,6 +345,7 @@ definition{
     | PyValue::Value.None => loop_acc
     | PyValue::Value.Bool loop_b => loop_acc
     | PyValue::Value.Int loop_i => loop_acc
+    | PyValue::Value.Float loop_g => loop_acc
     | PyValue::Value.Str loop_s => loop_acc
     | PyValue::Value.Nil => loop_acc
     | PyValue::Value.Cons loop_h loop_t => (loop_py_classes_py_Key_to_safe_dict_1 loop_t (if (not (PyValue::eq loop_h (PyValue::ofStr (nil Nat)))) then (record Loop_py_classes_py_Key_to_safe_dict_1 {c_comp_out := (PyValue::append (project loop_acc c_comp_out) loop_h)}) else (record Loop_py_classes_py_Key_to_safe_dict_1 {c_comp_out := (project loop_acc c_comp_out)})) sf_name sf_secret sf_uses sf_active sf_scopes sf_meta)
@@ -650,6 +653,7 @@ definition{
     | PyValue::Value.None => loop_acc
     | PyValue::Value.Bool loop_b => loop_acc
     | PyValue::Value.Int loop_i => loop_acc
+    | PyValue::Value.Float loop_g => loop_acc
     | PyValue::Value.Str loop_s => loop_acc
     | PyValue::Value.Nil => loop_acc
     | PyValue::Value.Cons loop_h loop_t => (loop_py_classes_py_Meter_drain_1 loop_t (record Loop_py_classes_py_Meter_drain_1 {s_used := (PyInt::add (project loop_acc s_used) (PyInt::lit 1))}) sf_limit sf_unit sf_tags sf_history)

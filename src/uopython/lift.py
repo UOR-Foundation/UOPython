@@ -21,6 +21,9 @@ A class's record holds its annotated fields (a dataclass's) and the fields __ini
 annotation, a typed parameter or a plain literal; a field of any other kind is left out, and a method
 that reads it is refused. A @property is a getter over the record, read as self.name.
 
+A float is PyFloat's exact binary64 value: arithmetic, comparison, float, int, round, abs, min and max round as CPython
+does, and a float answer is checked bit for bit. //, %, ** and the str of a float are refused.
+
 An instance of one of the tree's own classes is opaque: Optional[C], Dict[str, C] and List[C] are held,
 counted, keyed, indexed and iterated, and an instance is returned or tested against None. Anything that
 compares one, takes its truth or reads inside it is refused; the vectors sample instances as plain values.
@@ -51,13 +54,13 @@ EFFECTS = {"open": "Fs", "print": "Stdout", "input": "Stdin", "os": "Os", "sys":
            "pathlib": "Fs", "Path": "Fs", "sqlite3": "Db", "psutil": "Host", "httpx": "Net", "urllib": "Net", "asyncio": "Async",
            "smtplib": "Net", "tempfile": "Fs", "glob": "Fs", "pickle": "Fs", "json": "Codec"}
 
-INT, BOOL, STR, VAL = "Int", "Bool", "Str", "Val"
+INT, BOOL, STR, VAL, FLT = "Int", "Bool", "Str", "Val", "Float"
 # An instance of one of the project's own classes, or None (OBJ), and a str-keyed dict or a list of them. They are PyValues the
 # lift never looks inside: it holds, counts, keys, indexes and iterates them and tests an instance against None, nothing else.
 OBJ, DOBJ, LOBJ = "Obj", "DictObj", "ListObj"
 OPAQUE = {OBJ, DOBJ, LOBJ}
 PV = {VAL} | OPAQUE
-LEX_TYPE = {INT: "PyInt::Value", BOOL: "Bool", STR: "(List Nat)", VAL: "PyValue::Value", OBJ: "PyValue::Value", DOBJ: "PyValue::Value",
+LEX_TYPE = {INT: "PyInt::Value", FLT: "PyFloat::Value", BOOL: "Bool", STR: "(List Nat)", VAL: "PyValue::Value", OBJ: "PyValue::Value", DOBJ: "PyValue::Value",
             LOBJ: "PyValue::Value"}
 NONE = "(PyValue::none)"
 KNOWN = set()   # the names of the classes of the tree being lifted, written by collect
@@ -87,8 +90,8 @@ def ann_type(a):
     if a is None:
         return None
     s = ast.unparse(a)
-    if s in ("int", "bool", "str"):
-        return {"int": INT, "bool": BOOL, "str": STR}[s]
+    if s in ("int", "bool", "str", "float"):
+        return {"int": INT, "bool": BOOL, "str": STR, "float": FLT}[s]
     q = s.replace("'", "").replace('"', "").replace("typing.", "")
     for pattern, t in ((r"(\w+)", OBJ), (r"Optional\[(\w+)\]", OBJ), (r"(?:Dict|dict)\[str, *(\w+)\]", DOBJ), (r"(?:List|list)\[(\w+)\]", LOBJ)):
         m = re.fullmatch(pattern, q)
@@ -96,7 +99,7 @@ def ann_type(a):
             return t
     if re.match(r"^(typing\.)?(Dict|dict|List|list|Any|Optional)\b", s):
         names = set(re.findall(r"[A-Za-z_][A-Za-z_0-9]*", s)) - {"typing"}
-        outside = sorted(names - {"Dict", "dict", "List", "list", "Any", "Optional", "None", "str", "int", "bool"})
+        outside = sorted(names - {"Dict", "dict", "List", "list", "Any", "Optional", "None", "str", "int", "bool", "float"})
         if outside:
             raise Refuse("type", f"type outside the lift: {s}, whose {outside[0]} values PyValue does not hold")
         return VAL
@@ -262,9 +265,25 @@ def lit_str(s):
     return out
 
 
+def lit_float(x):
+    """A float as PyFloat holds it: a sign, a mantissa and a power of two over the unit 2^-1074, exactly the double CPython has."""
+    import math
+    if x != x:
+        return "(PyFloat::nan)"
+    if x in (math.inf, -math.inf):
+        return f"(PyFloat::inf {'true' if x < 0 else 'false'})"
+    n, d = abs(x).as_integer_ratio()
+    e = 1074 - (d.bit_length() - 1)
+    while n and n % 2 == 0:
+        n, e = n // 2, e + 1
+    return f"(PyFloat::finite {'true' if math.copysign(1.0, x) < 0 else 'false'} {n} {e if n else 0})"
+
+
 def value_text(v):
     if isinstance(v, bool):
         return "true" if v else "false"
+    if isinstance(v, float):
+        return lit_float(v)
     if isinstance(v, int):
         return lit_int(v)
     return lit_str(v)
@@ -280,6 +299,8 @@ def pv_text(v):
         return f"(PyValue::ofInt {lit_int(v)})"
     if isinstance(v, str):
         return f"(PyValue::ofStr {lit_str(v)})"
+    if isinstance(v, float):
+        return f"(PyValue::ofFloat {lit_float(v)})"
     if isinstance(v, list):
         out = "(ctor PyValue::Value.Nil)"
         for e in reversed(v):
@@ -309,7 +330,8 @@ def box(text, t):
     """The PyValue of a typed term, to be used as a plain value: an opaque one is refused."""
     if t in OPAQUE:
         raise Refuse("form", "form outside the lift: " + IS_OPAQUE)
-    return {INT: f"(PyValue::ofInt {text})", STR: f"(PyValue::ofStr {text})", BOOL: f"(PyValue::ofBool {text})"}.get(t, text)
+    return {INT: f"(PyValue::ofInt {text})", STR: f"(PyValue::ofStr {text})", BOOL: f"(PyValue::ofBool {text})",
+            FLT: f"(PyValue::ofFloat {text})"}.get(t, text)
 
 
 def state_text(info, st):
@@ -325,6 +347,8 @@ def equal_text(a, b, t):
         return f"(PyInt::eq {a} {b})"
     if t == STR:
         return f"(PyStr::eq {a} {b})"
+    if t == FLT:
+        return f"(PyFloat::eq {a} {b})"
     if t in PV:
         return f"(PyValue::eq {a} {b})"
     return f"(({a} && {b}) || ((not {a}) && (not {b})))"
@@ -356,7 +380,7 @@ class Lifter:
             if v is None:
                 return NONE, VAL
             if isinstance(v, float):
-                raise Refuse("float", "float outside the lift: a float literal")
+                return lit_float(v), FLT
             raise Refuse("type", f"type outside the lift: {type(v).__name__} literal")
         if isinstance(e, ast.Attribute) and isinstance(e.value, ast.Name) and e.value.id == self.fn.receiver:
             if "__state__" in env and e.attr in env["__state__"]:
@@ -389,6 +413,8 @@ class Lifter:
                     parts.append(f"(PyStr::ofInt {text})")
                 elif t == STR:
                     parts.append(text)
+                elif t == FLT:
+                    raise Refuse("float", "float outside the lift: the str of a float")
                 else:
                     raise Refuse("type", "type outside the lift: a bool in an f-string")
             out = parts[-1] if parts else lit_str("")
@@ -403,6 +429,15 @@ class Lifter:
                 return f"(PyStr::concat {a} {b})", STR
             if STR in (ta, tb):
                 raise Refuse("form", f"form outside the lift: str operator {op}")
+            if {ta, tb} <= {INT, FLT} and (FLT in (ta, tb) or op == "Div"):
+                if op not in ("Add", "Sub", "Mult", "Div"):
+                    raise Refuse("float", f"float outside the lift: operator {op} on a float")
+                if op == "Div":
+                    self.fn.divergence.add("x / 0 answers nan where Python raises ZeroDivisionError")
+                    if ta == INT and tb == INT:
+                        return f"(PyFloat::divInt {a} {b})", FLT
+                a, b = to_float(a, ta), to_float(b, tb)
+                return f"(PyFloat::{ {'Add': 'add', 'Sub': 'sub', 'Mult': 'mul', 'Div': 'div'}[op]} {a} {b})", FLT
             if ta != INT or tb != INT:
                 raise Refuse("type", "type outside the lift: arithmetic on bool")
             if op in ("FloorDiv", "Mod"):
@@ -413,14 +448,14 @@ class Lifter:
                     raise Refuse("form", f"form outside the lift: {'//' if op == 'FloorDiv' else '%'} by a value that may be zero raises ZeroDivisionError")
             fname = {"Add": "add", "Sub": "sub", "Mult": "mul", "FloorDiv": "floorDiv", "Mod": "mod"}.get(op)
             if fname is None:
-                if op == "Div":
-                    raise Refuse("float", "float outside the lift: true division /")
                 raise Refuse("form", f"form outside the lift: operator {op}")
             return f"(PyInt::{fname} {a} {b})", INT
         if isinstance(e, ast.UnaryOp):
             a, ta = self.expr(e.operand, env)
             if isinstance(e.op, ast.Not):
                 return f"(not {self.truth(a, ta)})", BOOL
+            if ta == FLT and isinstance(e.op, (ast.USub, ast.UAdd)):
+                return (f"(PyFloat::negate {a})" if isinstance(e.op, ast.USub) else a), FLT
             if ta != INT:
                 raise Refuse("type", f"type outside the lift: arithmetic on {ta.lower()}")
             if isinstance(e.op, ast.USub):
@@ -559,6 +594,23 @@ class Lifter:
         if f == "abs" and len(args) == 1 and args[0][1] == INT:
             x = args[0][0]
             return f"(if (PyInt::lt {x} (PyInt::lit 0)) then (PyInt::negate {x}) else {x})", INT
+        if f == "abs" and len(args) == 1 and args[0][1] == FLT:
+            return f"(PyFloat::abs {args[0][0]})", FLT
+        if f in ("min", "max") and len(args) == 2 and all(t == FLT for _, t in args):
+            a, b = args[0][0], args[1][0]
+            return (f"(if (PyFloat::lt {b} {a}) then {b} else {a})" if f == "min" else f"(if (PyFloat::lt {a} {b}) then {b} else {a})"), FLT
+        if f == "float" and len(args) == 1 and args[0][1] in (INT, FLT):
+            return to_float(*args[0]), FLT
+        if f in ("int", "round") and len(args) == 1 and args[0][1] == FLT:
+            self.fn.divergence.add("int and round of an infinity or a nan answer an int where Python raises OverflowError or ValueError")
+            return f"(PyFloat::{'trunc' if f == 'int' else 'roundInt'} {args[0][0]})", INT
+        if f == "round" and len(args) == 1 and args[0][1] == INT:
+            return args[0]
+        if f == "round" and len(args) == 2 and args[0][1] == FLT:
+            places = e.args[1]
+            if not (isinstance(places, ast.Constant) and type(places.value) is int and 0 <= places.value <= 22):
+                raise Refuse("float", "float outside the lift: round to a number of places that is not a literal from 0 to 22")
+            return f"(PyFloat::roundTo {args[0][0]} {10 ** places.value})", FLT
         if f in ("min", "max") and len(args) == 2 and all(t == INT for _, t in args):
             a, b = args[0][0], args[1][0]
             return (f"(if (PyInt::lt {b} {a}) then {b} else {a})" if f == "min" else f"(if (PyInt::lt {a} {b}) then {b} else {a})"), INT
@@ -605,6 +657,8 @@ class Lifter:
             return f"(PyStr::truthy {text})"
         if t in (VAL, DOBJ, LOBJ):
             return f"(PyValue::truthy {text})"
+        if t == FLT:
+            return f"(PyFloat::truthy {text})"
         if t != INT:
             raise Refuse("form", "form outside the lift: " + IS_OPAQUE)
         return f"(not (PyInt::eq {text} (PyInt::lit 0)))"
@@ -630,6 +684,12 @@ class Lifter:
             return c if o == "Eq" else f"(not {c})"
         if VAL in (ta, tb):
             raise Refuse("form", "form outside the lift: ordering of a dynamic value")
+        if {ta, tb} <= {INT, FLT} and FLT in (ta, tb) and o in ("Eq", "NotEq", "Lt", "Gt", "LtE", "GtE"):
+            # An int beside a float is compared exactly, as Python does, so it is held unrounded.
+            a = a if ta == FLT else f"(PyFloat::exact {a})"
+            b = b if tb == FLT else f"(PyFloat::exact {b})"
+            return {"Eq": f"(PyFloat::eq {a} {b})", "NotEq": f"(not (PyFloat::eq {a} {b}))", "Lt": f"(PyFloat::lt {a} {b})", "Gt": f"(PyFloat::lt {b} {a})",
+                    "LtE": f"(PyFloat::le {a} {b})", "GtE": f"(PyFloat::le {b} {a})"}[o]
         if ta != tb:
             raise Refuse("type", f"type outside the lift: comparison of {ta.lower()} with {tb.lower()}")
         if o in ("In", "NotIn"):
@@ -899,7 +959,7 @@ class Lifter:
             step = f"({' '.join([name, 'loop_t', body] + params)})"
             if stop:
                 step = f"(if {stop} then loop_acc else {step})"
-            arms = ["None", "Bool loop_b", "Int loop_i", "Str loop_s", "Nil", "Cons loop_h loop_t", "DictEnd", "Entry loop_k loop_x loop_r"]
+            arms = ["None", "Bool loop_b", "Int loop_i", "Float loop_g", "Str loop_s", "Nil", "Cons loop_h loop_t", "DictEnd", "Entry loop_k loop_x loop_r"]
             text = "(match loop_it\n" + "\n".join(f"    | PyValue::Value.{a} => {step if a.startswith('Cons') else 'loop_acc'}" for a in arms) + ")"
             first, arg = "loop_it : PyValue::Value", "loop_it"
         else:
@@ -914,7 +974,7 @@ class Lifter:
                                rec, ", ".join("{name: %s, type: %s}" % (f, LEX_TYPE[t]) for f, t in fields))
                            + "\ndefinition{\n  name: %s,\n  parameters: [%s],\n  result: %s,\n  body: %s,\n  recursive_argument: %s\n}\n" % (
                                name, sig, rec, text, arg)))
-        zero = {INT: lit_int(0), STR: "(nil Nat)", BOOL: "false", VAL: NONE, OBJ: NONE, DOBJ: NONE, LOBJ: NONE}
+        zero = {INT: lit_int(0), STR: "(nil Nat)", BOOL: "false", FLT: lit_float(0.0), VAL: NONE, OBJ: NONE, DOBJ: NONE, LOBJ: NONE}
         init = ([f"c_{lex_name(n)} := {env[n][0]}" for n in carried] + [f"s_{lex_name(f)} := {state[f][0]}" for f in state_w]
                 + (["brk := false"] if shape["brk"] else []) + (["done := false"] if shape["done"] else [])
                 + ([f"ret := {zero[shape['ret']]}"] if shape["ret"] else []))
@@ -1019,6 +1079,10 @@ def changed_in_place(n):
     return set()
 
 
+def to_float(text, t):
+    return text if t == FLT else f"(PyFloat::ofInt {text})"
+
+
 def settle(value, t, want):
     """The type of a plain literal stored where an opaque value is declared: None as an instance, {} and [] as empty containers."""
     if want in OPAQUE and t == VAL and ((isinstance(value, ast.Constant) and value.value is None and want == OBJ)
@@ -1069,6 +1133,7 @@ def ends(stmts):
 # ---------------------------------------------------------------- vectors from CPython
 
 SMALL_INT, WIDE_INT = [-2, -1, 0, 1, 2, 3], [7, -7, 10, 100, -100, 1000]
+FLOATS = [0.0, 1.0, -1.0, 0.5, 0.25, 0.75, 0.1, 0.2, 0.3, 0.9, 1.5, 2.5, -0.5, 3.14159, 100.0, 0.05, 1e-3, 12.345, 99.995, 1e6, 7.0, 0.333, -2.75, 0.8]
 STRINGS = ["", "a", "ab", "b", " a ", "hello", "Hi there", "é", "data.csv", "\t", "10", "a.b"]
 
 
@@ -1081,7 +1146,11 @@ def samples(fn, n, seed):
             {k: {"a": 1} for k in keys}, {keys[0]: True}, {k: "" for k in keys}, [1, 2], ["a", None], "ab", 3, -1, True, {"zz": 1}]
     # Nested values, so a loop over d[k] whose body reads each element's keys has two elements to read. They grow with the
     # square of the function's str constants, and the kernel pays for every entry, so a function with many gets none.
-    fixed = {INT: [3, 0, -1, 1], STR: ["", "ab", "a", "hello"], BOOL: [True, False, True, False], VAL: [full, {}, None, {k: "x" for k in keys}]}
+    fixed = {FLT: [0.5, 0.0, -1.5, 3.0, 0.1, 2.675], INT: [3, 0, -1, 1], STR: ["", "ab", "a", "hello"], BOOL: [True, False, True, False], VAL: [full, {}, None, {k: "x" for k in keys}]}
+    # A float is tested against thresholds: each one the function names, and a value between each two of them, is sampled.
+    cuts = sorted({n.value for n in ast.walk(fn.node) if isinstance(n, ast.Constant) and type(n.value) is float and n.value == n.value})
+    between = [(lo + hi) / 2 for lo, hi in zip(cuts, cuts[1:])]
+    fixed[FLT] = fixed[FLT][:2] + [x for pair in zip(between, cuts) for x in pair][:4] + fixed[FLT][2:]
     if len(keys) <= 8:
         leaf = {j: "x" + j for j in keys}
         nested = [{k: [leaf, {j: 1 for j in keys}] for k in keys}, {k: {"a": leaf, "b": {j: [j] for j in keys}} for k in keys}]
@@ -1108,6 +1177,8 @@ def samples(fn, n, seed):
             return rnd.choice(fixed[t])
         if t == BOOL:
             return rnd.choice([True, False])
+        if t == FLT:
+            return rnd.choice(FLOATS)
         if t == STR:
             return rnd.choice(STRINGS)
         return rnd.choice(SMALL_INT if i < n * 4 else SMALL_INT + WIDE_INT)
@@ -1116,7 +1187,7 @@ def samples(fn, n, seed):
     def distinct(t):
         """A value no other parameter or field of this round holds, so a swap of two of them shows."""
         k = next(counter)
-        return {INT: k + 1, STR: f"s{k}", BOOL: k % 2 == 0, VAL: {keys[0]: k}, OBJ: {"id": k}, DOBJ: {f"s{k}": {"id": k}, "a": {"id": -k}},
+        return {FLT: k + 0.25, INT: k + 1, STR: f"s{k}", BOOL: k % 2 == 0, VAL: {keys[0]: k}, OBJ: {"id": k}, DOBJ: {f"s{k}": {"id": k}, "a": {"id": -k}},
                 LOBJ: [{"id": k}, {"id": -k}]}[t]
     for i in range(n * 8):
         if i == 1:
@@ -1192,7 +1263,7 @@ def run_untraced(fn, lifted, args, reached=None):
             reached.add(key)
         return value
     ns = {"__builtins__": {"abs": abs, "min": min, "max": max, "int": int, "bool": bool, "str": str, "len": len, "range": range, "enumerate": enumerate,
-                           "staticmethod": staticmethod, "classmethod": classmethod, "property": property, "__build_class__": builtins.__build_class__,
+                           "staticmethod": staticmethod, "classmethod": classmethod, "property": property, "float": float, "round": round, "__build_class__": builtins.__build_class__,
                            "__name__": "lifted"}, "__name__": "lifted", "__hit__": hit}
     seen, order = set(), []
 
@@ -1236,7 +1307,7 @@ def run_untraced(fn, lifted, args, reached=None):
 
 
 def type_of(v):
-    return BOOL if isinstance(v, bool) else INT if isinstance(v, int) else STR if isinstance(v, str) else None
+    return BOOL if isinstance(v, bool) else INT if isinstance(v, int) else STR if isinstance(v, str) else FLT if isinstance(v, float) else None
 
 
 # ---------------------------------------------------------------- driver
@@ -1303,8 +1374,8 @@ def init_fields(init, fields, hints):
         except Refuse:
             continue
         d = defaults.get(arg.arg)
-        if t is None and isinstance(d, ast.Constant) and type(d.value) in (bool, int, str):
-            t = {bool: BOOL, int: INT, str: STR}[type(d.value)]
+        if t is None and isinstance(d, ast.Constant) and type(d.value) in (bool, int, str, float):
+            t = {bool: BOOL, int: INT, str: STR, float: FLT}[type(d.value)]
         if t:
             ptypes[arg.arg] = t
             if arg.annotation is not None and re.match(r"^(typing\.)?(List|list)\b", ast.unparse(arg.annotation)):
@@ -1326,7 +1397,7 @@ def init_fields(init, fields, hints):
                 elif isinstance(n, ast.Assign) and isinstance(v, ast.Name) and v.id not in rebound:
                     t = ptypes.get(v.id)
                 elif isinstance(n, ast.Assign) and isinstance(v, ast.Constant):
-                    t = VAL if v.value is None else {bool: BOOL, int: INT, str: STR}.get(type(v.value))
+                    t = VAL if v.value is None else {bool: BOOL, int: INT, str: STR, float: FLT}.get(type(v.value))
                 elif isinstance(n, ast.Assign) and isinstance(v, (ast.Dict, ast.List)):
                     t = VAL
             except Refuse:
@@ -1480,7 +1551,7 @@ def topo(lifted):
 def render(fns, module="Lifted", title="Text application model"):
     """The LexLean module of the lifted functions, with one theorem per CPython vector."""
     head = ["\\begin{lexlean}{%s}" % module, "\\useglossary{lexlean.std.bool@1.2.0}", "\\useglossary{lexlean.std.nat@1.2.0}",
-            "\\useglossary{prism.arch@1.0.0}", "\\importmodule{PyInt}", "\\importmodule{PyStr}", "\\importmodule{PyValue}",
+            "\\useglossary{prism.arch@1.0.0}", "\\importmodule{PyInt}", "\\importmodule{PyStr}", "\\importmodule{PyFloat}", "\\importmodule{PyValue}",
             "\\title{%s}" % title,
             "\\begin{semanticmodule}"]
     body, ty, records, theorems = [], dict(LEX_TYPE), [], []
@@ -1500,13 +1571,16 @@ def render(fns, module="Lifted", title="Text application model"):
             texts = ([state_value_text(fn.state, args[0])] if fn.state else []) + [typed_text(a, fn.ptypes[p]) for a, p in zip(plain, fn.params)]
             call = f"({fn.lex} {' '.join(texts)})" if texts else f"({fn.lex})"
             if fn.mutates:
-                checks = [equal_text(f"(project {call} {field_lex(f)})", typed_text(v, fn.state["fields"][f]), fn.state["fields"][f]) for f, v in r.items()]
+                checks = [(f"(PyFloat::same (project {call} {field_lex(f)}) {lit_float(v)})" if fn.state["fields"][f] == FLT else
+                           equal_text(f"(project {call} {field_lex(f)})", typed_text(v, fn.state["fields"][f]), fn.state["fields"][f])) for f, v in r.items()]
                 conj = checks[-1]
                 for c in reversed(checks[:-1]):
                     conj = f"({c} && {conj})"
                 stmt = f"({conj} = true)"
             elif fn.rtype == BOOL:
                 stmt = f"({call} = {value_text(r)})"
+            elif fn.rtype == FLT:
+                stmt = f"((PyFloat::same {call} {lit_float(r)}) = true)"   # the same double, bit for bit, not only an equal one
             else:
                 stmt = f"({equal_text(call, typed_text(r, fn.rtype), fn.rtype)} = true)"
             name = f"v_{fn.lex}_{i}"

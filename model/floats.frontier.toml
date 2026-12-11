@@ -1,0 +1,120 @@
+# The lift register, written by uopython from floats.py: every function by the
+# kappa of its question (module path, qualified name and its ast). A lifted
+# kappa is a claim Lean's kernel checked against CPython's answers; a later
+# run that decides it unlifted is a regression. [lift] counts the functions
+# by table, and each [[construct]] row is what stops the functions it counts,
+# the one that stops the most first: the work queue.
+
+# Honesty report: 14 of 15 functions are lifted; 1
+# are residue, 0 foreign and 0 effect rows.
+# Residue by cause:
+#   float: 1
+
+spec = "uopython/register/1"
+
+[lift]
+functions = 15
+lifted = 14
+residue = 1
+foreign = 0
+effect = 0
+
+[[construct]]
+construct = "float outside the lift: the str of a float"
+cause = "float"
+functions = 1
+
+[[residue]]
+kappa = "58a6b498e164b6d057e558f6c6aa1e10a3cf4fcb510e7aabced4281a17da695a"
+function = "floats.py::label"
+source = "floats.py:58"
+reason = "float"
+detail = "float outside the lift: the str of a float"
+
+[[lifted]]
+kappa = "71c9e87b235805b9399bbb0f01b470f4c925365ba8849e9a853cec3f0559c7ff"
+function = "floats.py::Signal.boost"
+source = "floats.py:76"
+definition = "Lifted::py_floats_py_Signal_boost"
+
+[[lifted]]
+kappa = "d0a798d120db28070fcee68c32abdb6ee5ffcbbf97c299c3d41b8800734007e5"
+function = "floats.py::Signal.faded"
+source = "floats.py:73"
+definition = "Lifted::py_floats_py_Signal_faded"
+
+[[lifted]]
+kappa = "666448089cf5e293751b3e2bfc835c9cdc18ba3a4095bb9fed196a3bd53f9db5"
+function = "floats.py::Signal.live"
+source = "floats.py:70"
+definition = "Lifted::py_floats_py_Signal_live"
+
+[[lifted]]
+kappa = "ee2b4a293cf222d0a40b5c5a25cf98f8040c75b827ef308e42c752f78e4e55b3"
+function = "floats.py::Signal.to_dict"
+source = "floats.py:80"
+definition = "Lifted::py_floats_py_Signal_to_dict"
+
+[[lifted]]
+kappa = "bc4d90deef04ba257b788f9f56357132dadef7f202f42eef7503a7840e6bae58"
+function = "floats.py::above"
+source = "floats.py:30"
+definition = "Lifted::py_floats_py_above"
+
+[[lifted]]
+kappa = "de2ed988752bc79a447053bfca274cb19450d4d4b98614309d037e33f710cdec"
+function = "floats.py::blend"
+source = "floats.py:22"
+definition = "Lifted::py_floats_py_blend"
+
+[[lifted]]
+kappa = "f21aa6110f72a961f713292f2dc2b73f9efb8898456a7f24a943cb02604134fc"
+function = "floats.py::cents"
+source = "floats.py:38"
+definition = "Lifted::py_floats_py_cents"
+divergence = "int and round of an infinity or a nan answer an int where Python raises OverflowError or ValueError; the vectors cover only inputs CPython answered"
+
+[[lifted]]
+kappa = "fb934ce6210bb3569bfa5d6adb5910314760af5a4ed3e237b522f446a7d833ab"
+function = "floats.py::clamp"
+source = "floats.py:26"
+definition = "Lifted::py_floats_py_clamp"
+
+[[lifted]]
+kappa = "71a543971f185110f89634dc850a1096a71f490d2017de68b5a3fbc3631831e0"
+function = "floats.py::gap"
+source = "floats.py:46"
+definition = "Lifted::py_floats_py_gap"
+
+[[lifted]]
+kappa = "3f9b468be51f46ca4b23dbb5de91a7e11ab48da2702f4b66c529acab02242ecd"
+function = "floats.py::grade"
+source = "floats.py:50"
+definition = "Lifted::py_floats_py_grade"
+
+[[lifted]]
+kappa = "0c9a45440a0db44b5ad4297fd39e4af41185b7606dabf47f9faf9af0fe866a51"
+function = "floats.py::mean"
+source = "floats.py:10"
+definition = "Lifted::py_floats_py_mean"
+divergence = "x / 0 answers nan where Python raises ZeroDivisionError; the vectors cover only inputs CPython answered"
+
+[[lifted]]
+kappa = "b2ac70dedb2ad8762c4db167fb5a8f31ec588d2a2f2b22312bef26953522aeb8"
+function = "floats.py::share"
+source = "floats.py:16"
+definition = "Lifted::py_floats_py_share"
+divergence = "x / 0 answers nan where Python raises ZeroDivisionError; the vectors cover only inputs CPython answered"
+
+[[lifted]]
+kappa = "e3f0c7434d63dfa7cb6d34f91a739a344eaa2d3bd38acee1ca612de0d892d18d"
+function = "floats.py::tidy"
+source = "floats.py:42"
+definition = "Lifted::py_floats_py_tidy"
+
+[[lifted]]
+kappa = "17f23ec43c0449d7b62379d8936a7bfdfbbbcca5b9e7a0ae87e19dc1466f1751"
+function = "floats.py::whole"
+source = "floats.py:34"
+definition = "Lifted::py_floats_py_whole"
+divergence = "int and round of an infinity or a nan answer an int where Python raises OverflowError or ValueError; the vectors cover only inputs CPython answered"
