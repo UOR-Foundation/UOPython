@@ -1,4 +1,11 @@
+<picture>
+  <source srcset="assets/readme-banner.webp" type="image/webp">
+  <img src="assets/readme-banner.png" alt="UOPython: Python to LexLean, with the UOR Foundation prism emblem and spectrum.">
+</picture>
+
 # UOPython
+
+When reviewing Python code, distinguish what has been modeled from what is merely sampled or unsupported.
 
 Understand what your Python code does, and what has actually been checked.
 
@@ -18,7 +25,21 @@ is to Rust. It reads a Python project and turns it into a source-linked
 > function is held to CPython on sampled inputs, boundaries first. That is
 > differential evidence that Lean's kernel checks, not a proof for every input.
 
+[Try it](#try-it) · [What it contains](#what-it-contains) · [The route table](#the-route-table) · [The lift](#the-lift) · [Prover limits found](#prover-limits-found) · [Everyday commands](#everyday-commands) · [For coding agents](#for-coding-agents) · [Repository layout](#repository-layout)
+
+[![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-718096)](LICENSE-MIT) [![Verification scope](https://img.shields.io/badge/evidence-verification-718096)](VERIFICATION.md)
+
 ## Try it
+
+From a source checkout, first exercise the route-only path (Python 3.11 or later, POSIX shell):
+
+```sh
+printf 'def-body' | PYTHONPATH=src python -m uopython route
+```
+
+Expected first line: `route UP-R13`. Observed on Python 3.12; 3/3 route parity tests passed. A synthetic annotated add_one function also generated both expected files. Full native suite: 16/19 on Python 3.12 and 3.13; three frontier kappa regeneration failures remain recorded in [#1](https://github.com/UOR-Foundation/UOPython/issues/1). Kernel checks NOT_RUN.
+
+The following full workflow is source-checkout guidance, not a published-package or proof receipt:
 
 ```sh
 python -m pip install -e .            # Python 3.11 or later; no dependencies
