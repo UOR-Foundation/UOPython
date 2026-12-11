@@ -6,6 +6,7 @@
 \importmodule{Routes}
 \importmodule{Lifted}
 \importmodule{Loops}
+\importmodule{Classes}
 \title{Text application model}
 \begin{semanticmodule}
 definition{

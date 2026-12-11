@@ -17,6 +17,10 @@ and return over:
         of int and str parts
 and calls of other lifted functions of the same module or class.
 
+A class's record holds its annotated fields (a dataclass's) and the fields __init__ sets from an
+annotation, a typed parameter or a plain literal; a field of any other kind is left out, and a method
+that reads it is refused. A @property is a getter over the record, read as self.name.
+
 A loop is lifted only when it is bounded. A for over a list, a dict, a str, items(), keys(), values(),
 enumerate() or range() becomes a definition that recurses structurally over the iterated value and
 carries the names the body changes in a record; break, continue and return inside it are flags of
@@ -116,7 +120,7 @@ def infer(fn, sigs, classes):
     if a.vararg or a.kwarg or a.kwonlyargs or a.posonlyargs:
         raise Refuse("signature", "signature outside the lift: *args, **kwargs or keyword-only parameters")
     decos = [ast.unparse(d) for d in node.decorator_list]
-    if fn.cls and decos in (["staticmethod"], ["classmethod"]):
+    if fn.cls and decos in (["staticmethod"], ["classmethod"], ["property"]):
         fn.decorator = decos[0]
     elif decos:
         raise Refuse("signature", "signature outside the lift: decorated function " + decos[0][:60])
@@ -128,7 +132,7 @@ def infer(fn, sigs, classes):
     elif not fn.cls and fn.params and fn.params[0] in ("self", "cls"):
         raise Refuse("signature", f"signature outside the lift: function taking {fn.params[0]}")
     info = classes.get((fn.module, fn.cls))
-    if fn.receiver and fn.decorator is None and info and info["fields"]:
+    if fn.receiver and fn.decorator in (None, "property") and info and info["fields"]:
         fn.state = info
         fn.mutates = any(isinstance(t, ast.Attribute) and isinstance(t.value, ast.Name) and t.value.id == fn.receiver
                          for n in ast.walk(node) if isinstance(n, (ast.Assign, ast.AugAssign, ast.AnnAssign))
@@ -332,6 +336,10 @@ class Lifter:
         if isinstance(e, ast.Attribute) and isinstance(e.value, ast.Name) and e.value.id == self.fn.receiver:
             if "__state__" in env and e.attr in env["__state__"]:
                 return env["__state__"][e.attr]
+            getter = self.lifted.get(f"{self.fn.cls}.{e.attr}")
+            if getter and getter.decorator == "property":
+                self.fn.callees.add(getter.key)
+                return self.call_text(getter.key, [], env), getter.rtype
             if self.fn.state:
                 raise Refuse("state", f"state outside the lift: reads {e.value.id}.{e.attr}, a field outside the class's record")
             raise Refuse("state", f"state outside the lift: reads {e.value.id}.{e.attr}, instance state with no record model")
@@ -487,6 +495,8 @@ class Lifter:
                 if key == self.fn.key:
                     raise Refuse("call", "call outside the lift: a call of the function itself, whose measure is not derived")
                 raise Refuse("call", f"call outside the lift: {ast.unparse(fobj)}")
+            if self.lifted[key].decorator == "property":
+                raise Refuse("call", "call outside the lift: a call of what a property returns")
             fobj = ast.Name(id=key, ctx=ast.Load())
         if isinstance(fobj, ast.Attribute):
             recv, tr = self.expr(fobj.value, env)
@@ -1006,7 +1016,13 @@ def samples(fn, n, seed):
     full = {k: 1 for k in keys}
     pool = [None, {}, [], full, {k: "x" for k in keys}, {k: None for k in keys}, {k: 0 for k in keys}, {k: [1, "a"] for k in keys},
             {k: {"a": 1} for k in keys}, {keys[0]: True}, {k: "" for k in keys}, [1, 2], ["a", None], "ab", 3, -1, True, {"zz": 1}]
+    # One nested value, so a loop over d[k] whose body reads each element's keys has two elements to read. It grows with the
+    # square of the function's str constants, and the kernel pays for every entry, so a function with many gets none.
     fixed = {INT: [3, 0, -1, 1], STR: ["", "ab", "a", "hello"], BOOL: [True, False, True, False], VAL: [full, {}, None, {k: "x" for k in keys}]}
+    if len(keys) <= 12:
+        nested = {k: [{j: "x" + j for j in keys}, {j: 1 for j in keys}] for k in keys}
+        pool.append(nested)
+        fixed[VAL].append(nested)
     # A loop's vectors must reach past its exits: the first list holds every kind of element, with more after each.
     lists = [["a", None, "ab", keys[0], "", "a", None, 0, "b"], [], ["a", "ab", "a"], [1, 2, 3], [None, 0, True, "ab"], ["", "a"], [full, {}],
              [[1], [], ["a"]], [-1, 7], [keys[0], "hello", keys[0]], ["", ""], [{k: "x" for k in keys}, full], [3]]
@@ -1015,7 +1031,7 @@ def samples(fn, n, seed):
     def one(t, i, hint=None):
         if hint == "list":
             return lists[i] if i < 4 else rnd.choice(lists)
-        if i < 4:
+        if i < len(fixed[t]):
             return fixed[t][i]
         if t == VAL:
             return rnd.choice(pool)
@@ -1039,7 +1055,7 @@ def samples(fn, n, seed):
             j = i - 1 if i > 1 else i
             args = tuple(one(fn.ptypes[p], j, fn.hints.get(p)) for p in fn.params)
             if fn.state:
-                args = ({f: one(t, j) for f, t in fn.state["fields"].items()},) + args
+                args = ({f: one(t, j, fn.state.get("hints", {}).get(f)) for f, t in fn.state["fields"].items()},) + args
         key = repr(args)
         if key not in seen:
             seen.add(key)
@@ -1056,8 +1072,9 @@ class Unanswered(Exception):
     """CPython did not answer within STEPS lines: the function may not terminate, so it is no vector."""
 
 
-def run_python(fn, lifted, args):
-    """Run the original function in a namespace holding only it and the lifted functions it calls, within STEPS lines."""
+def run_python(fn, lifted, args, reached=None):
+    """Run the original function in a namespace holding only it and the lifted functions it calls, within STEPS lines.
+    The lines of its module that ran are added to reached."""
     import sys
     left = [STEPS]
 
@@ -1065,6 +1082,8 @@ def run_python(fn, lifted, args):
         left[0] -= 1
         if left[0] < 0:
             raise Unanswered()
+        if reached is not None and event == "line" and frame.f_code.co_filename == fn.module:
+            reached.add(frame.f_lineno)
         return tracer
     before = sys.gettrace()
     sys.settrace(tracer)
@@ -1077,7 +1096,7 @@ def run_python(fn, lifted, args):
 def run_untraced(fn, lifted, args):
     import builtins
     ns = {"__builtins__": {"abs": abs, "min": min, "max": max, "int": int, "bool": bool, "str": str, "len": len, "range": range, "enumerate": enumerate,
-                           "staticmethod": staticmethod, "classmethod": classmethod, "__build_class__": builtins.__build_class__,
+                           "staticmethod": staticmethod, "classmethod": classmethod, "property": property, "__build_class__": builtins.__build_class__,
                            "__name__": "lifted"}, "__name__": "lifted"}
     seen, order = set(), []
 
@@ -1105,13 +1124,15 @@ def run_untraced(fn, lifted, args):
     if not fn.cls:
         return ns[fn.node.name](*copy.deepcopy(args))
     owner = ns[fn.cls]
-    if fn.decorator:
+    if fn.decorator in ("staticmethod", "classmethod"):
         return getattr(owner, fn.node.name)(*copy.deepcopy(args))
     obj = object.__new__(owner)
     if fn.state:
         state, args = args[0], args[1:]
-        for f, v in state.items():
+        for f, v in copy.deepcopy(state).items():
             setattr(obj, f, v)
+    if fn.decorator == "property":
+        return getattr(obj, fn.node.name)
     r = getattr(obj, fn.node.name)(*copy.deepcopy(args))
     if fn.mutates:
         return {f: getattr(obj, f) for f in fn.state["fields"]}
@@ -1148,7 +1169,7 @@ def collect(root):
                     visit(child, prefix + child.name + ".<locals>.", False, None)
                 elif isinstance(child, ast.ClassDef):
                     if top:
-                        fields = {}
+                        fields, hints = {}, {}
                         for st in child.body:
                             if isinstance(st, ast.AnnAssign) and isinstance(st.target, ast.Name):
                                 try:
@@ -1157,11 +1178,66 @@ def collect(root):
                                     t = None
                                 if t:
                                     fields[st.target.id] = t
-                        classes[(rel, child.name)] = {"fields": fields, "lex": ident(rel, child.name + "State", used)}
+                                    if re.match(r"^(typing\.)?(List|list)\b", ast.unparse(st.annotation)):
+                                        hints[st.target.id] = "list"
+                            elif isinstance(st, ast.FunctionDef) and st.name == "__init__":
+                                init_fields(st, fields, hints)
+                        classes[(rel, child.name)] = {"fields": fields, "hints": hints, "lex": ident(rel, child.name + "State", used)}
                     visit(child, prefix + child.name + ".", top, child.name if top else None)
         visit(tree, "", True, None)
         modules.append((rel, fns))
     return modules, classes, used, rows
+
+
+def init_fields(init, fields, hints):
+    """The fields __init__ sets whose type is plain: an annotation, a typed parameter, or an int, bool, str, None, list or dict literal.
+    A field set twice with different types, or once with anything else, is left out, so a method that reads it is refused."""
+    a = init.args
+    ptypes, bad, lists = {}, set(), set()
+    defaults = dict(zip([x.arg for x in a.args][len(a.args) - len(a.defaults):], a.defaults))
+    for arg in a.args[1:]:
+        try:
+            t = ann_type(arg.annotation)
+        except Refuse:
+            continue
+        d = defaults.get(arg.arg)
+        if t is None and isinstance(d, ast.Constant) and type(d.value) in (bool, int, str):
+            t = {bool: BOOL, int: INT, str: STR}[type(d.value)]
+        if t:
+            ptypes[arg.arg] = t
+            if arg.annotation is not None and re.match(r"^(typing\.)?(List|list)\b", ast.unparse(arg.annotation)):
+                lists.add(arg.arg)
+    receiver = a.args[0].arg if a.args else None
+    rebound = {n.id for n in ast.walk(init) if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Store)}
+    for n in ast.walk(init):
+        if not isinstance(n, (ast.Assign, ast.AnnAssign, ast.AugAssign)):
+            continue
+        for target in (n.targets if isinstance(n, ast.Assign) else [n.target]):
+            if isinstance(target, (ast.Tuple, ast.List)):
+                bad |= {x.attr for x in ast.walk(target) if isinstance(x, ast.Attribute)}
+            if not (isinstance(target, ast.Attribute) and isinstance(target.value, ast.Name) and target.value.id == receiver):
+                continue
+            t, v = None, n.value
+            try:
+                if isinstance(n, ast.AnnAssign):
+                    t = ann_type(n.annotation)
+                elif isinstance(n, ast.Assign) and isinstance(v, ast.Name) and v.id not in rebound:
+                    t = ptypes.get(v.id)
+                elif isinstance(n, ast.Assign) and isinstance(v, ast.Constant):
+                    t = VAL if v.value is None else {bool: BOOL, int: INT, str: STR}.get(type(v.value))
+                elif isinstance(n, ast.Assign) and isinstance(v, (ast.Dict, ast.List)):
+                    t = VAL
+            except Refuse:
+                t = None
+            if t is None or fields.get(target.attr, t) != t:
+                bad.add(target.attr)
+            else:
+                fields[target.attr] = t
+                if isinstance(v, ast.List) or (isinstance(v, ast.Name) and v.id in lists):
+                    hints[target.attr] = "list"
+    for f in bad:
+        fields.pop(f, None)
+        hints.pop(f, None)
 
 
 def lift_tree(root, vectors=8, excluded=None):
@@ -1216,10 +1292,11 @@ def lift_tree(root, vectors=8, excluded=None):
                 except Refuse as r:
                     verdict[fn] = {"kind": "residue", "reason": r.reason, "detail": r.detail}
         for key, fn in list(lifted.items()):
-            vecs, bad = [], None
+            vecs, bad, reached = [], None, set()
             for args in samples(fn, vectors, seed_of(rel, fn.qual)):
+                ran = set()
                 try:
-                    r = run_python(fn, lifted, args)
+                    r = run_python(fn, lifted, args, ran)
                 except Unanswered:
                     bad = f"vectors: CPython did not answer a sampled input within {STEPS} lines"
                     break
@@ -1233,6 +1310,12 @@ def lift_tree(root, vectors=8, excluded=None):
                     bad = f"type outside the lift: CPython returned {type(r).__name__} where the lift infers {fn.rtype}"
                     break
                 vecs.append((args, r))
+                reached |= ran
+            # A loop no vector entered is a loop nothing was checked about. A body on its header's line cannot be told apart.
+            unentered = [n.lineno for n in ast.walk(fn.node) if isinstance(n, (ast.For, ast.While))
+                         and n.body[0].lineno != n.lineno and n.body[0].lineno not in reached]
+            if vecs and not bad and unentered:
+                bad = f"vectors: no sampled input CPython answered enters the loop at line {unentered[0]}"
             if bad or not vecs:
                 verdict[fn] = {"kind": "residue", "reason": "type" if bad and bad.startswith("type") else "vectors", "detail": bad or "vectors: CPython raised on every sampled input"}
                 del lifted[key]

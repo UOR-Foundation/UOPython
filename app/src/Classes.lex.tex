@@ -1,0 +1,875 @@
+\begin{lexlean}{Classes}
+\useglossary{lexlean.std.bool@1.2.0}
+\useglossary{lexlean.std.nat@1.2.0}
+\useglossary{prism.arch@1.0.0}
+\importmodule{PyInt}
+\importmodule{PyStr}
+\importmodule{PyValue}
+\title{Text application model}
+\begin{semanticmodule}
+structure{
+  name: py_classes_py_KeyState,
+  type_parameters: [],
+  parameters: [],
+  fields: [{name: f_name, type: (List Nat)}, {name: f_secret, type: (List Nat)}, {name: f_uses, type: PyInt::Value}, {name: f_active, type: Bool}, {name: f_scopes, type: PyValue::Value}, {name: f_meta, type: PyValue::Value}]
+}
+
+structure{
+  name: py_classes_py_MeterState,
+  type_parameters: [],
+  parameters: [],
+  fields: [{name: f_limit, type: PyInt::Value}, {name: f_unit, type: (List Nat)}, {name: f_used, type: PyInt::Value}, {name: f_tags, type: PyValue::Value}, {name: f_history, type: PyValue::Value}]
+}
+
+structure{
+  name: Loop_py_classes_py_Key_allows_1,
+  type_parameters: [],
+  parameters: [],
+  fields: [{name: done, type: Bool}, {name: ret, type: Bool}]
+}
+
+definition{
+  name: loop_py_classes_py_Key_allows_1,
+  parameters: [loop_it : PyValue::Value, loop_acc : Loop_py_classes_py_Key_allows_1, v_scope : (List Nat), sf_name : (List Nat), sf_secret : (List Nat), sf_uses : PyInt::Value, sf_active : Bool, sf_scopes : PyValue::Value, sf_meta : PyValue::Value],
+  result: Loop_py_classes_py_Key_allows_1,
+  body: (match loop_it
+    | PyValue::Value.None => loop_acc
+    | PyValue::Value.Bool loop_b => loop_acc
+    | PyValue::Value.Int loop_i => loop_acc
+    | PyValue::Value.Str loop_s => loop_acc
+    | PyValue::Value.Nil => loop_acc
+    | PyValue::Value.Cons loop_h loop_t => (if (project loop_acc done) then loop_acc else (loop_py_classes_py_Key_allows_1 loop_t (if ((PyValue::eq loop_h (PyValue::ofStr v_scope)) || (PyValue::eq loop_h (PyValue::ofStr (cons 42 (nil Nat))))) then (record Loop_py_classes_py_Key_allows_1 {done := true, ret := true}) else (record Loop_py_classes_py_Key_allows_1 {done := false, ret := (project loop_acc ret)})) v_scope sf_name sf_secret sf_uses sf_active sf_scopes sf_meta))
+    | PyValue::Value.DictEnd => loop_acc
+    | PyValue::Value.Entry loop_k loop_x loop_r => loop_acc),
+  recursive_argument: loop_it
+}
+
+definition{
+  name: py_classes_py_Key_allows,
+  parameters: [st : py_classes_py_KeyState, scope : (List Nat)],
+  result: Bool,
+  body: (let loop_r1 : Loop_py_classes_py_Key_allows_1 := (loop_py_classes_py_Key_allows_1 (PyValue::iter (project st f_scopes)) (record Loop_py_classes_py_Key_allows_1 {done := false, ret := false}) scope (project st f_name) (project st f_secret) (project st f_uses) (project st f_active) (project st f_scopes) (project st f_meta)); (if (project loop_r1 done) then (project loop_r1 ret) else false))
+}
+
+theorem{
+  name: v_py_classes_py_Key_allows_1,
+  parameters: [],
+  statement: ((py_classes_py_Key_allows (record py_classes_py_KeyState {f_name := (nil Nat), f_secret := (nil Nat), f_uses := (PyInt::lit 3), f_active := true, f_scopes := (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::none) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (cons 98 (nil Nat)))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 42 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (nil Nat)) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::none) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 0)) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 98 (nil Nat))) (ctor PyValue::Value.Nil)))))))))), f_meta := (ctor PyValue::Value.Entry (cons 42 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd))}) (nil Nat)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_classes_py_Key_allows_2,
+  parameters: [],
+  statement: ((py_classes_py_Key_allows (record py_classes_py_KeyState {f_name := (cons 115 (cons 50 (nil Nat))), f_secret := (cons 115 (cons 51 (nil Nat))), f_uses := (PyInt::lit 5), f_active := false, f_scopes := (ctor PyValue::Value.Entry (cons 42 (nil Nat)) (PyValue::ofInt (PyInt::lit 6)) (ctor PyValue::Value.DictEnd)), f_meta := (ctor PyValue::Value.Entry (cons 42 (nil Nat)) (PyValue::ofInt (PyInt::lit 7)) (ctor PyValue::Value.DictEnd))}) (cons 115 (cons 49 (nil Nat)))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_classes_py_Key_allows_3,
+  parameters: [],
+  statement: ((py_classes_py_Key_allows (record py_classes_py_KeyState {f_name := (cons 97 (cons 98 (nil Nat))), f_secret := (cons 97 (cons 98 (nil Nat))), f_uses := (PyInt::lit 0), f_active := false, f_scopes := (ctor PyValue::Value.Nil), f_meta := (ctor PyValue::Value.DictEnd)}) (cons 97 (cons 98 (nil Nat)))) = false),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_classes_py_Key_allows_4,
+  parameters: [],
+  statement: ((py_classes_py_Key_allows (record py_classes_py_KeyState {f_name := (cons 97 (nil Nat)), f_secret := (cons 97 (nil Nat)), f_uses := (PyInt::litNeg 1), f_active := true, f_scopes := (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (cons 98 (nil Nat)))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Nil)))), f_meta := (PyValue::none)}) (cons 97 (nil Nat))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_classes_py_Key_allows_5,
+  parameters: [],
+  statement: ((py_classes_py_Key_allows (record py_classes_py_KeyState {f_name := (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat)))))), f_secret := (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat)))))), f_uses := (PyInt::lit 1), f_active := false, f_scopes := (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 2)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 3)) (ctor PyValue::Value.Nil)))), f_meta := (ctor PyValue::Value.Entry (cons 42 (nil Nat)) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.DictEnd))}) (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat))))))) = false),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_classes_py_Key_allows_6,
+  parameters: [],
+  statement: ((py_classes_py_Key_allows (record py_classes_py_KeyState {f_name := (cons 72 (cons 105 (cons 32 (cons 116 (cons 104 (cons 101 (cons 114 (cons 101 (nil Nat))))))))), f_secret := (cons 49 (cons 48 (nil Nat))), f_uses := (PyInt::lit 2), f_active := true, f_scopes := (ctor PyValue::Value.Cons (PyValue::none) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 0)) (ctor PyValue::Value.Cons (PyValue::ofBool true) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (cons 98 (nil Nat)))) (ctor PyValue::Value.Nil))))), f_meta := (ctor PyValue::Value.Entry (cons 42 (nil Nat)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 42 (nil Nat)) (PyValue::ofStr (cons 120 (cons 42 (nil Nat)))) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 42 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Nil))) (ctor PyValue::Value.DictEnd))}) (cons 97 (cons 98 (nil Nat)))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_classes_py_Key_allows_7,
+  parameters: [],
+  statement: ((py_classes_py_Key_allows (record py_classes_py_KeyState {f_name := (cons 97 (cons 98 (nil Nat))), f_secret := (cons 100 (cons 97 (cons 116 (cons 97 (cons 46 (cons 99 (cons 115 (cons 118 (nil Nat))))))))), f_uses := (PyInt::litNeg 1), f_active := true, f_scopes := (ctor PyValue::Value.Cons (PyValue::ofStr (nil Nat)) (ctor PyValue::Value.Cons (PyValue::ofStr (nil Nat)) (ctor PyValue::Value.Nil))), f_meta := (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 2)) (ctor PyValue::Value.Nil)))}) (cons 233 (nil Nat))) = false),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_classes_py_Key_allows_8,
+  parameters: [],
+  statement: ((py_classes_py_Key_allows (record py_classes_py_KeyState {f_name := (nil Nat), f_secret := (cons 233 (nil Nat)), f_uses := (PyInt::lit 0), f_active := false, f_scopes := (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::none) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (cons 98 (nil Nat)))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 42 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (nil Nat)) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::none) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 0)) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 98 (nil Nat))) (ctor PyValue::Value.Nil)))))))))), f_meta := (ctor PyValue::Value.Entry (cons 42 (nil Nat)) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.DictEnd))}) (cons 98 (nil Nat))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+definition{
+  name: py_classes_py_Key_label,
+  parameters: [st : py_classes_py_KeyState],
+  result: (List Nat),
+  body: (PyStr::concat (project st f_name) (PyStr::concat (cons 32 (cons 40 (nil Nat))) (PyStr::concat (PyStr::ofInt (project st f_uses)) (cons 41 (nil Nat)))))
+}
+
+theorem{
+  name: v_py_classes_py_Key_label_1,
+  parameters: [],
+  statement: ((PyStr::eq (py_classes_py_Key_label (record py_classes_py_KeyState {f_name := (nil Nat), f_secret := (nil Nat), f_uses := (PyInt::lit 3), f_active := true, f_scopes := (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::none) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (cons 98 (nil Nat)))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 32 (cons 40 (nil Nat)))) (ctor PyValue::Value.Cons (PyValue::ofStr (nil Nat)) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::none) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 0)) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 98 (nil Nat))) (ctor PyValue::Value.Nil)))))))))), f_meta := (ctor PyValue::Value.Entry (cons 32 (cons 40 (nil Nat))) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Entry (cons 41 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)))})) (cons 32 (cons 40 (cons 51 (cons 41 (nil Nat)))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_classes_py_Key_label_2,
+  parameters: [],
+  statement: ((PyStr::eq (py_classes_py_Key_label (record py_classes_py_KeyState {f_name := (cons 115 (cons 49 (nil Nat))), f_secret := (cons 115 (cons 50 (nil Nat))), f_uses := (PyInt::lit 4), f_active := true, f_scopes := (ctor PyValue::Value.Entry (cons 32 (cons 40 (nil Nat))) (PyValue::ofInt (PyInt::lit 5)) (ctor PyValue::Value.DictEnd)), f_meta := (ctor PyValue::Value.Entry (cons 32 (cons 40 (nil Nat))) (PyValue::ofInt (PyInt::lit 6)) (ctor PyValue::Value.DictEnd))})) (cons 115 (cons 49 (cons 32 (cons 40 (cons 52 (cons 41 (nil Nat)))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_classes_py_Key_label_3,
+  parameters: [],
+  statement: ((PyStr::eq (py_classes_py_Key_label (record py_classes_py_KeyState {f_name := (cons 97 (cons 98 (nil Nat))), f_secret := (cons 97 (cons 98 (nil Nat))), f_uses := (PyInt::lit 0), f_active := false, f_scopes := (ctor PyValue::Value.Nil), f_meta := (ctor PyValue::Value.DictEnd)})) (cons 97 (cons 98 (cons 32 (cons 40 (cons 48 (cons 41 (nil Nat)))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_classes_py_Key_label_4,
+  parameters: [],
+  statement: ((PyStr::eq (py_classes_py_Key_label (record py_classes_py_KeyState {f_name := (cons 97 (nil Nat)), f_secret := (cons 97 (nil Nat)), f_uses := (PyInt::litNeg 1), f_active := true, f_scopes := (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (cons 98 (nil Nat)))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Nil)))), f_meta := (PyValue::none)})) (cons 97 (cons 32 (cons 40 (cons 45 (cons 49 (cons 41 (nil Nat)))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_classes_py_Key_label_5,
+  parameters: [],
+  statement: ((PyStr::eq (py_classes_py_Key_label (record py_classes_py_KeyState {f_name := (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat)))))), f_secret := (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat)))))), f_uses := (PyInt::lit 1), f_active := false, f_scopes := (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 2)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 3)) (ctor PyValue::Value.Nil)))), f_meta := (ctor PyValue::Value.Entry (cons 32 (cons 40 (nil Nat))) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.Entry (cons 41 (nil Nat)) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.DictEnd)))})) (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (cons 32 (cons 40 (cons 49 (cons 41 (nil Nat))))))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_classes_py_Key_label_6,
+  parameters: [],
+  statement: ((PyStr::eq (py_classes_py_Key_label (record py_classes_py_KeyState {f_name := (cons 97 (cons 46 (cons 98 (nil Nat)))), f_secret := (cons 100 (cons 97 (cons 116 (cons 97 (cons 46 (cons 99 (cons 115 (cons 118 (nil Nat))))))))), f_uses := (PyInt::lit 3), f_active := true, f_scopes := (ctor PyValue::Value.Cons (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Nil)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Nil) (ctor PyValue::Value.Cons (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Nil)) (ctor PyValue::Value.Nil)))), f_meta := (ctor PyValue::Value.Entry (cons 32 (cons 40 (nil Nat))) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 32 (cons 40 (nil Nat))) (PyValue::ofStr (cons 120 (cons 32 (cons 40 (nil Nat))))) (ctor PyValue::Value.Entry (cons 41 (nil Nat)) (PyValue::ofStr (cons 120 (cons 41 (nil Nat)))) (ctor PyValue::Value.DictEnd))) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 32 (cons 40 (nil Nat))) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Entry (cons 41 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd))) (ctor PyValue::Value.Nil))) (ctor PyValue::Value.Entry (cons 41 (nil Nat)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 32 (cons 40 (nil Nat))) (PyValue::ofStr (cons 120 (cons 32 (cons 40 (nil Nat))))) (ctor PyValue::Value.Entry (cons 41 (nil Nat)) (PyValue::ofStr (cons 120 (cons 41 (nil Nat)))) (ctor PyValue::Value.DictEnd))) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 32 (cons 40 (nil Nat))) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Entry (cons 41 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd))) (ctor PyValue::Value.Nil))) (ctor PyValue::Value.DictEnd)))})) (cons 97 (cons 46 (cons 98 (cons 32 (cons 40 (cons 51 (cons 41 (nil Nat))))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_classes_py_Key_label_7,
+  parameters: [],
+  statement: ((PyStr::eq (py_classes_py_Key_label (record py_classes_py_KeyState {f_name := (cons 233 (nil Nat)), f_secret := (cons 97 (nil Nat)), f_uses := (PyInt::lit 1), f_active := false, f_scopes := (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 32 (cons 40 (nil Nat))) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.Entry (cons 41 (nil Nat)) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.DictEnd))) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 32 (cons 40 (nil Nat))) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Entry (cons 41 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd))) (ctor PyValue::Value.Nil))), f_meta := (ctor PyValue::Value.Entry (cons 32 (cons 40 (nil Nat))) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Entry (cons 41 (nil Nat)) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.DictEnd)))})) (cons 233 (cons 32 (cons 40 (cons 49 (cons 41 (nil Nat))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_classes_py_Key_label_8,
+  parameters: [],
+  statement: ((PyStr::eq (py_classes_py_Key_label (record py_classes_py_KeyState {f_name := (cons 32 (cons 97 (cons 32 (nil Nat)))), f_secret := (cons 9 (nil Nat)), f_uses := (PyInt::lit 0), f_active := false, f_scopes := (ctor PyValue::Value.Cons (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Nil)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Nil) (ctor PyValue::Value.Cons (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Nil)) (ctor PyValue::Value.Nil)))), f_meta := (PyValue::ofInt (PyInt::litNeg 1))})) (cons 32 (cons 97 (cons 32 (cons 32 (cons 40 (cons 48 (cons 41 (nil Nat))))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+definition{
+  name: py_classes_py_Key_usable,
+  parameters: [st : py_classes_py_KeyState],
+  result: Bool,
+  body: ((project st f_active) && (PyInt::lt (project st f_uses) (PyInt::lit 3)))
+}
+
+theorem{
+  name: v_py_classes_py_Key_usable_1,
+  parameters: [],
+  statement: ((py_classes_py_Key_usable (record py_classes_py_KeyState {f_name := (nil Nat), f_secret := (nil Nat), f_uses := (PyInt::lit 3), f_active := true, f_scopes := (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::none) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (cons 98 (nil Nat)))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (nil Nat)) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::none) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 0)) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 98 (nil Nat))) (ctor PyValue::Value.Nil)))))))))), f_meta := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd))})) = false),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_classes_py_Key_usable_2,
+  parameters: [],
+  statement: ((py_classes_py_Key_usable (record py_classes_py_KeyState {f_name := (cons 115 (cons 49 (nil Nat))), f_secret := (cons 115 (cons 50 (nil Nat))), f_uses := (PyInt::lit 4), f_active := true, f_scopes := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 5)) (ctor PyValue::Value.DictEnd)), f_meta := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 6)) (ctor PyValue::Value.DictEnd))})) = false),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_classes_py_Key_usable_3,
+  parameters: [],
+  statement: ((py_classes_py_Key_usable (record py_classes_py_KeyState {f_name := (cons 97 (cons 98 (nil Nat))), f_secret := (cons 97 (cons 98 (nil Nat))), f_uses := (PyInt::lit 0), f_active := false, f_scopes := (ctor PyValue::Value.Nil), f_meta := (ctor PyValue::Value.DictEnd)})) = false),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_classes_py_Key_usable_4,
+  parameters: [],
+  statement: ((py_classes_py_Key_usable (record py_classes_py_KeyState {f_name := (cons 97 (nil Nat)), f_secret := (cons 97 (nil Nat)), f_uses := (PyInt::litNeg 1), f_active := true, f_scopes := (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (cons 98 (nil Nat)))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Nil)))), f_meta := (PyValue::none)})) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_classes_py_Key_usable_5,
+  parameters: [],
+  statement: ((py_classes_py_Key_usable (record py_classes_py_KeyState {f_name := (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat)))))), f_secret := (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat)))))), f_uses := (PyInt::lit 1), f_active := false, f_scopes := (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 2)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 3)) (ctor PyValue::Value.Nil)))), f_meta := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.DictEnd))})) = false),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_classes_py_Key_usable_6,
+  parameters: [],
+  statement: ((py_classes_py_Key_usable (record py_classes_py_KeyState {f_name := (cons 97 (nil Nat)), f_secret := (cons 49 (cons 48 (nil Nat))), f_uses := (PyInt::lit 0), f_active := true, f_scopes := (ctor PyValue::Value.Cons (PyValue::none) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 0)) (ctor PyValue::Value.Cons (PyValue::ofBool true) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (cons 98 (nil Nat)))) (ctor PyValue::Value.Nil))))), f_meta := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (cons 97 (nil Nat)))) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Nil))) (ctor PyValue::Value.DictEnd))})) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_classes_py_Key_usable_7,
+  parameters: [],
+  statement: ((py_classes_py_Key_usable (record py_classes_py_KeyState {f_name := (cons 49 (cons 48 (nil Nat))), f_secret := (cons 97 (nil Nat)), f_uses := (PyInt::lit 2), f_active := true, f_scopes := (ctor PyValue::Value.Cons (PyValue::none) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 0)) (ctor PyValue::Value.Cons (PyValue::ofBool true) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (cons 98 (nil Nat)))) (ctor PyValue::Value.Nil))))), f_meta := (ctor PyValue::Value.Nil)})) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_classes_py_Key_usable_8,
+  parameters: [],
+  statement: ((py_classes_py_Key_usable (record py_classes_py_KeyState {f_name := (cons 9 (nil Nat)), f_secret := (cons 97 (cons 46 (cons 98 (nil Nat)))), f_uses := (PyInt::lit 3), f_active := true, f_scopes := (ctor PyValue::Value.Nil), f_meta := (PyValue::ofBool true)})) = false),
+  proof: decide{},
+  axioms: []
+}
+
+definition{
+  name: py_classes_py_Key_describe,
+  parameters: [st : py_classes_py_KeyState],
+  result: (List Nat),
+  body: (if (py_classes_py_Key_usable (record py_classes_py_KeyState {f_name := (project st f_name), f_secret := (project st f_secret), f_uses := (project st f_uses), f_active := (project st f_active), f_scopes := (project st f_scopes), f_meta := (project st f_meta)})) then (py_classes_py_Key_label (record py_classes_py_KeyState {f_name := (project st f_name), f_secret := (project st f_secret), f_uses := (project st f_uses), f_active := (project st f_active), f_scopes := (project st f_scopes), f_meta := (project st f_meta)})) else (PyStr::concat (py_classes_py_Key_label (record py_classes_py_KeyState {f_name := (project st f_name), f_secret := (project st f_secret), f_uses := (project st f_uses), f_active := (project st f_active), f_scopes := (project st f_scopes), f_meta := (project st f_meta)})) (cons 32 (cons 115 (cons 112 (cons 101 (cons 110 (cons 116 (nil Nat)))))))))
+}
+
+theorem{
+  name: v_py_classes_py_Key_describe_1,
+  parameters: [],
+  statement: ((PyStr::eq (py_classes_py_Key_describe (record py_classes_py_KeyState {f_name := (nil Nat), f_secret := (nil Nat), f_uses := (PyInt::lit 3), f_active := true, f_scopes := (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::none) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (cons 98 (nil Nat)))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 32 (cons 115 (cons 112 (cons 101 (cons 110 (cons 116 (nil Nat)))))))) (ctor PyValue::Value.Cons (PyValue::ofStr (nil Nat)) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::none) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 0)) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 98 (nil Nat))) (ctor PyValue::Value.Nil)))))))))), f_meta := (ctor PyValue::Value.Entry (cons 32 (cons 115 (cons 112 (cons 101 (cons 110 (cons 116 (nil Nat))))))) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd))})) (cons 32 (cons 40 (cons 51 (cons 41 (cons 32 (cons 115 (cons 112 (cons 101 (cons 110 (cons 116 (nil Nat)))))))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_classes_py_Key_describe_2,
+  parameters: [],
+  statement: ((PyStr::eq (py_classes_py_Key_describe (record py_classes_py_KeyState {f_name := (cons 115 (cons 49 (nil Nat))), f_secret := (cons 115 (cons 50 (nil Nat))), f_uses := (PyInt::lit 4), f_active := true, f_scopes := (ctor PyValue::Value.Entry (cons 32 (cons 115 (cons 112 (cons 101 (cons 110 (cons 116 (nil Nat))))))) (PyValue::ofInt (PyInt::lit 5)) (ctor PyValue::Value.DictEnd)), f_meta := (ctor PyValue::Value.Entry (cons 32 (cons 115 (cons 112 (cons 101 (cons 110 (cons 116 (nil Nat))))))) (PyValue::ofInt (PyInt::lit 6)) (ctor PyValue::Value.DictEnd))})) (cons 115 (cons 49 (cons 32 (cons 40 (cons 52 (cons 41 (cons 32 (cons 115 (cons 112 (cons 101 (cons 110 (cons 116 (nil Nat)))))))))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_classes_py_Key_describe_3,
+  parameters: [],
+  statement: ((PyStr::eq (py_classes_py_Key_describe (record py_classes_py_KeyState {f_name := (cons 97 (cons 98 (nil Nat))), f_secret := (cons 97 (cons 98 (nil Nat))), f_uses := (PyInt::lit 0), f_active := false, f_scopes := (ctor PyValue::Value.Nil), f_meta := (ctor PyValue::Value.DictEnd)})) (cons 97 (cons 98 (cons 32 (cons 40 (cons 48 (cons 41 (cons 32 (cons 115 (cons 112 (cons 101 (cons 110 (cons 116 (nil Nat)))))))))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_classes_py_Key_describe_4,
+  parameters: [],
+  statement: ((PyStr::eq (py_classes_py_Key_describe (record py_classes_py_KeyState {f_name := (cons 97 (nil Nat)), f_secret := (cons 97 (nil Nat)), f_uses := (PyInt::litNeg 1), f_active := true, f_scopes := (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (cons 98 (nil Nat)))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Nil)))), f_meta := (PyValue::none)})) (cons 97 (cons 32 (cons 40 (cons 45 (cons 49 (cons 41 (nil Nat)))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_classes_py_Key_describe_5,
+  parameters: [],
+  statement: ((PyStr::eq (py_classes_py_Key_describe (record py_classes_py_KeyState {f_name := (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat)))))), f_secret := (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat)))))), f_uses := (PyInt::lit 1), f_active := false, f_scopes := (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 2)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 3)) (ctor PyValue::Value.Nil)))), f_meta := (ctor PyValue::Value.Entry (cons 32 (cons 115 (cons 112 (cons 101 (cons 110 (cons 116 (nil Nat))))))) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.DictEnd))})) (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (cons 32 (cons 40 (cons 49 (cons 41 (cons 32 (cons 115 (cons 112 (cons 101 (cons 110 (cons 116 (nil Nat))))))))))))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_classes_py_Key_describe_6,
+  parameters: [],
+  statement: ((PyStr::eq (py_classes_py_Key_describe (record py_classes_py_KeyState {f_name := (cons 97 (cons 98 (nil Nat))), f_secret := (cons 97 (cons 98 (nil Nat))), f_uses := (PyInt::lit 3), f_active := false, f_scopes := (ctor PyValue::Value.Cons (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Nil)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Nil) (ctor PyValue::Value.Cons (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Nil)) (ctor PyValue::Value.Nil)))), f_meta := (ctor PyValue::Value.Entry (cons 32 (cons 115 (cons 112 (cons 101 (cons 110 (cons 116 (nil Nat))))))) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 32 (cons 115 (cons 112 (cons 101 (cons 110 (cons 116 (nil Nat))))))) (PyValue::ofStr (cons 120 (cons 32 (cons 115 (cons 112 (cons 101 (cons 110 (cons 116 (nil Nat))))))))) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 32 (cons 115 (cons 112 (cons 101 (cons 110 (cons 116 (nil Nat))))))) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Nil))) (ctor PyValue::Value.DictEnd))})) (cons 97 (cons 98 (cons 32 (cons 40 (cons 51 (cons 41 (cons 32 (cons 115 (cons 112 (cons 101 (cons 110 (cons 116 (nil Nat)))))))))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_classes_py_Key_describe_7,
+  parameters: [],
+  statement: ((PyStr::eq (py_classes_py_Key_describe (record py_classes_py_KeyState {f_name := (cons 97 (cons 98 (nil Nat))), f_secret := (cons 32 (cons 97 (cons 32 (nil Nat)))), f_uses := (PyInt::lit 1), f_active := true, f_scopes := (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 32 (cons 115 (cons 112 (cons 101 (cons 110 (cons 116 (nil Nat))))))) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Cons (ctor PyValue::Value.DictEnd) (ctor PyValue::Value.Nil))), f_meta := (ctor PyValue::Value.Entry (cons 32 (cons 115 (cons 112 (cons 101 (cons 110 (cons 116 (nil Nat))))))) (PyValue::ofStr (nil Nat)) (ctor PyValue::Value.DictEnd))})) (cons 97 (cons 98 (cons 32 (cons 40 (cons 49 (cons 41 (nil Nat)))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_classes_py_Key_describe_8,
+  parameters: [],
+  statement: ((PyStr::eq (py_classes_py_Key_describe (record py_classes_py_KeyState {f_name := (cons 97 (cons 98 (nil Nat))), f_secret := (cons 9 (nil Nat)), f_uses := (PyInt::lit 3), f_active := true, f_scopes := (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 32 (cons 115 (cons 112 (cons 101 (cons 110 (cons 116 (nil Nat))))))) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Cons (ctor PyValue::Value.DictEnd) (ctor PyValue::Value.Nil))), f_meta := (ctor PyValue::Value.Entry (cons 32 (cons 115 (cons 112 (cons 101 (cons 110 (cons 116 (nil Nat))))))) (PyValue::ofStr (nil Nat)) (ctor PyValue::Value.DictEnd))})) (cons 97 (cons 98 (cons 32 (cons 40 (cons 51 (cons 41 (cons 32 (cons 115 (cons 112 (cons 101 (cons 110 (cons 116 (nil Nat)))))))))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+structure{
+  name: Loop_py_classes_py_Key_to_safe_dict_1,
+  type_parameters: [],
+  parameters: [],
+  fields: [{name: c_comp_out, type: PyValue::Value}]
+}
+
+definition{
+  name: loop_py_classes_py_Key_to_safe_dict_1,
+  parameters: [loop_it : PyValue::Value, loop_acc : Loop_py_classes_py_Key_to_safe_dict_1, sf_name : (List Nat), sf_secret : (List Nat), sf_uses : PyInt::Value, sf_active : Bool, sf_scopes : PyValue::Value, sf_meta : PyValue::Value],
+  result: Loop_py_classes_py_Key_to_safe_dict_1,
+  body: (match loop_it
+    | PyValue::Value.None => loop_acc
+    | PyValue::Value.Bool loop_b => loop_acc
+    | PyValue::Value.Int loop_i => loop_acc
+    | PyValue::Value.Str loop_s => loop_acc
+    | PyValue::Value.Nil => loop_acc
+    | PyValue::Value.Cons loop_h loop_t => (loop_py_classes_py_Key_to_safe_dict_1 loop_t (if (not (PyValue::eq loop_h (PyValue::ofStr (nil Nat)))) then (record Loop_py_classes_py_Key_to_safe_dict_1 {c_comp_out := (PyValue::append (project loop_acc c_comp_out) loop_h)}) else (record Loop_py_classes_py_Key_to_safe_dict_1 {c_comp_out := (project loop_acc c_comp_out)})) sf_name sf_secret sf_uses sf_active sf_scopes sf_meta)
+    | PyValue::Value.DictEnd => loop_acc
+    | PyValue::Value.Entry loop_k loop_x loop_r => loop_acc),
+  recursive_argument: loop_it
+}
+
+definition{
+  name: py_classes_py_Key_to_safe_dict,
+  parameters: [st : py_classes_py_KeyState],
+  result: PyValue::Value,
+  body: (PyValue::put (PyValue::put (PyValue::put (PyValue::put (ctor PyValue::Value.DictEnd) (cons 110 (cons 97 (cons 109 (cons 101 (nil Nat))))) (PyValue::ofStr (project st f_name))) (cons 117 (cons 115 (cons 101 (cons 115 (nil Nat))))) (PyValue::ofInt (project st f_uses))) (cons 97 (cons 99 (cons 116 (cons 105 (cons 118 (cons 101 (nil Nat))))))) (PyValue::ofBool (project st f_active))) (cons 115 (cons 99 (cons 111 (cons 112 (cons 101 (cons 115 (nil Nat))))))) (let loop_r1 : Loop_py_classes_py_Key_to_safe_dict_1 := (loop_py_classes_py_Key_to_safe_dict_1 (PyValue::iter (project st f_scopes)) (record Loop_py_classes_py_Key_to_safe_dict_1 {c_comp_out := (ctor PyValue::Value.Nil)}) (project st f_name) (project st f_secret) (project st f_uses) (project st f_active) (project st f_scopes) (project st f_meta)); (project loop_r1 c_comp_out)))
+}
+
+theorem{
+  name: v_py_classes_py_Key_to_safe_dict_1,
+  parameters: [],
+  statement: ((PyValue::eq (py_classes_py_Key_to_safe_dict (record py_classes_py_KeyState {f_name := (nil Nat), f_secret := (nil Nat), f_uses := (PyInt::lit 3), f_active := true, f_scopes := (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::none) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (cons 98 (nil Nat)))) (ctor PyValue::Value.Cons (PyValue::ofStr (nil Nat)) (ctor PyValue::Value.Cons (PyValue::ofStr (nil Nat)) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::none) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 0)) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 98 (nil Nat))) (ctor PyValue::Value.Nil)))))))))), f_meta := (ctor PyValue::Value.Entry (nil Nat) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Entry (cons 97 (cons 99 (cons 116 (cons 105 (cons 118 (cons 101 (nil Nat))))))) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Entry (cons 110 (cons 97 (cons 109 (cons 101 (nil Nat))))) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Entry (cons 115 (cons 99 (cons 111 (cons 112 (cons 101 (cons 115 (nil Nat))))))) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Entry (cons 117 (cons 115 (cons 101 (cons 115 (nil Nat))))) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd))))))})) (ctor PyValue::Value.Entry (cons 110 (cons 97 (cons 109 (cons 101 (nil Nat))))) (PyValue::ofStr (nil Nat)) (ctor PyValue::Value.Entry (cons 117 (cons 115 (cons 101 (cons 115 (nil Nat))))) (PyValue::ofInt (PyInt::lit 3)) (ctor PyValue::Value.Entry (cons 97 (cons 99 (cons 116 (cons 105 (cons 118 (cons 101 (nil Nat))))))) (PyValue::ofBool true) (ctor PyValue::Value.Entry (cons 115 (cons 99 (cons 111 (cons 112 (cons 101 (cons 115 (nil Nat))))))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::none) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (cons 98 (nil Nat)))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::none) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 0)) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 98 (nil Nat))) (ctor PyValue::Value.Nil)))))))) (ctor PyValue::Value.DictEnd)))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_classes_py_Key_to_safe_dict_2,
+  parameters: [],
+  statement: ((PyValue::eq (py_classes_py_Key_to_safe_dict (record py_classes_py_KeyState {f_name := (cons 115 (cons 49 (nil Nat))), f_secret := (cons 115 (cons 50 (nil Nat))), f_uses := (PyInt::lit 4), f_active := true, f_scopes := (ctor PyValue::Value.Entry (nil Nat) (PyValue::ofInt (PyInt::lit 5)) (ctor PyValue::Value.DictEnd)), f_meta := (ctor PyValue::Value.Entry (nil Nat) (PyValue::ofInt (PyInt::lit 6)) (ctor PyValue::Value.DictEnd))})) (ctor PyValue::Value.Entry (cons 110 (cons 97 (cons 109 (cons 101 (nil Nat))))) (PyValue::ofStr (cons 115 (cons 49 (nil Nat)))) (ctor PyValue::Value.Entry (cons 117 (cons 115 (cons 101 (cons 115 (nil Nat))))) (PyValue::ofInt (PyInt::lit 4)) (ctor PyValue::Value.Entry (cons 97 (cons 99 (cons 116 (cons 105 (cons 118 (cons 101 (nil Nat))))))) (PyValue::ofBool true) (ctor PyValue::Value.Entry (cons 115 (cons 99 (cons 111 (cons 112 (cons 101 (cons 115 (nil Nat))))))) (ctor PyValue::Value.Nil) (ctor PyValue::Value.DictEnd)))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_classes_py_Key_to_safe_dict_3,
+  parameters: [],
+  statement: ((PyValue::eq (py_classes_py_Key_to_safe_dict (record py_classes_py_KeyState {f_name := (cons 97 (cons 98 (nil Nat))), f_secret := (cons 97 (cons 98 (nil Nat))), f_uses := (PyInt::lit 0), f_active := false, f_scopes := (ctor PyValue::Value.Nil), f_meta := (ctor PyValue::Value.DictEnd)})) (ctor PyValue::Value.Entry (cons 110 (cons 97 (cons 109 (cons 101 (nil Nat))))) (PyValue::ofStr (cons 97 (cons 98 (nil Nat)))) (ctor PyValue::Value.Entry (cons 117 (cons 115 (cons 101 (cons 115 (nil Nat))))) (PyValue::ofInt (PyInt::lit 0)) (ctor PyValue::Value.Entry (cons 97 (cons 99 (cons 116 (cons 105 (cons 118 (cons 101 (nil Nat))))))) (PyValue::ofBool false) (ctor PyValue::Value.Entry (cons 115 (cons 99 (cons 111 (cons 112 (cons 101 (cons 115 (nil Nat))))))) (ctor PyValue::Value.Nil) (ctor PyValue::Value.DictEnd)))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_classes_py_Key_to_safe_dict_4,
+  parameters: [],
+  statement: ((PyValue::eq (py_classes_py_Key_to_safe_dict (record py_classes_py_KeyState {f_name := (cons 97 (nil Nat)), f_secret := (cons 97 (nil Nat)), f_uses := (PyInt::litNeg 1), f_active := true, f_scopes := (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (cons 98 (nil Nat)))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Nil)))), f_meta := (PyValue::none)})) (ctor PyValue::Value.Entry (cons 110 (cons 97 (cons 109 (cons 101 (nil Nat))))) (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Entry (cons 117 (cons 115 (cons 101 (cons 115 (nil Nat))))) (PyValue::ofInt (PyInt::litNeg 1)) (ctor PyValue::Value.Entry (cons 97 (cons 99 (cons 116 (cons 105 (cons 118 (cons 101 (nil Nat))))))) (PyValue::ofBool true) (ctor PyValue::Value.Entry (cons 115 (cons 99 (cons 111 (cons 112 (cons 101 (cons 115 (nil Nat))))))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (cons 98 (nil Nat)))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Nil)))) (ctor PyValue::Value.DictEnd)))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_classes_py_Key_to_safe_dict_5,
+  parameters: [],
+  statement: ((PyValue::eq (py_classes_py_Key_to_safe_dict (record py_classes_py_KeyState {f_name := (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat)))))), f_secret := (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat)))))), f_uses := (PyInt::lit 1), f_active := false, f_scopes := (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 2)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 3)) (ctor PyValue::Value.Nil)))), f_meta := (ctor PyValue::Value.Entry (nil Nat) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.Entry (cons 97 (cons 99 (cons 116 (cons 105 (cons 118 (cons 101 (nil Nat))))))) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.Entry (cons 110 (cons 97 (cons 109 (cons 101 (nil Nat))))) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.Entry (cons 115 (cons 99 (cons 111 (cons 112 (cons 101 (cons 115 (nil Nat))))))) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.Entry (cons 117 (cons 115 (cons 101 (cons 115 (nil Nat))))) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.DictEnd))))))})) (ctor PyValue::Value.Entry (cons 110 (cons 97 (cons 109 (cons 101 (nil Nat))))) (PyValue::ofStr (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat))))))) (ctor PyValue::Value.Entry (cons 117 (cons 115 (cons 101 (cons 115 (nil Nat))))) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Entry (cons 97 (cons 99 (cons 116 (cons 105 (cons 118 (cons 101 (nil Nat))))))) (PyValue::ofBool false) (ctor PyValue::Value.Entry (cons 115 (cons 99 (cons 111 (cons 112 (cons 101 (cons 115 (nil Nat))))))) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 2)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 3)) (ctor PyValue::Value.Nil)))) (ctor PyValue::Value.DictEnd)))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_classes_py_Key_to_safe_dict_6,
+  parameters: [],
+  statement: ((PyValue::eq (py_classes_py_Key_to_safe_dict (record py_classes_py_KeyState {f_name := (cons 97 (cons 98 (nil Nat))), f_secret := (cons 32 (cons 97 (cons 32 (nil Nat)))), f_uses := (PyInt::lit 2), f_active := true, f_scopes := (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::litNeg 1)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 7)) (ctor PyValue::Value.Nil))), f_meta := (ctor PyValue::Value.Entry (nil Nat) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (nil Nat) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.Entry (cons 97 (cons 99 (cons 116 (cons 105 (cons 118 (cons 101 (nil Nat))))))) (PyValue::ofStr (cons 120 (cons 97 (cons 99 (cons 116 (cons 105 (cons 118 (cons 101 (nil Nat))))))))) (ctor PyValue::Value.Entry (cons 110 (cons 97 (cons 109 (cons 101 (nil Nat))))) (PyValue::ofStr (cons 120 (cons 110 (cons 97 (cons 109 (cons 101 (nil Nat))))))) (ctor PyValue::Value.Entry (cons 115 (cons 99 (cons 111 (cons 112 (cons 101 (cons 115 (nil Nat))))))) (PyValue::ofStr (cons 120 (cons 115 (cons 99 (cons 111 (cons 112 (cons 101 (cons 115 (nil Nat))))))))) (ctor PyValue::Value.Entry (cons 117 (cons 115 (cons 101 (cons 115 (nil Nat))))) (PyValue::ofStr (cons 120 (cons 117 (cons 115 (cons 101 (cons 115 (nil Nat))))))) (ctor PyValue::Value.DictEnd)))))) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (nil Nat) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Entry (cons 97 (cons 99 (cons 116 (cons 105 (cons 118 (cons 101 (nil Nat))))))) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Entry (cons 110 (cons 97 (cons 109 (cons 101 (nil Nat))))) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Entry (cons 115 (cons 99 (cons 111 (cons 112 (cons 101 (cons 115 (nil Nat))))))) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Entry (cons 117 (cons 115 (cons 101 (cons 115 (nil Nat))))) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)))))) (ctor PyValue::Value.Nil))) (ctor PyValue::Value.Entry (cons 97 (cons 99 (cons 116 (cons 105 (cons 118 (cons 101 (nil Nat))))))) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (nil Nat) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.Entry (cons 97 (cons 99 (cons 116 (cons 105 (cons 118 (cons 101 (nil Nat))))))) (PyValue::ofStr (cons 120 (cons 97 (cons 99 (cons 116 (cons 105 (cons 118 (cons 101 (nil Nat))))))))) (ctor PyValue::Value.Entry (cons 110 (cons 97 (cons 109 (cons 101 (nil Nat))))) (PyValue::ofStr (cons 120 (cons 110 (cons 97 (cons 109 (cons 101 (nil Nat))))))) (ctor PyValue::Value.Entry (cons 115 (cons 99 (cons 111 (cons 112 (cons 101 (cons 115 (nil Nat))))))) (PyValue::ofStr (cons 120 (cons 115 (cons 99 (cons 111 (cons 112 (cons 101 (cons 115 (nil Nat))))))))) (ctor PyValue::Value.Entry (cons 117 (cons 115 (cons 101 (cons 115 (nil Nat))))) (PyValue::ofStr (cons 120 (cons 117 (cons 115 (cons 101 (cons 115 (nil Nat))))))) (ctor PyValue::Value.DictEnd)))))) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (nil Nat) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Entry (cons 97 (cons 99 (cons 116 (cons 105 (cons 118 (cons 101 (nil Nat))))))) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Entry (cons 110 (cons 97 (cons 109 (cons 101 (nil Nat))))) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Entry (cons 115 (cons 99 (cons 111 (cons 112 (cons 101 (cons 115 (nil Nat))))))) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Entry (cons 117 (cons 115 (cons 101 (cons 115 (nil Nat))))) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)))))) (ctor PyValue::Value.Nil))) (ctor PyValue::Value.Entry (cons 110 (cons 97 (cons 109 (cons 101 (nil Nat))))) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (nil Nat) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.Entry (cons 97 (cons 99 (cons 116 (cons 105 (cons 118 (cons 101 (nil Nat))))))) (PyValue::ofStr (cons 120 (cons 97 (cons 99 (cons 116 (cons 105 (cons 118 (cons 101 (nil Nat))))))))) (ctor PyValue::Value.Entry (cons 110 (cons 97 (cons 109 (cons 101 (nil Nat))))) (PyValue::ofStr (cons 120 (cons 110 (cons 97 (cons 109 (cons 101 (nil Nat))))))) (ctor PyValue::Value.Entry (cons 115 (cons 99 (cons 111 (cons 112 (cons 101 (cons 115 (nil Nat))))))) (PyValue::ofStr (cons 120 (cons 115 (cons 99 (cons 111 (cons 112 (cons 101 (cons 115 (nil Nat))))))))) (ctor PyValue::Value.Entry (cons 117 (cons 115 (cons 101 (cons 115 (nil Nat))))) (PyValue::ofStr (cons 120 (cons 117 (cons 115 (cons 101 (cons 115 (nil Nat))))))) (ctor PyValue::Value.DictEnd)))))) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (nil Nat) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Entry (cons 97 (cons 99 (cons 116 (cons 105 (cons 118 (cons 101 (nil Nat))))))) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Entry (cons 110 (cons 97 (cons 109 (cons 101 (nil Nat))))) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Entry (cons 115 (cons 99 (cons 111 (cons 112 (cons 101 (cons 115 (nil Nat))))))) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Entry (cons 117 (cons 115 (cons 101 (cons 115 (nil Nat))))) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)))))) (ctor PyValue::Value.Nil))) (ctor PyValue::Value.Entry (cons 115 (cons 99 (cons 111 (cons 112 (cons 101 (cons 115 (nil Nat))))))) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (nil Nat) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.Entry (cons 97 (cons 99 (cons 116 (cons 105 (cons 118 (cons 101 (nil Nat))))))) (PyValue::ofStr (cons 120 (cons 97 (cons 99 (cons 116 (cons 105 (cons 118 (cons 101 (nil Nat))))))))) (ctor PyValue::Value.Entry (cons 110 (cons 97 (cons 109 (cons 101 (nil Nat))))) (PyValue::ofStr (cons 120 (cons 110 (cons 97 (cons 109 (cons 101 (nil Nat))))))) (ctor PyValue::Value.Entry (cons 115 (cons 99 (cons 111 (cons 112 (cons 101 (cons 115 (nil Nat))))))) (PyValue::ofStr (cons 120 (cons 115 (cons 99 (cons 111 (cons 112 (cons 101 (cons 115 (nil Nat))))))))) (ctor PyValue::Value.Entry (cons 117 (cons 115 (cons 101 (cons 115 (nil Nat))))) (PyValue::ofStr (cons 120 (cons 117 (cons 115 (cons 101 (cons 115 (nil Nat))))))) (ctor PyValue::Value.DictEnd)))))) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (nil Nat) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Entry (cons 97 (cons 99 (cons 116 (cons 105 (cons 118 (cons 101 (nil Nat))))))) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Entry (cons 110 (cons 97 (cons 109 (cons 101 (nil Nat))))) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Entry (cons 115 (cons 99 (cons 111 (cons 112 (cons 101 (cons 115 (nil Nat))))))) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Entry (cons 117 (cons 115 (cons 101 (cons 115 (nil Nat))))) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)))))) (ctor PyValue::Value.Nil))) (ctor PyValue::Value.Entry (cons 117 (cons 115 (cons 101 (cons 115 (nil Nat))))) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (nil Nat) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.Entry (cons 97 (cons 99 (cons 116 (cons 105 (cons 118 (cons 101 (nil Nat))))))) (PyValue::ofStr (cons 120 (cons 97 (cons 99 (cons 116 (cons 105 (cons 118 (cons 101 (nil Nat))))))))) (ctor PyValue::Value.Entry (cons 110 (cons 97 (cons 109 (cons 101 (nil Nat))))) (PyValue::ofStr (cons 120 (cons 110 (cons 97 (cons 109 (cons 101 (nil Nat))))))) (ctor PyValue::Value.Entry (cons 115 (cons 99 (cons 111 (cons 112 (cons 101 (cons 115 (nil Nat))))))) (PyValue::ofStr (cons 120 (cons 115 (cons 99 (cons 111 (cons 112 (cons 101 (cons 115 (nil Nat))))))))) (ctor PyValue::Value.Entry (cons 117 (cons 115 (cons 101 (cons 115 (nil Nat))))) (PyValue::ofStr (cons 120 (cons 117 (cons 115 (cons 101 (cons 115 (nil Nat))))))) (ctor PyValue::Value.DictEnd)))))) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (nil Nat) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Entry (cons 97 (cons 99 (cons 116 (cons 105 (cons 118 (cons 101 (nil Nat))))))) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Entry (cons 110 (cons 97 (cons 109 (cons 101 (nil Nat))))) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Entry (cons 115 (cons 99 (cons 111 (cons 112 (cons 101 (cons 115 (nil Nat))))))) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Entry (cons 117 (cons 115 (cons 101 (cons 115 (nil Nat))))) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)))))) (ctor PyValue::Value.Nil))) (ctor PyValue::Value.DictEnd))))))})) (ctor PyValue::Value.Entry (cons 110 (cons 97 (cons 109 (cons 101 (nil Nat))))) (PyValue::ofStr (cons 97 (cons 98 (nil Nat)))) (ctor PyValue::Value.Entry (cons 117 (cons 115 (cons 101 (cons 115 (nil Nat))))) (PyValue::ofInt (PyInt::lit 2)) (ctor PyValue::Value.Entry (cons 97 (cons 99 (cons 116 (cons 105 (cons 118 (cons 101 (nil Nat))))))) (PyValue::ofBool true) (ctor PyValue::Value.Entry (cons 115 (cons 99 (cons 111 (cons 112 (cons 101 (cons 115 (nil Nat))))))) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::litNeg 1)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 7)) (ctor PyValue::Value.Nil))) (ctor PyValue::Value.DictEnd)))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_classes_py_Key_to_safe_dict_7,
+  parameters: [],
+  statement: ((PyValue::eq (py_classes_py_Key_to_safe_dict (record py_classes_py_KeyState {f_name := (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat)))))), f_secret := (cons 100 (cons 97 (cons 116 (cons 97 (cons 46 (cons 99 (cons 115 (cons 118 (nil Nat))))))))), f_uses := (PyInt::lit 3), f_active := true, f_scopes := (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::none) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (cons 98 (nil Nat)))) (ctor PyValue::Value.Cons (PyValue::ofStr (nil Nat)) (ctor PyValue::Value.Cons (PyValue::ofStr (nil Nat)) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::none) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 0)) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 98 (nil Nat))) (ctor PyValue::Value.Nil)))))))))), f_meta := (PyValue::ofInt (PyInt::lit 3))})) (ctor PyValue::Value.Entry (cons 110 (cons 97 (cons 109 (cons 101 (nil Nat))))) (PyValue::ofStr (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat))))))) (ctor PyValue::Value.Entry (cons 117 (cons 115 (cons 101 (cons 115 (nil Nat))))) (PyValue::ofInt (PyInt::lit 3)) (ctor PyValue::Value.Entry (cons 97 (cons 99 (cons 116 (cons 105 (cons 118 (cons 101 (nil Nat))))))) (PyValue::ofBool true) (ctor PyValue::Value.Entry (cons 115 (cons 99 (cons 111 (cons 112 (cons 101 (cons 115 (nil Nat))))))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::none) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (cons 98 (nil Nat)))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::none) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 0)) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 98 (nil Nat))) (ctor PyValue::Value.Nil)))))))) (ctor PyValue::Value.DictEnd)))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_classes_py_Key_to_safe_dict_8,
+  parameters: [],
+  statement: ((PyValue::eq (py_classes_py_Key_to_safe_dict (record py_classes_py_KeyState {f_name := (nil Nat), f_secret := (cons 100 (cons 97 (cons 116 (cons 97 (cons 46 (cons 99 (cons 115 (cons 118 (nil Nat))))))))), f_uses := (PyInt::lit 3), f_active := false, f_scopes := (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 3)) (ctor PyValue::Value.Nil)), f_meta := (ctor PyValue::Value.Entry (nil Nat) (PyValue::none) (ctor PyValue::Value.Entry (cons 97 (cons 99 (cons 116 (cons 105 (cons 118 (cons 101 (nil Nat))))))) (PyValue::none) (ctor PyValue::Value.Entry (cons 110 (cons 97 (cons 109 (cons 101 (nil Nat))))) (PyValue::none) (ctor PyValue::Value.Entry (cons 115 (cons 99 (cons 111 (cons 112 (cons 101 (cons 115 (nil Nat))))))) (PyValue::none) (ctor PyValue::Value.Entry (cons 117 (cons 115 (cons 101 (cons 115 (nil Nat))))) (PyValue::none) (ctor PyValue::Value.DictEnd))))))})) (ctor PyValue::Value.Entry (cons 110 (cons 97 (cons 109 (cons 101 (nil Nat))))) (PyValue::ofStr (nil Nat)) (ctor PyValue::Value.Entry (cons 117 (cons 115 (cons 101 (cons 115 (nil Nat))))) (PyValue::ofInt (PyInt::lit 3)) (ctor PyValue::Value.Entry (cons 97 (cons 99 (cons 116 (cons 105 (cons 118 (cons 101 (nil Nat))))))) (PyValue::ofBool false) (ctor PyValue::Value.Entry (cons 115 (cons 99 (cons 111 (cons 112 (cons 101 (cons 115 (nil Nat))))))) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 3)) (ctor PyValue::Value.Nil)) (ctor PyValue::Value.DictEnd)))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+definition{
+  name: py_classes_py_Key_use,
+  parameters: [st : py_classes_py_KeyState],
+  result: py_classes_py_KeyState,
+  body: (if (py_classes_py_Key_usable (record py_classes_py_KeyState {f_name := (project st f_name), f_secret := (project st f_secret), f_uses := (project st f_uses), f_active := (project st f_active), f_scopes := (project st f_scopes), f_meta := (project st f_meta)})) then (record py_classes_py_KeyState {f_name := (project st f_name), f_secret := (project st f_secret), f_uses := (PyInt::add (project st f_uses) (PyInt::lit 1)), f_active := (project st f_active), f_scopes := (project st f_scopes), f_meta := (project st f_meta)}) else (record py_classes_py_KeyState {f_name := (project st f_name), f_secret := (project st f_secret), f_uses := (project st f_uses), f_active := false, f_scopes := (project st f_scopes), f_meta := (project st f_meta)}))
+}
+
+theorem{
+  name: v_py_classes_py_Key_use_1,
+  parameters: [],
+  statement: (((PyStr::eq (project (py_classes_py_Key_use (record py_classes_py_KeyState {f_name := (nil Nat), f_secret := (nil Nat), f_uses := (PyInt::lit 3), f_active := true, f_scopes := (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::none) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (cons 98 (nil Nat)))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (nil Nat)) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::none) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 0)) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 98 (nil Nat))) (ctor PyValue::Value.Nil)))))))))), f_meta := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd))})) f_name) (nil Nat)) && ((PyStr::eq (project (py_classes_py_Key_use (record py_classes_py_KeyState {f_name := (nil Nat), f_secret := (nil Nat), f_uses := (PyInt::lit 3), f_active := true, f_scopes := (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::none) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (cons 98 (nil Nat)))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (nil Nat)) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::none) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 0)) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 98 (nil Nat))) (ctor PyValue::Value.Nil)))))))))), f_meta := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd))})) f_secret) (nil Nat)) && ((PyInt::eq (project (py_classes_py_Key_use (record py_classes_py_KeyState {f_name := (nil Nat), f_secret := (nil Nat), f_uses := (PyInt::lit 3), f_active := true, f_scopes := (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::none) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (cons 98 (nil Nat)))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (nil Nat)) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::none) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 0)) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 98 (nil Nat))) (ctor PyValue::Value.Nil)))))))))), f_meta := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd))})) f_uses) (PyInt::lit 3)) && ((((project (py_classes_py_Key_use (record py_classes_py_KeyState {f_name := (nil Nat), f_secret := (nil Nat), f_uses := (PyInt::lit 3), f_active := true, f_scopes := (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::none) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (cons 98 (nil Nat)))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (nil Nat)) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::none) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 0)) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 98 (nil Nat))) (ctor PyValue::Value.Nil)))))))))), f_meta := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd))})) f_active) && false) || ((not (project (py_classes_py_Key_use (record py_classes_py_KeyState {f_name := (nil Nat), f_secret := (nil Nat), f_uses := (PyInt::lit 3), f_active := true, f_scopes := (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::none) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (cons 98 (nil Nat)))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (nil Nat)) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::none) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 0)) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 98 (nil Nat))) (ctor PyValue::Value.Nil)))))))))), f_meta := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd))})) f_active)) && (not false))) && ((PyValue::eq (project (py_classes_py_Key_use (record py_classes_py_KeyState {f_name := (nil Nat), f_secret := (nil Nat), f_uses := (PyInt::lit 3), f_active := true, f_scopes := (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::none) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (cons 98 (nil Nat)))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (nil Nat)) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::none) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 0)) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 98 (nil Nat))) (ctor PyValue::Value.Nil)))))))))), f_meta := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd))})) f_scopes) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::none) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (cons 98 (nil Nat)))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (nil Nat)) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::none) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 0)) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 98 (nil Nat))) (ctor PyValue::Value.Nil))))))))))) && (PyValue::eq (project (py_classes_py_Key_use (record py_classes_py_KeyState {f_name := (nil Nat), f_secret := (nil Nat), f_uses := (PyInt::lit 3), f_active := true, f_scopes := (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::none) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (cons 98 (nil Nat)))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (nil Nat)) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::none) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 0)) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 98 (nil Nat))) (ctor PyValue::Value.Nil)))))))))), f_meta := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd))})) f_meta) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_classes_py_Key_use_2,
+  parameters: [],
+  statement: (((PyStr::eq (project (py_classes_py_Key_use (record py_classes_py_KeyState {f_name := (cons 115 (cons 49 (nil Nat))), f_secret := (cons 115 (cons 50 (nil Nat))), f_uses := (PyInt::lit 4), f_active := true, f_scopes := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 5)) (ctor PyValue::Value.DictEnd)), f_meta := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 6)) (ctor PyValue::Value.DictEnd))})) f_name) (cons 115 (cons 49 (nil Nat)))) && ((PyStr::eq (project (py_classes_py_Key_use (record py_classes_py_KeyState {f_name := (cons 115 (cons 49 (nil Nat))), f_secret := (cons 115 (cons 50 (nil Nat))), f_uses := (PyInt::lit 4), f_active := true, f_scopes := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 5)) (ctor PyValue::Value.DictEnd)), f_meta := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 6)) (ctor PyValue::Value.DictEnd))})) f_secret) (cons 115 (cons 50 (nil Nat)))) && ((PyInt::eq (project (py_classes_py_Key_use (record py_classes_py_KeyState {f_name := (cons 115 (cons 49 (nil Nat))), f_secret := (cons 115 (cons 50 (nil Nat))), f_uses := (PyInt::lit 4), f_active := true, f_scopes := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 5)) (ctor PyValue::Value.DictEnd)), f_meta := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 6)) (ctor PyValue::Value.DictEnd))})) f_uses) (PyInt::lit 4)) && ((((project (py_classes_py_Key_use (record py_classes_py_KeyState {f_name := (cons 115 (cons 49 (nil Nat))), f_secret := (cons 115 (cons 50 (nil Nat))), f_uses := (PyInt::lit 4), f_active := true, f_scopes := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 5)) (ctor PyValue::Value.DictEnd)), f_meta := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 6)) (ctor PyValue::Value.DictEnd))})) f_active) && false) || ((not (project (py_classes_py_Key_use (record py_classes_py_KeyState {f_name := (cons 115 (cons 49 (nil Nat))), f_secret := (cons 115 (cons 50 (nil Nat))), f_uses := (PyInt::lit 4), f_active := true, f_scopes := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 5)) (ctor PyValue::Value.DictEnd)), f_meta := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 6)) (ctor PyValue::Value.DictEnd))})) f_active)) && (not false))) && ((PyValue::eq (project (py_classes_py_Key_use (record py_classes_py_KeyState {f_name := (cons 115 (cons 49 (nil Nat))), f_secret := (cons 115 (cons 50 (nil Nat))), f_uses := (PyInt::lit 4), f_active := true, f_scopes := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 5)) (ctor PyValue::Value.DictEnd)), f_meta := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 6)) (ctor PyValue::Value.DictEnd))})) f_scopes) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 5)) (ctor PyValue::Value.DictEnd))) && (PyValue::eq (project (py_classes_py_Key_use (record py_classes_py_KeyState {f_name := (cons 115 (cons 49 (nil Nat))), f_secret := (cons 115 (cons 50 (nil Nat))), f_uses := (PyInt::lit 4), f_active := true, f_scopes := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 5)) (ctor PyValue::Value.DictEnd)), f_meta := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 6)) (ctor PyValue::Value.DictEnd))})) f_meta) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 6)) (ctor PyValue::Value.DictEnd)))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_classes_py_Key_use_3,
+  parameters: [],
+  statement: (((PyStr::eq (project (py_classes_py_Key_use (record py_classes_py_KeyState {f_name := (cons 97 (cons 98 (nil Nat))), f_secret := (cons 97 (cons 98 (nil Nat))), f_uses := (PyInt::lit 0), f_active := false, f_scopes := (ctor PyValue::Value.Nil), f_meta := (ctor PyValue::Value.DictEnd)})) f_name) (cons 97 (cons 98 (nil Nat)))) && ((PyStr::eq (project (py_classes_py_Key_use (record py_classes_py_KeyState {f_name := (cons 97 (cons 98 (nil Nat))), f_secret := (cons 97 (cons 98 (nil Nat))), f_uses := (PyInt::lit 0), f_active := false, f_scopes := (ctor PyValue::Value.Nil), f_meta := (ctor PyValue::Value.DictEnd)})) f_secret) (cons 97 (cons 98 (nil Nat)))) && ((PyInt::eq (project (py_classes_py_Key_use (record py_classes_py_KeyState {f_name := (cons 97 (cons 98 (nil Nat))), f_secret := (cons 97 (cons 98 (nil Nat))), f_uses := (PyInt::lit 0), f_active := false, f_scopes := (ctor PyValue::Value.Nil), f_meta := (ctor PyValue::Value.DictEnd)})) f_uses) (PyInt::lit 0)) && ((((project (py_classes_py_Key_use (record py_classes_py_KeyState {f_name := (cons 97 (cons 98 (nil Nat))), f_secret := (cons 97 (cons 98 (nil Nat))), f_uses := (PyInt::lit 0), f_active := false, f_scopes := (ctor PyValue::Value.Nil), f_meta := (ctor PyValue::Value.DictEnd)})) f_active) && false) || ((not (project (py_classes_py_Key_use (record py_classes_py_KeyState {f_name := (cons 97 (cons 98 (nil Nat))), f_secret := (cons 97 (cons 98 (nil Nat))), f_uses := (PyInt::lit 0), f_active := false, f_scopes := (ctor PyValue::Value.Nil), f_meta := (ctor PyValue::Value.DictEnd)})) f_active)) && (not false))) && ((PyValue::eq (project (py_classes_py_Key_use (record py_classes_py_KeyState {f_name := (cons 97 (cons 98 (nil Nat))), f_secret := (cons 97 (cons 98 (nil Nat))), f_uses := (PyInt::lit 0), f_active := false, f_scopes := (ctor PyValue::Value.Nil), f_meta := (ctor PyValue::Value.DictEnd)})) f_scopes) (ctor PyValue::Value.Nil)) && (PyValue::eq (project (py_classes_py_Key_use (record py_classes_py_KeyState {f_name := (cons 97 (cons 98 (nil Nat))), f_secret := (cons 97 (cons 98 (nil Nat))), f_uses := (PyInt::lit 0), f_active := false, f_scopes := (ctor PyValue::Value.Nil), f_meta := (ctor PyValue::Value.DictEnd)})) f_meta) (ctor PyValue::Value.DictEnd))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_classes_py_Key_use_4,
+  parameters: [],
+  statement: (((PyStr::eq (project (py_classes_py_Key_use (record py_classes_py_KeyState {f_name := (cons 97 (nil Nat)), f_secret := (cons 97 (nil Nat)), f_uses := (PyInt::litNeg 1), f_active := true, f_scopes := (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (cons 98 (nil Nat)))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Nil)))), f_meta := (PyValue::none)})) f_name) (cons 97 (nil Nat))) && ((PyStr::eq (project (py_classes_py_Key_use (record py_classes_py_KeyState {f_name := (cons 97 (nil Nat)), f_secret := (cons 97 (nil Nat)), f_uses := (PyInt::litNeg 1), f_active := true, f_scopes := (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (cons 98 (nil Nat)))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Nil)))), f_meta := (PyValue::none)})) f_secret) (cons 97 (nil Nat))) && ((PyInt::eq (project (py_classes_py_Key_use (record py_classes_py_KeyState {f_name := (cons 97 (nil Nat)), f_secret := (cons 97 (nil Nat)), f_uses := (PyInt::litNeg 1), f_active := true, f_scopes := (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (cons 98 (nil Nat)))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Nil)))), f_meta := (PyValue::none)})) f_uses) (PyInt::lit 0)) && ((((project (py_classes_py_Key_use (record py_classes_py_KeyState {f_name := (cons 97 (nil Nat)), f_secret := (cons 97 (nil Nat)), f_uses := (PyInt::litNeg 1), f_active := true, f_scopes := (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (cons 98 (nil Nat)))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Nil)))), f_meta := (PyValue::none)})) f_active) && true) || ((not (project (py_classes_py_Key_use (record py_classes_py_KeyState {f_name := (cons 97 (nil Nat)), f_secret := (cons 97 (nil Nat)), f_uses := (PyInt::litNeg 1), f_active := true, f_scopes := (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (cons 98 (nil Nat)))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Nil)))), f_meta := (PyValue::none)})) f_active)) && (not true))) && ((PyValue::eq (project (py_classes_py_Key_use (record py_classes_py_KeyState {f_name := (cons 97 (nil Nat)), f_secret := (cons 97 (nil Nat)), f_uses := (PyInt::litNeg 1), f_active := true, f_scopes := (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (cons 98 (nil Nat)))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Nil)))), f_meta := (PyValue::none)})) f_scopes) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (cons 98 (nil Nat)))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Nil))))) && (PyValue::eq (project (py_classes_py_Key_use (record py_classes_py_KeyState {f_name := (cons 97 (nil Nat)), f_secret := (cons 97 (nil Nat)), f_uses := (PyInt::litNeg 1), f_active := true, f_scopes := (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (cons 98 (nil Nat)))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Nil)))), f_meta := (PyValue::none)})) f_meta) (PyValue::none))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_classes_py_Key_use_5,
+  parameters: [],
+  statement: (((PyStr::eq (project (py_classes_py_Key_use (record py_classes_py_KeyState {f_name := (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat)))))), f_secret := (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat)))))), f_uses := (PyInt::lit 1), f_active := false, f_scopes := (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 2)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 3)) (ctor PyValue::Value.Nil)))), f_meta := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.DictEnd))})) f_name) (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat))))))) && ((PyStr::eq (project (py_classes_py_Key_use (record py_classes_py_KeyState {f_name := (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat)))))), f_secret := (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat)))))), f_uses := (PyInt::lit 1), f_active := false, f_scopes := (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 2)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 3)) (ctor PyValue::Value.Nil)))), f_meta := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.DictEnd))})) f_secret) (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat))))))) && ((PyInt::eq (project (py_classes_py_Key_use (record py_classes_py_KeyState {f_name := (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat)))))), f_secret := (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat)))))), f_uses := (PyInt::lit 1), f_active := false, f_scopes := (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 2)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 3)) (ctor PyValue::Value.Nil)))), f_meta := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.DictEnd))})) f_uses) (PyInt::lit 1)) && ((((project (py_classes_py_Key_use (record py_classes_py_KeyState {f_name := (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat)))))), f_secret := (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat)))))), f_uses := (PyInt::lit 1), f_active := false, f_scopes := (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 2)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 3)) (ctor PyValue::Value.Nil)))), f_meta := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.DictEnd))})) f_active) && false) || ((not (project (py_classes_py_Key_use (record py_classes_py_KeyState {f_name := (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat)))))), f_secret := (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat)))))), f_uses := (PyInt::lit 1), f_active := false, f_scopes := (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 2)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 3)) (ctor PyValue::Value.Nil)))), f_meta := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.DictEnd))})) f_active)) && (not false))) && ((PyValue::eq (project (py_classes_py_Key_use (record py_classes_py_KeyState {f_name := (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat)))))), f_secret := (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat)))))), f_uses := (PyInt::lit 1), f_active := false, f_scopes := (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 2)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 3)) (ctor PyValue::Value.Nil)))), f_meta := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.DictEnd))})) f_scopes) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 2)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 3)) (ctor PyValue::Value.Nil))))) && (PyValue::eq (project (py_classes_py_Key_use (record py_classes_py_KeyState {f_name := (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat)))))), f_secret := (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat)))))), f_uses := (PyInt::lit 1), f_active := false, f_scopes := (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 2)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 3)) (ctor PyValue::Value.Nil)))), f_meta := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.DictEnd))})) f_meta) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.DictEnd)))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_classes_py_Key_use_6,
+  parameters: [],
+  statement: (((PyStr::eq (project (py_classes_py_Key_use (record py_classes_py_KeyState {f_name := (cons 100 (cons 97 (cons 116 (cons 97 (cons 46 (cons 99 (cons 115 (cons 118 (nil Nat))))))))), f_secret := (cons 9 (nil Nat)), f_uses := (PyInt::lit 0), f_active := true, f_scopes := (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Nil))), f_meta := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (cons 97 (nil Nat)))) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Nil))) (ctor PyValue::Value.DictEnd))})) f_name) (cons 100 (cons 97 (cons 116 (cons 97 (cons 46 (cons 99 (cons 115 (cons 118 (nil Nat)))))))))) && ((PyStr::eq (project (py_classes_py_Key_use (record py_classes_py_KeyState {f_name := (cons 100 (cons 97 (cons 116 (cons 97 (cons 46 (cons 99 (cons 115 (cons 118 (nil Nat))))))))), f_secret := (cons 9 (nil Nat)), f_uses := (PyInt::lit 0), f_active := true, f_scopes := (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Nil))), f_meta := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (cons 97 (nil Nat)))) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Nil))) (ctor PyValue::Value.DictEnd))})) f_secret) (cons 9 (nil Nat))) && ((PyInt::eq (project (py_classes_py_Key_use (record py_classes_py_KeyState {f_name := (cons 100 (cons 97 (cons 116 (cons 97 (cons 46 (cons 99 (cons 115 (cons 118 (nil Nat))))))))), f_secret := (cons 9 (nil Nat)), f_uses := (PyInt::lit 0), f_active := true, f_scopes := (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Nil))), f_meta := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (cons 97 (nil Nat)))) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Nil))) (ctor PyValue::Value.DictEnd))})) f_uses) (PyInt::lit 1)) && ((((project (py_classes_py_Key_use (record py_classes_py_KeyState {f_name := (cons 100 (cons 97 (cons 116 (cons 97 (cons 46 (cons 99 (cons 115 (cons 118 (nil Nat))))))))), f_secret := (cons 9 (nil Nat)), f_uses := (PyInt::lit 0), f_active := true, f_scopes := (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Nil))), f_meta := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (cons 97 (nil Nat)))) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Nil))) (ctor PyValue::Value.DictEnd))})) f_active) && true) || ((not (project (py_classes_py_Key_use (record py_classes_py_KeyState {f_name := (cons 100 (cons 97 (cons 116 (cons 97 (cons 46 (cons 99 (cons 115 (cons 118 (nil Nat))))))))), f_secret := (cons 9 (nil Nat)), f_uses := (PyInt::lit 0), f_active := true, f_scopes := (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Nil))), f_meta := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (cons 97 (nil Nat)))) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Nil))) (ctor PyValue::Value.DictEnd))})) f_active)) && (not true))) && ((PyValue::eq (project (py_classes_py_Key_use (record py_classes_py_KeyState {f_name := (cons 100 (cons 97 (cons 116 (cons 97 (cons 46 (cons 99 (cons 115 (cons 118 (nil Nat))))))))), f_secret := (cons 9 (nil Nat)), f_uses := (PyInt::lit 0), f_active := true, f_scopes := (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Nil))), f_meta := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (cons 97 (nil Nat)))) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Nil))) (ctor PyValue::Value.DictEnd))})) f_scopes) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Nil)))) && (PyValue::eq (project (py_classes_py_Key_use (record py_classes_py_KeyState {f_name := (cons 100 (cons 97 (cons 116 (cons 97 (cons 46 (cons 99 (cons 115 (cons 118 (nil Nat))))))))), f_secret := (cons 9 (nil Nat)), f_uses := (PyInt::lit 0), f_active := true, f_scopes := (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Nil))), f_meta := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (cons 97 (nil Nat)))) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Nil))) (ctor PyValue::Value.DictEnd))})) f_meta) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (cons 97 (nil Nat)))) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Nil))) (ctor PyValue::Value.DictEnd)))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_classes_py_Key_use_7,
+  parameters: [],
+  statement: (((PyStr::eq (project (py_classes_py_Key_use (record py_classes_py_KeyState {f_name := (cons 98 (nil Nat)), f_secret := (cons 233 (nil Nat)), f_uses := (PyInt::lit 0), f_active := true, f_scopes := (ctor PyValue::Value.Cons (PyValue::ofStr (nil Nat)) (ctor PyValue::Value.Cons (PyValue::ofStr (nil Nat)) (ctor PyValue::Value.Nil))), f_meta := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.DictEnd))})) f_name) (cons 98 (nil Nat))) && ((PyStr::eq (project (py_classes_py_Key_use (record py_classes_py_KeyState {f_name := (cons 98 (nil Nat)), f_secret := (cons 233 (nil Nat)), f_uses := (PyInt::lit 0), f_active := true, f_scopes := (ctor PyValue::Value.Cons (PyValue::ofStr (nil Nat)) (ctor PyValue::Value.Cons (PyValue::ofStr (nil Nat)) (ctor PyValue::Value.Nil))), f_meta := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.DictEnd))})) f_secret) (cons 233 (nil Nat))) && ((PyInt::eq (project (py_classes_py_Key_use (record py_classes_py_KeyState {f_name := (cons 98 (nil Nat)), f_secret := (cons 233 (nil Nat)), f_uses := (PyInt::lit 0), f_active := true, f_scopes := (ctor PyValue::Value.Cons (PyValue::ofStr (nil Nat)) (ctor PyValue::Value.Cons (PyValue::ofStr (nil Nat)) (ctor PyValue::Value.Nil))), f_meta := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.DictEnd))})) f_uses) (PyInt::lit 1)) && ((((project (py_classes_py_Key_use (record py_classes_py_KeyState {f_name := (cons 98 (nil Nat)), f_secret := (cons 233 (nil Nat)), f_uses := (PyInt::lit 0), f_active := true, f_scopes := (ctor PyValue::Value.Cons (PyValue::ofStr (nil Nat)) (ctor PyValue::Value.Cons (PyValue::ofStr (nil Nat)) (ctor PyValue::Value.Nil))), f_meta := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.DictEnd))})) f_active) && true) || ((not (project (py_classes_py_Key_use (record py_classes_py_KeyState {f_name := (cons 98 (nil Nat)), f_secret := (cons 233 (nil Nat)), f_uses := (PyInt::lit 0), f_active := true, f_scopes := (ctor PyValue::Value.Cons (PyValue::ofStr (nil Nat)) (ctor PyValue::Value.Cons (PyValue::ofStr (nil Nat)) (ctor PyValue::Value.Nil))), f_meta := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.DictEnd))})) f_active)) && (not true))) && ((PyValue::eq (project (py_classes_py_Key_use (record py_classes_py_KeyState {f_name := (cons 98 (nil Nat)), f_secret := (cons 233 (nil Nat)), f_uses := (PyInt::lit 0), f_active := true, f_scopes := (ctor PyValue::Value.Cons (PyValue::ofStr (nil Nat)) (ctor PyValue::Value.Cons (PyValue::ofStr (nil Nat)) (ctor PyValue::Value.Nil))), f_meta := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.DictEnd))})) f_scopes) (ctor PyValue::Value.Cons (PyValue::ofStr (nil Nat)) (ctor PyValue::Value.Cons (PyValue::ofStr (nil Nat)) (ctor PyValue::Value.Nil)))) && (PyValue::eq (project (py_classes_py_Key_use (record py_classes_py_KeyState {f_name := (cons 98 (nil Nat)), f_secret := (cons 233 (nil Nat)), f_uses := (PyInt::lit 0), f_active := true, f_scopes := (ctor PyValue::Value.Cons (PyValue::ofStr (nil Nat)) (ctor PyValue::Value.Cons (PyValue::ofStr (nil Nat)) (ctor PyValue::Value.Nil))), f_meta := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.DictEnd))})) f_meta) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.DictEnd)))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_classes_py_Key_use_8,
+  parameters: [],
+  statement: (((PyStr::eq (project (py_classes_py_Key_use (record py_classes_py_KeyState {f_name := (cons 100 (cons 97 (cons 116 (cons 97 (cons 46 (cons 99 (cons 115 (cons 118 (nil Nat))))))))), f_secret := (cons 100 (cons 97 (cons 116 (cons 97 (cons 46 (cons 99 (cons 115 (cons 118 (nil Nat))))))))), f_uses := (PyInt::litNeg 1), f_active := false, f_scopes := (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat))))))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Nil)))), f_meta := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 0)) (ctor PyValue::Value.DictEnd))})) f_name) (cons 100 (cons 97 (cons 116 (cons 97 (cons 46 (cons 99 (cons 115 (cons 118 (nil Nat)))))))))) && ((PyStr::eq (project (py_classes_py_Key_use (record py_classes_py_KeyState {f_name := (cons 100 (cons 97 (cons 116 (cons 97 (cons 46 (cons 99 (cons 115 (cons 118 (nil Nat))))))))), f_secret := (cons 100 (cons 97 (cons 116 (cons 97 (cons 46 (cons 99 (cons 115 (cons 118 (nil Nat))))))))), f_uses := (PyInt::litNeg 1), f_active := false, f_scopes := (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat))))))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Nil)))), f_meta := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 0)) (ctor PyValue::Value.DictEnd))})) f_secret) (cons 100 (cons 97 (cons 116 (cons 97 (cons 46 (cons 99 (cons 115 (cons 118 (nil Nat)))))))))) && ((PyInt::eq (project (py_classes_py_Key_use (record py_classes_py_KeyState {f_name := (cons 100 (cons 97 (cons 116 (cons 97 (cons 46 (cons 99 (cons 115 (cons 118 (nil Nat))))))))), f_secret := (cons 100 (cons 97 (cons 116 (cons 97 (cons 46 (cons 99 (cons 115 (cons 118 (nil Nat))))))))), f_uses := (PyInt::litNeg 1), f_active := false, f_scopes := (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat))))))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Nil)))), f_meta := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 0)) (ctor PyValue::Value.DictEnd))})) f_uses) (PyInt::litNeg 1)) && ((((project (py_classes_py_Key_use (record py_classes_py_KeyState {f_name := (cons 100 (cons 97 (cons 116 (cons 97 (cons 46 (cons 99 (cons 115 (cons 118 (nil Nat))))))))), f_secret := (cons 100 (cons 97 (cons 116 (cons 97 (cons 46 (cons 99 (cons 115 (cons 118 (nil Nat))))))))), f_uses := (PyInt::litNeg 1), f_active := false, f_scopes := (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat))))))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Nil)))), f_meta := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 0)) (ctor PyValue::Value.DictEnd))})) f_active) && false) || ((not (project (py_classes_py_Key_use (record py_classes_py_KeyState {f_name := (cons 100 (cons 97 (cons 116 (cons 97 (cons 46 (cons 99 (cons 115 (cons 118 (nil Nat))))))))), f_secret := (cons 100 (cons 97 (cons 116 (cons 97 (cons 46 (cons 99 (cons 115 (cons 118 (nil Nat))))))))), f_uses := (PyInt::litNeg 1), f_active := false, f_scopes := (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat))))))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Nil)))), f_meta := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 0)) (ctor PyValue::Value.DictEnd))})) f_active)) && (not false))) && ((PyValue::eq (project (py_classes_py_Key_use (record py_classes_py_KeyState {f_name := (cons 100 (cons 97 (cons 116 (cons 97 (cons 46 (cons 99 (cons 115 (cons 118 (nil Nat))))))))), f_secret := (cons 100 (cons 97 (cons 116 (cons 97 (cons 46 (cons 99 (cons 115 (cons 118 (nil Nat))))))))), f_uses := (PyInt::litNeg 1), f_active := false, f_scopes := (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat))))))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Nil)))), f_meta := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 0)) (ctor PyValue::Value.DictEnd))})) f_scopes) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat))))))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Nil))))) && (PyValue::eq (project (py_classes_py_Key_use (record py_classes_py_KeyState {f_name := (cons 100 (cons 97 (cons 116 (cons 97 (cons 46 (cons 99 (cons 115 (cons 118 (nil Nat))))))))), f_secret := (cons 100 (cons 97 (cons 116 (cons 97 (cons 46 (cons 99 (cons 115 (cons 118 (nil Nat))))))))), f_uses := (PyInt::litNeg 1), f_active := false, f_scopes := (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat))))))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Nil)))), f_meta := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 0)) (ctor PyValue::Value.DictEnd))})) f_meta) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 0)) (ctor PyValue::Value.DictEnd)))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+definition{
+  name: py_classes_py_Meter_left,
+  parameters: [st : py_classes_py_MeterState],
+  result: PyInt::Value,
+  body: (PyInt::sub (project st f_limit) (project st f_used))
+}
+
+theorem{
+  name: v_py_classes_py_Meter_left_1,
+  parameters: [],
+  statement: ((PyInt::eq (py_classes_py_Meter_left (record py_classes_py_MeterState {f_limit := (PyInt::lit 3), f_unit := (nil Nat), f_used := (PyInt::lit 3), f_tags := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)), f_history := (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::none) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (cons 98 (nil Nat)))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (nil Nat)) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::none) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 0)) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 98 (nil Nat))) (ctor PyValue::Value.Nil))))))))))})) (PyInt::lit 0)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_classes_py_Meter_left_2,
+  parameters: [],
+  statement: ((PyInt::eq (py_classes_py_Meter_left (record py_classes_py_MeterState {f_limit := (PyInt::lit 2), f_unit := (cons 115 (cons 50 (nil Nat))), f_used := (PyInt::lit 4), f_tags := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 4)) (ctor PyValue::Value.DictEnd)), f_history := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 5)) (ctor PyValue::Value.DictEnd))})) (PyInt::litNeg 2)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_classes_py_Meter_left_3,
+  parameters: [],
+  statement: ((PyInt::eq (py_classes_py_Meter_left (record py_classes_py_MeterState {f_limit := (PyInt::lit 0), f_unit := (cons 97 (cons 98 (nil Nat))), f_used := (PyInt::lit 0), f_tags := (ctor PyValue::Value.DictEnd), f_history := (ctor PyValue::Value.Nil)})) (PyInt::lit 0)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_classes_py_Meter_left_4,
+  parameters: [],
+  statement: ((PyInt::eq (py_classes_py_Meter_left (record py_classes_py_MeterState {f_limit := (PyInt::litNeg 1), f_unit := (cons 97 (nil Nat)), f_used := (PyInt::litNeg 1), f_tags := (PyValue::none), f_history := (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (cons 98 (nil Nat)))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Nil))))})) (PyInt::lit 0)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_classes_py_Meter_left_5,
+  parameters: [],
+  statement: ((PyInt::eq (py_classes_py_Meter_left (record py_classes_py_MeterState {f_limit := (PyInt::lit 1), f_unit := (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat)))))), f_used := (PyInt::lit 1), f_tags := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.DictEnd)), f_history := (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 2)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 3)) (ctor PyValue::Value.Nil))))})) (PyInt::lit 0)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_classes_py_Meter_left_6,
+  parameters: [],
+  statement: ((PyInt::eq (py_classes_py_Meter_left (record py_classes_py_MeterState {f_limit := (PyInt::litNeg 2), f_unit := (cons 49 (cons 48 (nil Nat))), f_used := (PyInt::litNeg 2), f_tags := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (cons 97 (nil Nat)))) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Nil))) (ctor PyValue::Value.DictEnd)), f_history := (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::none) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (cons 98 (nil Nat)))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (nil Nat)) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::none) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 0)) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 98 (nil Nat))) (ctor PyValue::Value.Nil))))))))))})) (PyInt::lit 0)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_classes_py_Meter_left_7,
+  parameters: [],
+  statement: ((PyInt::eq (py_classes_py_Meter_left (record py_classes_py_MeterState {f_limit := (PyInt::litNeg 2), f_unit := (cons 32 (cons 97 (cons 32 (nil Nat)))), f_used := (PyInt::lit 0), f_tags := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofBool true) (ctor PyValue::Value.DictEnd)), f_history := (ctor PyValue::Value.Nil)})) (PyInt::litNeg 2)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_classes_py_Meter_left_8,
+  parameters: [],
+  statement: ((PyInt::eq (py_classes_py_Meter_left (record py_classes_py_MeterState {f_limit := (PyInt::lit 3), f_unit := (cons 49 (cons 48 (nil Nat))), f_used := (PyInt::lit 0), f_tags := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.DictEnd)), f_history := (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (cons 98 (nil Nat)))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Nil))))})) (PyInt::lit 3)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+definition{
+  name: py_classes_py_Meter_can,
+  parameters: [st : py_classes_py_MeterState, n : PyInt::Value],
+  result: Bool,
+  body: (not (PyInt::lt (py_classes_py_Meter_left (record py_classes_py_MeterState {f_limit := (project st f_limit), f_unit := (project st f_unit), f_used := (project st f_used), f_tags := (project st f_tags), f_history := (project st f_history)})) n))
+}
+
+theorem{
+  name: v_py_classes_py_Meter_can_1,
+  parameters: [],
+  statement: ((py_classes_py_Meter_can (record py_classes_py_MeterState {f_limit := (PyInt::lit 3), f_unit := (nil Nat), f_used := (PyInt::lit 3), f_tags := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)), f_history := (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::none) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (cons 98 (nil Nat)))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (nil Nat)) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::none) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 0)) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 98 (nil Nat))) (ctor PyValue::Value.Nil))))))))))}) (PyInt::lit 3)) = false),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_classes_py_Meter_can_2,
+  parameters: [],
+  statement: ((py_classes_py_Meter_can (record py_classes_py_MeterState {f_limit := (PyInt::lit 3), f_unit := (cons 115 (cons 51 (nil Nat))), f_used := (PyInt::lit 5), f_tags := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 5)) (ctor PyValue::Value.DictEnd)), f_history := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 6)) (ctor PyValue::Value.DictEnd))}) (PyInt::lit 2)) = false),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_classes_py_Meter_can_3,
+  parameters: [],
+  statement: ((py_classes_py_Meter_can (record py_classes_py_MeterState {f_limit := (PyInt::lit 0), f_unit := (cons 97 (cons 98 (nil Nat))), f_used := (PyInt::lit 0), f_tags := (ctor PyValue::Value.DictEnd), f_history := (ctor PyValue::Value.Nil)}) (PyInt::lit 0)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_classes_py_Meter_can_4,
+  parameters: [],
+  statement: ((py_classes_py_Meter_can (record py_classes_py_MeterState {f_limit := (PyInt::litNeg 1), f_unit := (cons 97 (nil Nat)), f_used := (PyInt::litNeg 1), f_tags := (PyValue::none), f_history := (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (cons 98 (nil Nat)))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Nil))))}) (PyInt::litNeg 1)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_classes_py_Meter_can_5,
+  parameters: [],
+  statement: ((py_classes_py_Meter_can (record py_classes_py_MeterState {f_limit := (PyInt::lit 1), f_unit := (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat)))))), f_used := (PyInt::lit 1), f_tags := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.DictEnd)), f_history := (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 2)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 3)) (ctor PyValue::Value.Nil))))}) (PyInt::lit 1)) = false),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_classes_py_Meter_can_6,
+  parameters: [],
+  statement: ((py_classes_py_Meter_can (record py_classes_py_MeterState {f_limit := (PyInt::lit 1), f_unit := (cons 72 (cons 105 (cons 32 (cons 116 (cons 104 (cons 101 (cons 114 (cons 101 (nil Nat))))))))), f_used := (PyInt::litNeg 1), f_tags := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (cons 97 (nil Nat)))) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Nil))) (ctor PyValue::Value.DictEnd)), f_history := (ctor PyValue::Value.Cons (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Nil)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Nil) (ctor PyValue::Value.Cons (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Nil)) (ctor PyValue::Value.Nil))))}) (PyInt::litNeg 1)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_classes_py_Meter_can_7,
+  parameters: [],
+  statement: ((py_classes_py_Meter_can (record py_classes_py_MeterState {f_limit := (PyInt::lit 2), f_unit := (cons 97 (cons 46 (cons 98 (nil Nat)))), f_used := (PyInt::litNeg 2), f_tags := (PyValue::ofStr (cons 97 (cons 98 (nil Nat)))), f_history := (ctor PyValue::Value.Cons (PyValue::none) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 0)) (ctor PyValue::Value.Cons (PyValue::ofBool true) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (cons 98 (nil Nat)))) (ctor PyValue::Value.Nil)))))}) (PyInt::lit 0)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_classes_py_Meter_can_8,
+  parameters: [],
+  statement: ((py_classes_py_Meter_can (record py_classes_py_MeterState {f_limit := (PyInt::litNeg 2), f_unit := (cons 98 (nil Nat)), f_used := (PyInt::lit 0), f_tags := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.DictEnd)), f_history := (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 2)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 3)) (ctor PyValue::Value.Nil))))}) (PyInt::lit 3)) = false),
+  proof: decide{},
+  axioms: []
+}
+
+structure{
+  name: Loop_py_classes_py_Meter_drain_1,
+  type_parameters: [],
+  parameters: [],
+  fields: [{name: s_used, type: PyInt::Value}]
+}
+
+definition{
+  name: loop_py_classes_py_Meter_drain_1,
+  parameters: [loop_it : PyValue::Value, loop_acc : Loop_py_classes_py_Meter_drain_1, sf_limit : PyInt::Value, sf_unit : (List Nat), sf_tags : PyValue::Value, sf_history : PyValue::Value],
+  result: Loop_py_classes_py_Meter_drain_1,
+  body: (match loop_it
+    | PyValue::Value.None => loop_acc
+    | PyValue::Value.Bool loop_b => loop_acc
+    | PyValue::Value.Int loop_i => loop_acc
+    | PyValue::Value.Str loop_s => loop_acc
+    | PyValue::Value.Nil => loop_acc
+    | PyValue::Value.Cons loop_h loop_t => (loop_py_classes_py_Meter_drain_1 loop_t (record Loop_py_classes_py_Meter_drain_1 {s_used := (PyInt::add (project loop_acc s_used) (PyInt::lit 1))}) sf_limit sf_unit sf_tags sf_history)
+    | PyValue::Value.DictEnd => loop_acc
+    | PyValue::Value.Entry loop_k loop_x loop_r => loop_acc),
+  recursive_argument: loop_it
+}
+
+definition{
+  name: py_classes_py_Meter_drain,
+  parameters: [st : py_classes_py_MeterState],
+  result: py_classes_py_MeterState,
+  body: (let loop_r1 : Loop_py_classes_py_Meter_drain_1 := (loop_py_classes_py_Meter_drain_1 (PyValue::range (PyInt::lit 0) (py_classes_py_Meter_left (record py_classes_py_MeterState {f_limit := (project st f_limit), f_unit := (project st f_unit), f_used := (project st f_used), f_tags := (project st f_tags), f_history := (project st f_history)}))) (record Loop_py_classes_py_Meter_drain_1 {s_used := (project st f_used)}) (project st f_limit) (project st f_unit) (project st f_tags) (project st f_history)); (record py_classes_py_MeterState {f_limit := (project st f_limit), f_unit := (project st f_unit), f_used := (project loop_r1 s_used), f_tags := (project st f_tags), f_history := (project st f_history)}))
+}
+
+theorem{
+  name: v_py_classes_py_Meter_drain_1,
+  parameters: [],
+  statement: (((PyInt::eq (project (py_classes_py_Meter_drain (record py_classes_py_MeterState {f_limit := (PyInt::lit 3), f_unit := (nil Nat), f_used := (PyInt::lit 3), f_tags := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)), f_history := (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::none) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (cons 98 (nil Nat)))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (nil Nat)) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::none) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 0)) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 98 (nil Nat))) (ctor PyValue::Value.Nil))))))))))})) f_limit) (PyInt::lit 3)) && ((PyStr::eq (project (py_classes_py_Meter_drain (record py_classes_py_MeterState {f_limit := (PyInt::lit 3), f_unit := (nil Nat), f_used := (PyInt::lit 3), f_tags := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)), f_history := (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::none) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (cons 98 (nil Nat)))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (nil Nat)) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::none) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 0)) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 98 (nil Nat))) (ctor PyValue::Value.Nil))))))))))})) f_unit) (nil Nat)) && ((PyInt::eq (project (py_classes_py_Meter_drain (record py_classes_py_MeterState {f_limit := (PyInt::lit 3), f_unit := (nil Nat), f_used := (PyInt::lit 3), f_tags := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)), f_history := (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::none) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (cons 98 (nil Nat)))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (nil Nat)) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::none) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 0)) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 98 (nil Nat))) (ctor PyValue::Value.Nil))))))))))})) f_used) (PyInt::lit 3)) && ((PyValue::eq (project (py_classes_py_Meter_drain (record py_classes_py_MeterState {f_limit := (PyInt::lit 3), f_unit := (nil Nat), f_used := (PyInt::lit 3), f_tags := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)), f_history := (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::none) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (cons 98 (nil Nat)))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (nil Nat)) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::none) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 0)) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 98 (nil Nat))) (ctor PyValue::Value.Nil))))))))))})) f_tags) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd))) && (PyValue::eq (project (py_classes_py_Meter_drain (record py_classes_py_MeterState {f_limit := (PyInt::lit 3), f_unit := (nil Nat), f_used := (PyInt::lit 3), f_tags := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)), f_history := (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::none) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (cons 98 (nil Nat)))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (nil Nat)) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::none) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 0)) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 98 (nil Nat))) (ctor PyValue::Value.Nil))))))))))})) f_history) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::none) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (cons 98 (nil Nat)))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (nil Nat)) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::none) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 0)) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 98 (nil Nat))) (ctor PyValue::Value.Nil))))))))))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_classes_py_Meter_drain_2,
+  parameters: [],
+  statement: (((PyInt::eq (project (py_classes_py_Meter_drain (record py_classes_py_MeterState {f_limit := (PyInt::lit 2), f_unit := (cons 115 (cons 50 (nil Nat))), f_used := (PyInt::lit 4), f_tags := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 4)) (ctor PyValue::Value.DictEnd)), f_history := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 5)) (ctor PyValue::Value.DictEnd))})) f_limit) (PyInt::lit 2)) && ((PyStr::eq (project (py_classes_py_Meter_drain (record py_classes_py_MeterState {f_limit := (PyInt::lit 2), f_unit := (cons 115 (cons 50 (nil Nat))), f_used := (PyInt::lit 4), f_tags := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 4)) (ctor PyValue::Value.DictEnd)), f_history := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 5)) (ctor PyValue::Value.DictEnd))})) f_unit) (cons 115 (cons 50 (nil Nat)))) && ((PyInt::eq (project (py_classes_py_Meter_drain (record py_classes_py_MeterState {f_limit := (PyInt::lit 2), f_unit := (cons 115 (cons 50 (nil Nat))), f_used := (PyInt::lit 4), f_tags := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 4)) (ctor PyValue::Value.DictEnd)), f_history := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 5)) (ctor PyValue::Value.DictEnd))})) f_used) (PyInt::lit 4)) && ((PyValue::eq (project (py_classes_py_Meter_drain (record py_classes_py_MeterState {f_limit := (PyInt::lit 2), f_unit := (cons 115 (cons 50 (nil Nat))), f_used := (PyInt::lit 4), f_tags := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 4)) (ctor PyValue::Value.DictEnd)), f_history := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 5)) (ctor PyValue::Value.DictEnd))})) f_tags) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 4)) (ctor PyValue::Value.DictEnd))) && (PyValue::eq (project (py_classes_py_Meter_drain (record py_classes_py_MeterState {f_limit := (PyInt::lit 2), f_unit := (cons 115 (cons 50 (nil Nat))), f_used := (PyInt::lit 4), f_tags := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 4)) (ctor PyValue::Value.DictEnd)), f_history := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 5)) (ctor PyValue::Value.DictEnd))})) f_history) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 5)) (ctor PyValue::Value.DictEnd))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_classes_py_Meter_drain_3,
+  parameters: [],
+  statement: (((PyInt::eq (project (py_classes_py_Meter_drain (record py_classes_py_MeterState {f_limit := (PyInt::lit 0), f_unit := (cons 97 (cons 98 (nil Nat))), f_used := (PyInt::lit 0), f_tags := (ctor PyValue::Value.DictEnd), f_history := (ctor PyValue::Value.Nil)})) f_limit) (PyInt::lit 0)) && ((PyStr::eq (project (py_classes_py_Meter_drain (record py_classes_py_MeterState {f_limit := (PyInt::lit 0), f_unit := (cons 97 (cons 98 (nil Nat))), f_used := (PyInt::lit 0), f_tags := (ctor PyValue::Value.DictEnd), f_history := (ctor PyValue::Value.Nil)})) f_unit) (cons 97 (cons 98 (nil Nat)))) && ((PyInt::eq (project (py_classes_py_Meter_drain (record py_classes_py_MeterState {f_limit := (PyInt::lit 0), f_unit := (cons 97 (cons 98 (nil Nat))), f_used := (PyInt::lit 0), f_tags := (ctor PyValue::Value.DictEnd), f_history := (ctor PyValue::Value.Nil)})) f_used) (PyInt::lit 0)) && ((PyValue::eq (project (py_classes_py_Meter_drain (record py_classes_py_MeterState {f_limit := (PyInt::lit 0), f_unit := (cons 97 (cons 98 (nil Nat))), f_used := (PyInt::lit 0), f_tags := (ctor PyValue::Value.DictEnd), f_history := (ctor PyValue::Value.Nil)})) f_tags) (ctor PyValue::Value.DictEnd)) && (PyValue::eq (project (py_classes_py_Meter_drain (record py_classes_py_MeterState {f_limit := (PyInt::lit 0), f_unit := (cons 97 (cons 98 (nil Nat))), f_used := (PyInt::lit 0), f_tags := (ctor PyValue::Value.DictEnd), f_history := (ctor PyValue::Value.Nil)})) f_history) (ctor PyValue::Value.Nil)))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_classes_py_Meter_drain_4,
+  parameters: [],
+  statement: (((PyInt::eq (project (py_classes_py_Meter_drain (record py_classes_py_MeterState {f_limit := (PyInt::litNeg 1), f_unit := (cons 97 (nil Nat)), f_used := (PyInt::litNeg 1), f_tags := (PyValue::none), f_history := (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (cons 98 (nil Nat)))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Nil))))})) f_limit) (PyInt::litNeg 1)) && ((PyStr::eq (project (py_classes_py_Meter_drain (record py_classes_py_MeterState {f_limit := (PyInt::litNeg 1), f_unit := (cons 97 (nil Nat)), f_used := (PyInt::litNeg 1), f_tags := (PyValue::none), f_history := (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (cons 98 (nil Nat)))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Nil))))})) f_unit) (cons 97 (nil Nat))) && ((PyInt::eq (project (py_classes_py_Meter_drain (record py_classes_py_MeterState {f_limit := (PyInt::litNeg 1), f_unit := (cons 97 (nil Nat)), f_used := (PyInt::litNeg 1), f_tags := (PyValue::none), f_history := (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (cons 98 (nil Nat)))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Nil))))})) f_used) (PyInt::litNeg 1)) && ((PyValue::eq (project (py_classes_py_Meter_drain (record py_classes_py_MeterState {f_limit := (PyInt::litNeg 1), f_unit := (cons 97 (nil Nat)), f_used := (PyInt::litNeg 1), f_tags := (PyValue::none), f_history := (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (cons 98 (nil Nat)))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Nil))))})) f_tags) (PyValue::none)) && (PyValue::eq (project (py_classes_py_Meter_drain (record py_classes_py_MeterState {f_limit := (PyInt::litNeg 1), f_unit := (cons 97 (nil Nat)), f_used := (PyInt::litNeg 1), f_tags := (PyValue::none), f_history := (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (cons 98 (nil Nat)))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Nil))))})) f_history) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (cons 98 (nil Nat)))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Nil))))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_classes_py_Meter_drain_5,
+  parameters: [],
+  statement: (((PyInt::eq (project (py_classes_py_Meter_drain (record py_classes_py_MeterState {f_limit := (PyInt::lit 1), f_unit := (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat)))))), f_used := (PyInt::lit 1), f_tags := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.DictEnd)), f_history := (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 2)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 3)) (ctor PyValue::Value.Nil))))})) f_limit) (PyInt::lit 1)) && ((PyStr::eq (project (py_classes_py_Meter_drain (record py_classes_py_MeterState {f_limit := (PyInt::lit 1), f_unit := (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat)))))), f_used := (PyInt::lit 1), f_tags := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.DictEnd)), f_history := (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 2)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 3)) (ctor PyValue::Value.Nil))))})) f_unit) (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat))))))) && ((PyInt::eq (project (py_classes_py_Meter_drain (record py_classes_py_MeterState {f_limit := (PyInt::lit 1), f_unit := (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat)))))), f_used := (PyInt::lit 1), f_tags := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.DictEnd)), f_history := (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 2)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 3)) (ctor PyValue::Value.Nil))))})) f_used) (PyInt::lit 1)) && ((PyValue::eq (project (py_classes_py_Meter_drain (record py_classes_py_MeterState {f_limit := (PyInt::lit 1), f_unit := (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat)))))), f_used := (PyInt::lit 1), f_tags := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.DictEnd)), f_history := (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 2)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 3)) (ctor PyValue::Value.Nil))))})) f_tags) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.DictEnd))) && (PyValue::eq (project (py_classes_py_Meter_drain (record py_classes_py_MeterState {f_limit := (PyInt::lit 1), f_unit := (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat)))))), f_used := (PyInt::lit 1), f_tags := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.DictEnd)), f_history := (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 2)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 3)) (ctor PyValue::Value.Nil))))})) f_history) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 2)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 3)) (ctor PyValue::Value.Nil))))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_classes_py_Meter_drain_6,
+  parameters: [],
+  statement: (((PyInt::eq (project (py_classes_py_Meter_drain (record py_classes_py_MeterState {f_limit := (PyInt::lit 2), f_unit := (cons 32 (cons 97 (cons 32 (nil Nat)))), f_used := (PyInt::lit 1), f_tags := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (cons 97 (nil Nat)))) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Nil))) (ctor PyValue::Value.DictEnd)), f_history := (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (cons 98 (nil Nat)))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Nil))))})) f_limit) (PyInt::lit 2)) && ((PyStr::eq (project (py_classes_py_Meter_drain (record py_classes_py_MeterState {f_limit := (PyInt::lit 2), f_unit := (cons 32 (cons 97 (cons 32 (nil Nat)))), f_used := (PyInt::lit 1), f_tags := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (cons 97 (nil Nat)))) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Nil))) (ctor PyValue::Value.DictEnd)), f_history := (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (cons 98 (nil Nat)))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Nil))))})) f_unit) (cons 32 (cons 97 (cons 32 (nil Nat))))) && ((PyInt::eq (project (py_classes_py_Meter_drain (record py_classes_py_MeterState {f_limit := (PyInt::lit 2), f_unit := (cons 32 (cons 97 (cons 32 (nil Nat)))), f_used := (PyInt::lit 1), f_tags := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (cons 97 (nil Nat)))) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Nil))) (ctor PyValue::Value.DictEnd)), f_history := (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (cons 98 (nil Nat)))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Nil))))})) f_used) (PyInt::lit 2)) && ((PyValue::eq (project (py_classes_py_Meter_drain (record py_classes_py_MeterState {f_limit := (PyInt::lit 2), f_unit := (cons 32 (cons 97 (cons 32 (nil Nat)))), f_used := (PyInt::lit 1), f_tags := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (cons 97 (nil Nat)))) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Nil))) (ctor PyValue::Value.DictEnd)), f_history := (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (cons 98 (nil Nat)))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Nil))))})) f_tags) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (cons 97 (nil Nat)))) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Nil))) (ctor PyValue::Value.DictEnd))) && (PyValue::eq (project (py_classes_py_Meter_drain (record py_classes_py_MeterState {f_limit := (PyInt::lit 2), f_unit := (cons 32 (cons 97 (cons 32 (nil Nat)))), f_used := (PyInt::lit 1), f_tags := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (cons 97 (nil Nat)))) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Nil))) (ctor PyValue::Value.DictEnd)), f_history := (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (cons 98 (nil Nat)))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Nil))))})) f_history) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (cons 98 (nil Nat)))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Nil))))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_classes_py_Meter_drain_7,
+  parameters: [],
+  statement: (((PyInt::eq (project (py_classes_py_Meter_drain (record py_classes_py_MeterState {f_limit := (PyInt::lit 0), f_unit := (cons 97 (nil Nat)), f_used := (PyInt::lit 3), f_tags := (PyValue::ofBool true), f_history := (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Cons (ctor PyValue::Value.DictEnd) (ctor PyValue::Value.Nil)))})) f_limit) (PyInt::lit 0)) && ((PyStr::eq (project (py_classes_py_Meter_drain (record py_classes_py_MeterState {f_limit := (PyInt::lit 0), f_unit := (cons 97 (nil Nat)), f_used := (PyInt::lit 3), f_tags := (PyValue::ofBool true), f_history := (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Cons (ctor PyValue::Value.DictEnd) (ctor PyValue::Value.Nil)))})) f_unit) (cons 97 (nil Nat))) && ((PyInt::eq (project (py_classes_py_Meter_drain (record py_classes_py_MeterState {f_limit := (PyInt::lit 0), f_unit := (cons 97 (nil Nat)), f_used := (PyInt::lit 3), f_tags := (PyValue::ofBool true), f_history := (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Cons (ctor PyValue::Value.DictEnd) (ctor PyValue::Value.Nil)))})) f_used) (PyInt::lit 3)) && ((PyValue::eq (project (py_classes_py_Meter_drain (record py_classes_py_MeterState {f_limit := (PyInt::lit 0), f_unit := (cons 97 (nil Nat)), f_used := (PyInt::lit 3), f_tags := (PyValue::ofBool true), f_history := (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Cons (ctor PyValue::Value.DictEnd) (ctor PyValue::Value.Nil)))})) f_tags) (PyValue::ofBool true)) && (PyValue::eq (project (py_classes_py_Meter_drain (record py_classes_py_MeterState {f_limit := (PyInt::lit 0), f_unit := (cons 97 (nil Nat)), f_used := (PyInt::lit 3), f_tags := (PyValue::ofBool true), f_history := (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Cons (ctor PyValue::Value.DictEnd) (ctor PyValue::Value.Nil)))})) f_history) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Cons (ctor PyValue::Value.DictEnd) (ctor PyValue::Value.Nil)))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_classes_py_Meter_drain_8,
+  parameters: [],
+  statement: (((PyInt::eq (project (py_classes_py_Meter_drain (record py_classes_py_MeterState {f_limit := (PyInt::lit 1), f_unit := (cons 32 (cons 97 (cons 32 (nil Nat)))), f_used := (PyInt::lit 2), f_tags := (PyValue::ofStr (cons 97 (cons 98 (nil Nat)))), f_history := (ctor PyValue::Value.Cons (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Nil)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Nil) (ctor PyValue::Value.Cons (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Nil)) (ctor PyValue::Value.Nil))))})) f_limit) (PyInt::lit 1)) && ((PyStr::eq (project (py_classes_py_Meter_drain (record py_classes_py_MeterState {f_limit := (PyInt::lit 1), f_unit := (cons 32 (cons 97 (cons 32 (nil Nat)))), f_used := (PyInt::lit 2), f_tags := (PyValue::ofStr (cons 97 (cons 98 (nil Nat)))), f_history := (ctor PyValue::Value.Cons (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Nil)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Nil) (ctor PyValue::Value.Cons (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Nil)) (ctor PyValue::Value.Nil))))})) f_unit) (cons 32 (cons 97 (cons 32 (nil Nat))))) && ((PyInt::eq (project (py_classes_py_Meter_drain (record py_classes_py_MeterState {f_limit := (PyInt::lit 1), f_unit := (cons 32 (cons 97 (cons 32 (nil Nat)))), f_used := (PyInt::lit 2), f_tags := (PyValue::ofStr (cons 97 (cons 98 (nil Nat)))), f_history := (ctor PyValue::Value.Cons (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Nil)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Nil) (ctor PyValue::Value.Cons (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Nil)) (ctor PyValue::Value.Nil))))})) f_used) (PyInt::lit 2)) && ((PyValue::eq (project (py_classes_py_Meter_drain (record py_classes_py_MeterState {f_limit := (PyInt::lit 1), f_unit := (cons 32 (cons 97 (cons 32 (nil Nat)))), f_used := (PyInt::lit 2), f_tags := (PyValue::ofStr (cons 97 (cons 98 (nil Nat)))), f_history := (ctor PyValue::Value.Cons (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Nil)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Nil) (ctor PyValue::Value.Cons (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Nil)) (ctor PyValue::Value.Nil))))})) f_tags) (PyValue::ofStr (cons 97 (cons 98 (nil Nat))))) && (PyValue::eq (project (py_classes_py_Meter_drain (record py_classes_py_MeterState {f_limit := (PyInt::lit 1), f_unit := (cons 32 (cons 97 (cons 32 (nil Nat)))), f_used := (PyInt::lit 2), f_tags := (PyValue::ofStr (cons 97 (cons 98 (nil Nat)))), f_history := (ctor PyValue::Value.Cons (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Nil)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Nil) (ctor PyValue::Value.Cons (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Nil)) (ctor PyValue::Value.Nil))))})) f_history) (ctor PyValue::Value.Cons (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Nil)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Nil) (ctor PyValue::Value.Cons (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Nil)) (ctor PyValue::Value.Nil))))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+definition{
+  name: py_classes_py_Meter_record,
+  parameters: [st : py_classes_py_MeterState, n : PyInt::Value],
+  result: py_classes_py_MeterState,
+  body: (if (py_classes_py_Meter_can (record py_classes_py_MeterState {f_limit := (project st f_limit), f_unit := (project st f_unit), f_used := (project st f_used), f_tags := (project st f_tags), f_history := (project st f_history)}) n) then (record py_classes_py_MeterState {f_limit := (project st f_limit), f_unit := (project st f_unit), f_used := (PyInt::add (project st f_used) n), f_tags := (project st f_tags), f_history := (project st f_history)}) else (record py_classes_py_MeterState {f_limit := (project st f_limit), f_unit := (project st f_unit), f_used := (project st f_used), f_tags := (project st f_tags), f_history := (project st f_history)}))
+}
+
+theorem{
+  name: v_py_classes_py_Meter_record_1,
+  parameters: [],
+  statement: (((PyInt::eq (project (py_classes_py_Meter_record (record py_classes_py_MeterState {f_limit := (PyInt::lit 3), f_unit := (nil Nat), f_used := (PyInt::lit 3), f_tags := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)), f_history := (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::none) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (cons 98 (nil Nat)))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (nil Nat)) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::none) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 0)) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 98 (nil Nat))) (ctor PyValue::Value.Nil))))))))))}) (PyInt::lit 3)) f_limit) (PyInt::lit 3)) && ((PyStr::eq (project (py_classes_py_Meter_record (record py_classes_py_MeterState {f_limit := (PyInt::lit 3), f_unit := (nil Nat), f_used := (PyInt::lit 3), f_tags := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)), f_history := (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::none) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (cons 98 (nil Nat)))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (nil Nat)) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::none) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 0)) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 98 (nil Nat))) (ctor PyValue::Value.Nil))))))))))}) (PyInt::lit 3)) f_unit) (nil Nat)) && ((PyInt::eq (project (py_classes_py_Meter_record (record py_classes_py_MeterState {f_limit := (PyInt::lit 3), f_unit := (nil Nat), f_used := (PyInt::lit 3), f_tags := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)), f_history := (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::none) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (cons 98 (nil Nat)))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (nil Nat)) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::none) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 0)) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 98 (nil Nat))) (ctor PyValue::Value.Nil))))))))))}) (PyInt::lit 3)) f_used) (PyInt::lit 3)) && ((PyValue::eq (project (py_classes_py_Meter_record (record py_classes_py_MeterState {f_limit := (PyInt::lit 3), f_unit := (nil Nat), f_used := (PyInt::lit 3), f_tags := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)), f_history := (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::none) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (cons 98 (nil Nat)))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (nil Nat)) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::none) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 0)) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 98 (nil Nat))) (ctor PyValue::Value.Nil))))))))))}) (PyInt::lit 3)) f_tags) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd))) && (PyValue::eq (project (py_classes_py_Meter_record (record py_classes_py_MeterState {f_limit := (PyInt::lit 3), f_unit := (nil Nat), f_used := (PyInt::lit 3), f_tags := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)), f_history := (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::none) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (cons 98 (nil Nat)))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (nil Nat)) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::none) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 0)) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 98 (nil Nat))) (ctor PyValue::Value.Nil))))))))))}) (PyInt::lit 3)) f_history) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::none) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (cons 98 (nil Nat)))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (nil Nat)) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::none) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 0)) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 98 (nil Nat))) (ctor PyValue::Value.Nil))))))))))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_classes_py_Meter_record_2,
+  parameters: [],
+  statement: (((PyInt::eq (project (py_classes_py_Meter_record (record py_classes_py_MeterState {f_limit := (PyInt::lit 3), f_unit := (cons 115 (cons 51 (nil Nat))), f_used := (PyInt::lit 5), f_tags := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 5)) (ctor PyValue::Value.DictEnd)), f_history := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 6)) (ctor PyValue::Value.DictEnd))}) (PyInt::lit 2)) f_limit) (PyInt::lit 3)) && ((PyStr::eq (project (py_classes_py_Meter_record (record py_classes_py_MeterState {f_limit := (PyInt::lit 3), f_unit := (cons 115 (cons 51 (nil Nat))), f_used := (PyInt::lit 5), f_tags := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 5)) (ctor PyValue::Value.DictEnd)), f_history := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 6)) (ctor PyValue::Value.DictEnd))}) (PyInt::lit 2)) f_unit) (cons 115 (cons 51 (nil Nat)))) && ((PyInt::eq (project (py_classes_py_Meter_record (record py_classes_py_MeterState {f_limit := (PyInt::lit 3), f_unit := (cons 115 (cons 51 (nil Nat))), f_used := (PyInt::lit 5), f_tags := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 5)) (ctor PyValue::Value.DictEnd)), f_history := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 6)) (ctor PyValue::Value.DictEnd))}) (PyInt::lit 2)) f_used) (PyInt::lit 5)) && ((PyValue::eq (project (py_classes_py_Meter_record (record py_classes_py_MeterState {f_limit := (PyInt::lit 3), f_unit := (cons 115 (cons 51 (nil Nat))), f_used := (PyInt::lit 5), f_tags := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 5)) (ctor PyValue::Value.DictEnd)), f_history := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 6)) (ctor PyValue::Value.DictEnd))}) (PyInt::lit 2)) f_tags) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 5)) (ctor PyValue::Value.DictEnd))) && (PyValue::eq (project (py_classes_py_Meter_record (record py_classes_py_MeterState {f_limit := (PyInt::lit 3), f_unit := (cons 115 (cons 51 (nil Nat))), f_used := (PyInt::lit 5), f_tags := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 5)) (ctor PyValue::Value.DictEnd)), f_history := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 6)) (ctor PyValue::Value.DictEnd))}) (PyInt::lit 2)) f_history) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 6)) (ctor PyValue::Value.DictEnd))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_classes_py_Meter_record_3,
+  parameters: [],
+  statement: (((PyInt::eq (project (py_classes_py_Meter_record (record py_classes_py_MeterState {f_limit := (PyInt::lit 0), f_unit := (cons 97 (cons 98 (nil Nat))), f_used := (PyInt::lit 0), f_tags := (ctor PyValue::Value.DictEnd), f_history := (ctor PyValue::Value.Nil)}) (PyInt::lit 0)) f_limit) (PyInt::lit 0)) && ((PyStr::eq (project (py_classes_py_Meter_record (record py_classes_py_MeterState {f_limit := (PyInt::lit 0), f_unit := (cons 97 (cons 98 (nil Nat))), f_used := (PyInt::lit 0), f_tags := (ctor PyValue::Value.DictEnd), f_history := (ctor PyValue::Value.Nil)}) (PyInt::lit 0)) f_unit) (cons 97 (cons 98 (nil Nat)))) && ((PyInt::eq (project (py_classes_py_Meter_record (record py_classes_py_MeterState {f_limit := (PyInt::lit 0), f_unit := (cons 97 (cons 98 (nil Nat))), f_used := (PyInt::lit 0), f_tags := (ctor PyValue::Value.DictEnd), f_history := (ctor PyValue::Value.Nil)}) (PyInt::lit 0)) f_used) (PyInt::lit 0)) && ((PyValue::eq (project (py_classes_py_Meter_record (record py_classes_py_MeterState {f_limit := (PyInt::lit 0), f_unit := (cons 97 (cons 98 (nil Nat))), f_used := (PyInt::lit 0), f_tags := (ctor PyValue::Value.DictEnd), f_history := (ctor PyValue::Value.Nil)}) (PyInt::lit 0)) f_tags) (ctor PyValue::Value.DictEnd)) && (PyValue::eq (project (py_classes_py_Meter_record (record py_classes_py_MeterState {f_limit := (PyInt::lit 0), f_unit := (cons 97 (cons 98 (nil Nat))), f_used := (PyInt::lit 0), f_tags := (ctor PyValue::Value.DictEnd), f_history := (ctor PyValue::Value.Nil)}) (PyInt::lit 0)) f_history) (ctor PyValue::Value.Nil)))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_classes_py_Meter_record_4,
+  parameters: [],
+  statement: (((PyInt::eq (project (py_classes_py_Meter_record (record py_classes_py_MeterState {f_limit := (PyInt::litNeg 1), f_unit := (cons 97 (nil Nat)), f_used := (PyInt::litNeg 1), f_tags := (PyValue::none), f_history := (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (cons 98 (nil Nat)))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Nil))))}) (PyInt::litNeg 1)) f_limit) (PyInt::litNeg 1)) && ((PyStr::eq (project (py_classes_py_Meter_record (record py_classes_py_MeterState {f_limit := (PyInt::litNeg 1), f_unit := (cons 97 (nil Nat)), f_used := (PyInt::litNeg 1), f_tags := (PyValue::none), f_history := (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (cons 98 (nil Nat)))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Nil))))}) (PyInt::litNeg 1)) f_unit) (cons 97 (nil Nat))) && ((PyInt::eq (project (py_classes_py_Meter_record (record py_classes_py_MeterState {f_limit := (PyInt::litNeg 1), f_unit := (cons 97 (nil Nat)), f_used := (PyInt::litNeg 1), f_tags := (PyValue::none), f_history := (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (cons 98 (nil Nat)))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Nil))))}) (PyInt::litNeg 1)) f_used) (PyInt::litNeg 2)) && ((PyValue::eq (project (py_classes_py_Meter_record (record py_classes_py_MeterState {f_limit := (PyInt::litNeg 1), f_unit := (cons 97 (nil Nat)), f_used := (PyInt::litNeg 1), f_tags := (PyValue::none), f_history := (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (cons 98 (nil Nat)))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Nil))))}) (PyInt::litNeg 1)) f_tags) (PyValue::none)) && (PyValue::eq (project (py_classes_py_Meter_record (record py_classes_py_MeterState {f_limit := (PyInt::litNeg 1), f_unit := (cons 97 (nil Nat)), f_used := (PyInt::litNeg 1), f_tags := (PyValue::none), f_history := (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (cons 98 (nil Nat)))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Nil))))}) (PyInt::litNeg 1)) f_history) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (cons 98 (nil Nat)))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Nil))))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_classes_py_Meter_record_5,
+  parameters: [],
+  statement: (((PyInt::eq (project (py_classes_py_Meter_record (record py_classes_py_MeterState {f_limit := (PyInt::lit 1), f_unit := (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat)))))), f_used := (PyInt::lit 1), f_tags := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.DictEnd)), f_history := (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 2)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 3)) (ctor PyValue::Value.Nil))))}) (PyInt::lit 1)) f_limit) (PyInt::lit 1)) && ((PyStr::eq (project (py_classes_py_Meter_record (record py_classes_py_MeterState {f_limit := (PyInt::lit 1), f_unit := (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat)))))), f_used := (PyInt::lit 1), f_tags := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.DictEnd)), f_history := (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 2)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 3)) (ctor PyValue::Value.Nil))))}) (PyInt::lit 1)) f_unit) (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat))))))) && ((PyInt::eq (project (py_classes_py_Meter_record (record py_classes_py_MeterState {f_limit := (PyInt::lit 1), f_unit := (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat)))))), f_used := (PyInt::lit 1), f_tags := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.DictEnd)), f_history := (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 2)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 3)) (ctor PyValue::Value.Nil))))}) (PyInt::lit 1)) f_used) (PyInt::lit 1)) && ((PyValue::eq (project (py_classes_py_Meter_record (record py_classes_py_MeterState {f_limit := (PyInt::lit 1), f_unit := (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat)))))), f_used := (PyInt::lit 1), f_tags := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.DictEnd)), f_history := (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 2)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 3)) (ctor PyValue::Value.Nil))))}) (PyInt::lit 1)) f_tags) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.DictEnd))) && (PyValue::eq (project (py_classes_py_Meter_record (record py_classes_py_MeterState {f_limit := (PyInt::lit 1), f_unit := (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat)))))), f_used := (PyInt::lit 1), f_tags := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.DictEnd)), f_history := (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 2)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 3)) (ctor PyValue::Value.Nil))))}) (PyInt::lit 1)) f_history) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 2)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 3)) (ctor PyValue::Value.Nil))))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_classes_py_Meter_record_6,
+  parameters: [],
+  statement: (((PyInt::eq (project (py_classes_py_Meter_record (record py_classes_py_MeterState {f_limit := (PyInt::lit 1), f_unit := (cons 72 (cons 105 (cons 32 (cons 116 (cons 104 (cons 101 (cons 114 (cons 101 (nil Nat))))))))), f_used := (PyInt::litNeg 1), f_tags := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (cons 97 (nil Nat)))) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Nil))) (ctor PyValue::Value.DictEnd)), f_history := (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 3)) (ctor PyValue::Value.Nil))}) (PyInt::lit 2)) f_limit) (PyInt::lit 1)) && ((PyStr::eq (project (py_classes_py_Meter_record (record py_classes_py_MeterState {f_limit := (PyInt::lit 1), f_unit := (cons 72 (cons 105 (cons 32 (cons 116 (cons 104 (cons 101 (cons 114 (cons 101 (nil Nat))))))))), f_used := (PyInt::litNeg 1), f_tags := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (cons 97 (nil Nat)))) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Nil))) (ctor PyValue::Value.DictEnd)), f_history := (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 3)) (ctor PyValue::Value.Nil))}) (PyInt::lit 2)) f_unit) (cons 72 (cons 105 (cons 32 (cons 116 (cons 104 (cons 101 (cons 114 (cons 101 (nil Nat)))))))))) && ((PyInt::eq (project (py_classes_py_Meter_record (record py_classes_py_MeterState {f_limit := (PyInt::lit 1), f_unit := (cons 72 (cons 105 (cons 32 (cons 116 (cons 104 (cons 101 (cons 114 (cons 101 (nil Nat))))))))), f_used := (PyInt::litNeg 1), f_tags := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (cons 97 (nil Nat)))) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Nil))) (ctor PyValue::Value.DictEnd)), f_history := (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 3)) (ctor PyValue::Value.Nil))}) (PyInt::lit 2)) f_used) (PyInt::lit 1)) && ((PyValue::eq (project (py_classes_py_Meter_record (record py_classes_py_MeterState {f_limit := (PyInt::lit 1), f_unit := (cons 72 (cons 105 (cons 32 (cons 116 (cons 104 (cons 101 (cons 114 (cons 101 (nil Nat))))))))), f_used := (PyInt::litNeg 1), f_tags := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (cons 97 (nil Nat)))) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Nil))) (ctor PyValue::Value.DictEnd)), f_history := (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 3)) (ctor PyValue::Value.Nil))}) (PyInt::lit 2)) f_tags) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (cons 97 (nil Nat)))) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Nil))) (ctor PyValue::Value.DictEnd))) && (PyValue::eq (project (py_classes_py_Meter_record (record py_classes_py_MeterState {f_limit := (PyInt::lit 1), f_unit := (cons 72 (cons 105 (cons 32 (cons 116 (cons 104 (cons 101 (cons 114 (cons 101 (nil Nat))))))))), f_used := (PyInt::litNeg 1), f_tags := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (cons 97 (nil Nat)))) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Nil))) (ctor PyValue::Value.DictEnd)), f_history := (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 3)) (ctor PyValue::Value.Nil))}) (PyInt::lit 2)) f_history) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 3)) (ctor PyValue::Value.Nil))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_classes_py_Meter_record_7,
+  parameters: [],
+  statement: (((PyInt::eq (project (py_classes_py_Meter_record (record py_classes_py_MeterState {f_limit := (PyInt::lit 1), f_unit := (cons 100 (cons 97 (cons 116 (cons 97 (cons 46 (cons 99 (cons 115 (cons 118 (nil Nat))))))))), f_used := (PyInt::lit 0), f_tags := (PyValue::ofInt (PyInt::litNeg 1)), f_history := (ctor PyValue::Value.Cons (PyValue::ofStr (nil Nat)) (ctor PyValue::Value.Cons (PyValue::ofStr (nil Nat)) (ctor PyValue::Value.Nil)))}) (PyInt::litNeg 2)) f_limit) (PyInt::lit 1)) && ((PyStr::eq (project (py_classes_py_Meter_record (record py_classes_py_MeterState {f_limit := (PyInt::lit 1), f_unit := (cons 100 (cons 97 (cons 116 (cons 97 (cons 46 (cons 99 (cons 115 (cons 118 (nil Nat))))))))), f_used := (PyInt::lit 0), f_tags := (PyValue::ofInt (PyInt::litNeg 1)), f_history := (ctor PyValue::Value.Cons (PyValue::ofStr (nil Nat)) (ctor PyValue::Value.Cons (PyValue::ofStr (nil Nat)) (ctor PyValue::Value.Nil)))}) (PyInt::litNeg 2)) f_unit) (cons 100 (cons 97 (cons 116 (cons 97 (cons 46 (cons 99 (cons 115 (cons 118 (nil Nat)))))))))) && ((PyInt::eq (project (py_classes_py_Meter_record (record py_classes_py_MeterState {f_limit := (PyInt::lit 1), f_unit := (cons 100 (cons 97 (cons 116 (cons 97 (cons 46 (cons 99 (cons 115 (cons 118 (nil Nat))))))))), f_used := (PyInt::lit 0), f_tags := (PyValue::ofInt (PyInt::litNeg 1)), f_history := (ctor PyValue::Value.Cons (PyValue::ofStr (nil Nat)) (ctor PyValue::Value.Cons (PyValue::ofStr (nil Nat)) (ctor PyValue::Value.Nil)))}) (PyInt::litNeg 2)) f_used) (PyInt::litNeg 2)) && ((PyValue::eq (project (py_classes_py_Meter_record (record py_classes_py_MeterState {f_limit := (PyInt::lit 1), f_unit := (cons 100 (cons 97 (cons 116 (cons 97 (cons 46 (cons 99 (cons 115 (cons 118 (nil Nat))))))))), f_used := (PyInt::lit 0), f_tags := (PyValue::ofInt (PyInt::litNeg 1)), f_history := (ctor PyValue::Value.Cons (PyValue::ofStr (nil Nat)) (ctor PyValue::Value.Cons (PyValue::ofStr (nil Nat)) (ctor PyValue::Value.Nil)))}) (PyInt::litNeg 2)) f_tags) (PyValue::ofInt (PyInt::litNeg 1))) && (PyValue::eq (project (py_classes_py_Meter_record (record py_classes_py_MeterState {f_limit := (PyInt::lit 1), f_unit := (cons 100 (cons 97 (cons 116 (cons 97 (cons 46 (cons 99 (cons 115 (cons 118 (nil Nat))))))))), f_used := (PyInt::lit 0), f_tags := (PyValue::ofInt (PyInt::litNeg 1)), f_history := (ctor PyValue::Value.Cons (PyValue::ofStr (nil Nat)) (ctor PyValue::Value.Cons (PyValue::ofStr (nil Nat)) (ctor PyValue::Value.Nil)))}) (PyInt::litNeg 2)) f_history) (ctor PyValue::Value.Cons (PyValue::ofStr (nil Nat)) (ctor PyValue::Value.Cons (PyValue::ofStr (nil Nat)) (ctor PyValue::Value.Nil)))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_classes_py_Meter_record_8,
+  parameters: [],
+  statement: (((PyInt::eq (project (py_classes_py_Meter_record (record py_classes_py_MeterState {f_limit := (PyInt::litNeg 2), f_unit := (cons 49 (cons 48 (nil Nat))), f_used := (PyInt::lit 3), f_tags := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofBool true) (ctor PyValue::Value.DictEnd)), f_history := (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat))))))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Nil))))}) (PyInt::litNeg 2)) f_limit) (PyInt::litNeg 2)) && ((PyStr::eq (project (py_classes_py_Meter_record (record py_classes_py_MeterState {f_limit := (PyInt::litNeg 2), f_unit := (cons 49 (cons 48 (nil Nat))), f_used := (PyInt::lit 3), f_tags := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofBool true) (ctor PyValue::Value.DictEnd)), f_history := (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat))))))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Nil))))}) (PyInt::litNeg 2)) f_unit) (cons 49 (cons 48 (nil Nat)))) && ((PyInt::eq (project (py_classes_py_Meter_record (record py_classes_py_MeterState {f_limit := (PyInt::litNeg 2), f_unit := (cons 49 (cons 48 (nil Nat))), f_used := (PyInt::lit 3), f_tags := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofBool true) (ctor PyValue::Value.DictEnd)), f_history := (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat))))))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Nil))))}) (PyInt::litNeg 2)) f_used) (PyInt::lit 3)) && ((PyValue::eq (project (py_classes_py_Meter_record (record py_classes_py_MeterState {f_limit := (PyInt::litNeg 2), f_unit := (cons 49 (cons 48 (nil Nat))), f_used := (PyInt::lit 3), f_tags := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofBool true) (ctor PyValue::Value.DictEnd)), f_history := (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat))))))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Nil))))}) (PyInt::litNeg 2)) f_tags) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofBool true) (ctor PyValue::Value.DictEnd))) && (PyValue::eq (project (py_classes_py_Meter_record (record py_classes_py_MeterState {f_limit := (PyInt::litNeg 2), f_unit := (cons 49 (cons 48 (nil Nat))), f_used := (PyInt::lit 3), f_tags := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofBool true) (ctor PyValue::Value.DictEnd)), f_history := (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat))))))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Nil))))}) (PyInt::litNeg 2)) f_history) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat))))))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Nil))))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+definition{
+  name: py_classes_py_Meter_report,
+  parameters: [st : py_classes_py_MeterState],
+  result: (List Nat),
+  body: (PyStr::concat (PyStr::ofInt (project st f_used)) (PyStr::concat (cons 32 (cons 111 (cons 102 (cons 32 (nil Nat))))) (PyStr::concat (PyStr::ofInt (project st f_limit)) (PyStr::concat (cons 32 (nil Nat)) (project st f_unit)))))
+}
+
+theorem{
+  name: v_py_classes_py_Meter_report_1,
+  parameters: [],
+  statement: ((PyStr::eq (py_classes_py_Meter_report (record py_classes_py_MeterState {f_limit := (PyInt::lit 3), f_unit := (nil Nat), f_used := (PyInt::lit 3), f_tags := (ctor PyValue::Value.Entry (cons 32 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Entry (cons 32 (cons 111 (cons 102 (cons 32 (nil Nat))))) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd))), f_history := (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::none) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (cons 98 (nil Nat)))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 32 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (nil Nat)) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::none) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 0)) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 98 (nil Nat))) (ctor PyValue::Value.Nil))))))))))})) (cons 51 (cons 32 (cons 111 (cons 102 (cons 32 (cons 51 (cons 32 (nil Nat))))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_classes_py_Meter_report_2,
+  parameters: [],
+  statement: ((PyStr::eq (py_classes_py_Meter_report (record py_classes_py_MeterState {f_limit := (PyInt::lit 2), f_unit := (cons 115 (cons 50 (nil Nat))), f_used := (PyInt::lit 4), f_tags := (ctor PyValue::Value.Entry (cons 32 (nil Nat)) (PyValue::ofInt (PyInt::lit 4)) (ctor PyValue::Value.DictEnd)), f_history := (ctor PyValue::Value.Entry (cons 32 (nil Nat)) (PyValue::ofInt (PyInt::lit 5)) (ctor PyValue::Value.DictEnd))})) (cons 52 (cons 32 (cons 111 (cons 102 (cons 32 (cons 50 (cons 32 (cons 115 (cons 50 (nil Nat))))))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_classes_py_Meter_report_3,
+  parameters: [],
+  statement: ((PyStr::eq (py_classes_py_Meter_report (record py_classes_py_MeterState {f_limit := (PyInt::lit 0), f_unit := (cons 97 (cons 98 (nil Nat))), f_used := (PyInt::lit 0), f_tags := (ctor PyValue::Value.DictEnd), f_history := (ctor PyValue::Value.Nil)})) (cons 48 (cons 32 (cons 111 (cons 102 (cons 32 (cons 48 (cons 32 (cons 97 (cons 98 (nil Nat))))))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_classes_py_Meter_report_4,
+  parameters: [],
+  statement: ((PyStr::eq (py_classes_py_Meter_report (record py_classes_py_MeterState {f_limit := (PyInt::litNeg 1), f_unit := (cons 97 (nil Nat)), f_used := (PyInt::litNeg 1), f_tags := (PyValue::none), f_history := (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (cons 98 (nil Nat)))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Nil))))})) (cons 45 (cons 49 (cons 32 (cons 111 (cons 102 (cons 32 (cons 45 (cons 49 (cons 32 (cons 97 (nil Nat)))))))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_classes_py_Meter_report_5,
+  parameters: [],
+  statement: ((PyStr::eq (py_classes_py_Meter_report (record py_classes_py_MeterState {f_limit := (PyInt::lit 1), f_unit := (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat)))))), f_used := (PyInt::lit 1), f_tags := (ctor PyValue::Value.Entry (cons 32 (nil Nat)) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.Entry (cons 32 (cons 111 (cons 102 (cons 32 (nil Nat))))) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.DictEnd))), f_history := (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 2)) (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 3)) (ctor PyValue::Value.Nil))))})) (cons 49 (cons 32 (cons 111 (cons 102 (cons 32 (cons 49 (cons 32 (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat)))))))))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_classes_py_Meter_report_6,
+  parameters: [],
+  statement: ((PyStr::eq (py_classes_py_Meter_report (record py_classes_py_MeterState {f_limit := (PyInt::lit 1), f_unit := (cons 100 (cons 97 (cons 116 (cons 97 (cons 46 (cons 99 (cons 115 (cons 118 (nil Nat))))))))), f_used := (PyInt::lit 0), f_tags := (ctor PyValue::Value.Entry (cons 32 (nil Nat)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 32 (nil Nat)) (PyValue::ofStr (cons 120 (cons 32 (nil Nat)))) (ctor PyValue::Value.Entry (cons 32 (cons 111 (cons 102 (cons 32 (nil Nat))))) (PyValue::ofStr (cons 120 (cons 32 (cons 111 (cons 102 (cons 32 (nil Nat))))))) (ctor PyValue::Value.DictEnd))) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 32 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Entry (cons 32 (cons 111 (cons 102 (cons 32 (nil Nat))))) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd))) (ctor PyValue::Value.Nil))) (ctor PyValue::Value.Entry (cons 32 (cons 111 (cons 102 (cons 32 (nil Nat))))) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 32 (nil Nat)) (PyValue::ofStr (cons 120 (cons 32 (nil Nat)))) (ctor PyValue::Value.Entry (cons 32 (cons 111 (cons 102 (cons 32 (nil Nat))))) (PyValue::ofStr (cons 120 (cons 32 (cons 111 (cons 102 (cons 32 (nil Nat))))))) (ctor PyValue::Value.DictEnd))) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 32 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Entry (cons 32 (cons 111 (cons 102 (cons 32 (nil Nat))))) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd))) (ctor PyValue::Value.Nil))) (ctor PyValue::Value.DictEnd))), f_history := (ctor PyValue::Value.Cons (PyValue::ofStr (nil Nat)) (ctor PyValue::Value.Cons (PyValue::ofStr (nil Nat)) (ctor PyValue::Value.Nil)))})) (cons 48 (cons 32 (cons 111 (cons 102 (cons 32 (cons 49 (cons 32 (cons 100 (cons 97 (cons 116 (cons 97 (cons 46 (cons 99 (cons 115 (cons 118 (nil Nat))))))))))))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_classes_py_Meter_report_7,
+  parameters: [],
+  statement: ((PyStr::eq (py_classes_py_Meter_report (record py_classes_py_MeterState {f_limit := (PyInt::litNeg 1), f_unit := (cons 98 (nil Nat)), f_used := (PyInt::lit 2), f_tags := (ctor PyValue::Value.Entry (cons 32 (nil Nat)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 32 (nil Nat)) (PyValue::ofStr (cons 120 (cons 32 (nil Nat)))) (ctor PyValue::Value.Entry (cons 32 (cons 111 (cons 102 (cons 32 (nil Nat))))) (PyValue::ofStr (cons 120 (cons 32 (cons 111 (cons 102 (cons 32 (nil Nat))))))) (ctor PyValue::Value.DictEnd))) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 32 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Entry (cons 32 (cons 111 (cons 102 (cons 32 (nil Nat))))) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd))) (ctor PyValue::Value.Nil))) (ctor PyValue::Value.Entry (cons 32 (cons 111 (cons 102 (cons 32 (nil Nat))))) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 32 (nil Nat)) (PyValue::ofStr (cons 120 (cons 32 (nil Nat)))) (ctor PyValue::Value.Entry (cons 32 (cons 111 (cons 102 (cons 32 (nil Nat))))) (PyValue::ofStr (cons 120 (cons 32 (cons 111 (cons 102 (cons 32 (nil Nat))))))) (ctor PyValue::Value.DictEnd))) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 32 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Entry (cons 32 (cons 111 (cons 102 (cons 32 (nil Nat))))) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd))) (ctor PyValue::Value.Nil))) (ctor PyValue::Value.DictEnd))), f_history := (ctor PyValue::Value.Cons (PyValue::ofStr (nil Nat)) (ctor PyValue::Value.Cons (PyValue::ofStr (nil Nat)) (ctor PyValue::Value.Nil)))})) (cons 50 (cons 32 (cons 111 (cons 102 (cons 32 (cons 45 (cons 49 (cons 32 (cons 98 (nil Nat))))))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_classes_py_Meter_report_8,
+  parameters: [],
+  statement: ((PyStr::eq (py_classes_py_Meter_report (record py_classes_py_MeterState {f_limit := (PyInt::lit 0), f_unit := (cons 97 (cons 46 (cons 98 (nil Nat)))), f_used := (PyInt::litNeg 1), f_tags := (ctor PyValue::Value.Entry (cons 32 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Entry (cons 32 (cons 111 (cons 102 (cons 32 (nil Nat))))) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd))), f_history := (ctor PyValue::Value.Cons (PyValue::ofInt (PyInt::lit 3)) (ctor PyValue::Value.Nil))})) (cons 45 (cons 49 (cons 32 (cons 111 (cons 102 (cons 32 (cons 48 (cons 32 (cons 97 (cons 46 (cons 98 (nil Nat))))))))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+\end{semanticmodule}
+\end{lexlean}

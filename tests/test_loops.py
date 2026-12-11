@@ -94,6 +94,13 @@ class Loops(unittest.TestCase):
         self.assertEqual(got["retyped"]["detail"], "type outside the lift: n changes type inside a loop")
         self.assertEqual(got["given"]["kind"], "residue")
 
+    def test_a_loop_no_vector_enters_is_refused(self):
+        """Vectors that all skip a loop check nothing about it, so the function is not lifted on them."""
+        got = verdicts("def far(n: int) -> int:\n    total = 0\n    for i in range(n - 5000):\n        total += i\n    return total\n\n"
+                       "def near(n: int) -> int:\n    total = 0\n    for i in range(n):\n        total += i\n    return total\n")
+        self.assertEqual((got["far"]["kind"], got["far"]["detail"]), ("residue", "vectors: no sampled input CPython answered enters the loop at line 3"))
+        self.assertEqual(got["near"]["kind"], "lifted")
+
     def test_pyvalue_iteration_theorems_state_cpython(self):
         """UP-11's theorems, as CPython answers them."""
         d = {"b": 1, "a": 2}

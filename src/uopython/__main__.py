@@ -2,7 +2,7 @@
 
   python -m uopython route              answer one request read from stdin, as the model does
   python -m uopython lift PATH [OUT]    lift every function under PATH; write OUT/Lifted.lex.tex and OUT/frontier.toml
-  python -m uopython model              write UOPython's own model in app/src from model/routes.toml, model/loops.py and its own source
+  python -m uopython model              write UOPython's own model in app/src from model/routes.toml, model/loops.py, model/classes.py and its own source
 """
 from __future__ import annotations
 
@@ -13,6 +13,8 @@ import sys
 from . import lift, register, routes
 
 ROOT = routes.ROOT
+# The authored Python each lift capability is held to: (model/NAME.py, its LexLean module, its row of model/ids.toml).
+FIXTURES = [("loops", "Loops", "UP-12"), ("classes", "Classes", "UP-13")]
 
 
 def write(path, text):
@@ -23,10 +25,30 @@ def write(path, text):
 
 def lift_to(source, out, module="Lifted", frontier=None):
     rows, fns = lift.lift_tree(source)
-    text, theorems = lift.render(fns, module)
-    write(pathlib.Path(out) / f"{module}.lex.tex", text)
+    theorems = []
+    for name, part in parts(fns, module):
+        text, proved = lift.render(part, name)
+        write(pathlib.Path(out) / f"{name}.lex.tex", text)
+        theorems += proved
     write(frontier or pathlib.Path(out) / "frontier.toml", register.frontier(rows, pathlib.Path(source).name))
     return rows, theorems
+
+
+def parts(fns, module, limit=3_000_000):
+    """The lifted functions as modules LexLean will read: it refuses a source over 4 MiB, so a large lift is cut between
+    source files, which never call each other. The first part keeps the module's name; the rest are numbered from 2."""
+    out, size = [[]], 0
+    by_file = {}
+    for fn in fns:
+        by_file.setdefault(fn.module, []).append(fn)
+    for group in by_file.values():
+        weight = len(lift.render(group, module)[0])
+        if out[-1] and size + weight > limit:
+            out.append([])
+            size = 0
+        out[-1] += group
+        size += weight
+    return [(module if i == 0 else f"{module}{i + 1}", part) for i, part in enumerate(out)]
 
 
 def name_theorems(ids, row, theorems):
@@ -48,11 +70,13 @@ def model():
     write(ROOT / "app/src/App.lex.tex", app)
     rows, theorems = lift_to(ROOT / "src/uopython", ROOT / "app/src")
     (ROOT / "app/src/frontier.toml").replace(ROOT / "frontier.toml")
-    loop_rows, loop_theorems = lift_to(ROOT / "model/loops.py", ROOT / "app/src", "Loops", ROOT / "model/loops.frontier.toml")
-    ids = (ROOT / "model/ids.toml").read_text(encoding="utf-8")
-    write(ROOT / "model/ids.toml", name_theorems(name_theorems(ids, "UP-09", theorems), "UP-12", loop_theorems))
+    ids = name_theorems((ROOT / "model/ids.toml").read_text(encoding="utf-8"), "UP-09", theorems)
+    for source, module, row in FIXTURES:
+        frows, ftheorems = lift_to(ROOT / f"model/{source}.py", ROOT / "app/src", module, ROOT / f"model/{source}.frontier.toml")
+        ids = name_theorems(ids, row, ftheorems)
+        print(f"{source}: {sum(r['kind'] == 'lifted' for r in frows)} of {len(frows)} functions lifted, {len(ftheorems)} vector theorems")
+    write(ROOT / "model/ids.toml", ids)
     lifted = sum(r["kind"] == "lifted" for r in rows)
-    print(f"loops: {sum(r['kind'] == 'lifted' for r in loop_rows)} of {len(loop_rows)} functions lifted, {len(loop_theorems)} vector theorems")
     print(f"routes: {len(table)} routes, {len(names)} vector theorems, request limit {routes.limit(table)}")
     print(f"self-lift: {lifted} of {len(rows)} functions lifted, {len(theorems)} vector theorems")
 

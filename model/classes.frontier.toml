@@ -1,0 +1,112 @@
+# The lift register, written by uopython from classes.py: every function by the
+# kappa of its question (module path, qualified name and its ast). A lifted
+# kappa is a claim Lean's kernel checked against CPython's answers; a later
+# run that decides it unlifted is a regression. [lift] counts the functions
+# by table, and each [[construct]] row is what stops the functions it counts,
+# the one that stops the most first: the work queue.
+
+# Honesty report: 11 of 13 functions are lifted; 2
+# are residue, 0 foreign and 0 effect rows.
+# Residue by cause:
+#   state: 2
+
+spec = "uopython/register/1"
+
+[lift]
+functions = 13
+lifted = 11
+residue = 2
+foreign = 0
+effect = 0
+
+[[construct]]
+construct = "state outside the lift: reads self.scale, a field outside the class's record"
+cause = "state"
+functions = 1
+
+[[construct]]
+construct = "state outside the lift: writes self.scale, a field outside the class's record"
+cause = "state"
+functions = 1
+
+[[residue]]
+kappa = "dc9c337491a4518afc4985722cccaebe6d23e8ac254b6e9d0963ed5cd6894162"
+function = "classes.py::Meter.__init__"
+source = "classes.py:49"
+reason = "state"
+detail = "state outside the lift: writes self.scale, a field outside the class's record"
+
+[[residue]]
+kappa = "a3c0a8f27b86e0ba02eb2a2c532e8061e4c3973dd160173c9210c9075c08626a"
+function = "classes.py::Meter.scaled"
+source = "classes.py:75"
+reason = "state"
+detail = "state outside the lift: reads self.scale, a field outside the class's record"
+
+[[lifted]]
+kappa = "5b545b65813d2763e54d0f47a81fda4d6549339b1d6970521e0090b0b60a5276"
+function = "classes.py::Key.allows"
+source = "classes.py:38"
+definition = "Lifted::py_classes_py_Key_allows"
+divergence = "a for over a value that is not a list, a dict or a str runs no iteration where Python raises TypeError; the vectors cover only inputs CPython answered"
+
+[[lifted]]
+kappa = "fceff0936f2b0fe1a4b7e850d8873db23db955329635131c4e6db5c48fa98bfa"
+function = "classes.py::Key.describe"
+source = "classes.py:27"
+definition = "Lifted::py_classes_py_Key_describe"
+
+[[lifted]]
+kappa = "02a991e64c2e5318019190e52ffa885f80f4cb6ce114222fc7de47eb4fdead0a"
+function = "classes.py::Key.label"
+source = "classes.py:20"
+definition = "Lifted::py_classes_py_Key_label"
+
+[[lifted]]
+kappa = "b7256dc47b7a29fd0059f7a75241e746ed9aaf507204c8049520723bcc2a86e3"
+function = "classes.py::Key.to_safe_dict"
+source = "classes.py:44"
+definition = "Lifted::py_classes_py_Key_to_safe_dict"
+divergence = "a for over a value that is not a list, a dict or a str runs no iteration where Python raises TypeError; the vectors cover only inputs CPython answered"
+
+[[lifted]]
+kappa = "554f75b53ba45267fbe6a7883f70781d106b14ba24c43d9fdcf524e6a56710fa"
+function = "classes.py::Key.usable"
+source = "classes.py:24"
+definition = "Lifted::py_classes_py_Key_usable"
+
+[[lifted]]
+kappa = "d83a734233e0656342fc0fe7bed325152195de882b721140b69c8751fe0f633a"
+function = "classes.py::Key.use"
+source = "classes.py:32"
+definition = "Lifted::py_classes_py_Key_use"
+
+[[lifted]]
+kappa = "018bd96d1cd4f3987e49bba1c89942764c6d298b8efd5cdc3ed50a6e90332453"
+function = "classes.py::Meter.can"
+source = "classes.py:61"
+definition = "Lifted::py_classes_py_Meter_can"
+
+[[lifted]]
+kappa = "787576ccde4c36837c2118665575a42959d65ec8c3df136a94b6ce4e4c1b433c"
+function = "classes.py::Meter.drain"
+source = "classes.py:68"
+definition = "Lifted::py_classes_py_Meter_drain"
+
+[[lifted]]
+kappa = "05ba4d588c1cd6c246c6cf3817e4b5add2173eb89a0ac878c07e0187ebb57cef"
+function = "classes.py::Meter.left"
+source = "classes.py:58"
+definition = "Lifted::py_classes_py_Meter_left"
+
+[[lifted]]
+kappa = "7e2786bca94421bb23961f0eedc459a496b69a159392ca95f17fa67550014dac"
+function = "classes.py::Meter.record"
+source = "classes.py:64"
+definition = "Lifted::py_classes_py_Meter_record"
+
+[[lifted]]
+kappa = "845072c2138aa3d8bbf83112077edadb3e375c30a15e2da23a1efb2bf98a3bf1"
+function = "classes.py::Meter.report"
+source = "classes.py:72"
+definition = "Lifted::py_classes_py_Meter_report"
