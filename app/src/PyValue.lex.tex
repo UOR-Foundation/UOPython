@@ -1,0 +1,425 @@
+\begin{lexlean}{PyValue}
+\useglossary{lexlean.std.bool@1.2.0}
+\useglossary{lexlean.std.nat@1.2.0}
+\useglossary{prism.arch@1.0.0}
+\importmodule{PyInt}
+\importmodule{PyStr}
+\title{Text application model}
+\begin{semanticmodule}
+inductive{
+  name: Value,
+  type_parameters: [],
+  parameters: [],
+  constructors: [
+    {name: None, fields: []},
+    {name: Bool, fields: [Bool]},
+    {name: Int, fields: [PyInt::Value]},
+    {name: Str, fields: [(List Nat)]},
+    {name: Nil, fields: []},
+    {name: Cons, fields: [Value, Value]},
+    {name: DictEnd, fields: []},
+    {name: Entry, fields: [(List Nat), Value, Value]}
+  ]
+}
+
+definition{
+  name: none,
+  parameters: [],
+  result: Value,
+  body: (ctor Value.None)
+}
+
+definition{
+  name: ofBool,
+  parameters: [b : Bool],
+  result: Value,
+  body: (ctor Value.Bool b)
+}
+
+definition{
+  name: ofInt,
+  parameters: [i : PyInt::Value],
+  result: Value,
+  body: (ctor Value.Int i)
+}
+
+definition{
+  name: ofStr,
+  parameters: [s : (List Nat)],
+  result: Value,
+  body: (ctor Value.Str s)
+}
+
+definition{
+  name: truthy,
+  parameters: [v : Value],
+  result: Bool,
+  body: (match v
+    | Value.None => false
+    | Value.Bool b => b
+    | Value.Int i => (not (PyInt::eq i (PyInt::lit 0)))
+    | Value.Str s => (PyStr::truthy s)
+    | Value.Nil => false
+    | Value.Cons h t => true
+    | Value.DictEnd => false
+    | Value.Entry k x r => true)
+}
+
+definition{
+  name: isNone,
+  parameters: [v : Value],
+  result: Bool,
+  body: (match v
+    | Value.None => true
+    | Value.Bool b => false
+    | Value.Int i => false
+    | Value.Str s => false
+    | Value.Nil => false
+    | Value.Cons h t => false
+    | Value.DictEnd => false
+    | Value.Entry k x r => false)
+}
+
+definition{
+  name: size,
+  parameters: [v : Value],
+  result: Nat,
+  body: (match v
+    | Value.None => 1
+    | Value.Bool b => 1
+    | Value.Int i => 1
+    | Value.Str s => 1
+    | Value.Nil => 1
+    | Value.Cons h t => (((size h) + (size t)) + 1)
+    | Value.DictEnd => 1
+    | Value.Entry k x r => (((size x) + (size r)) + 1)),
+  recursive_argument: v
+}
+
+definition{
+  name: get,
+  parameters: [d : Value, k : (List Nat)],
+  result: Value,
+  body: (match d
+    | Value.None => (ctor Value.None)
+    | Value.Bool b => (ctor Value.None)
+    | Value.Int i => (ctor Value.None)
+    | Value.Str s => (ctor Value.None)
+    | Value.Nil => (ctor Value.None)
+    | Value.Cons h t => (ctor Value.None)
+    | Value.DictEnd => (ctor Value.None)
+    | Value.Entry key x rest => (if (PyStr::eq key k) then x else (get rest k))),
+  recursive_argument: d
+}
+
+definition{
+  name: hasKey,
+  parameters: [d : Value, k : (List Nat)],
+  result: Bool,
+  body: (match d
+    | Value.None => false
+    | Value.Bool b => false
+    | Value.Int i => false
+    | Value.Str s => false
+    | Value.Nil => false
+    | Value.Cons h t => false
+    | Value.DictEnd => false
+    | Value.Entry key x rest => ((PyStr::eq key k) || (hasKey rest k))),
+  recursive_argument: d
+}
+
+definition{
+  name: getOr,
+  parameters: [d : Value, k : (List Nat), fallback : Value],
+  result: Value,
+  body: (if (hasKey d k) then (get d k) else fallback)
+}
+
+definition{
+  name: put,
+  parameters: [d : Value, k : (List Nat), v : Value],
+  result: Value,
+  body: (match d
+    | Value.None => (ctor Value.Entry k v (ctor Value.DictEnd))
+    | Value.Bool b => (ctor Value.Entry k v (ctor Value.DictEnd))
+    | Value.Int i => (ctor Value.Entry k v (ctor Value.DictEnd))
+    | Value.Str s => (ctor Value.Entry k v (ctor Value.DictEnd))
+    | Value.Nil => (ctor Value.Entry k v (ctor Value.DictEnd))
+    | Value.Cons h t => (ctor Value.Entry k v (ctor Value.DictEnd))
+    | Value.DictEnd => (ctor Value.Entry k v (ctor Value.DictEnd))
+    | Value.Entry key x rest => (if (PyStr::eq key k) then (ctor Value.Entry key v rest) else (ctor Value.Entry key x (put rest k v)))),
+  recursive_argument: d
+}
+
+definition{
+  name: append,
+  parameters: [l : Value, v : Value],
+  result: Value,
+  body: (match l
+    | Value.None => (ctor Value.Cons v (ctor Value.Nil))
+    | Value.Bool b => (ctor Value.Cons v (ctor Value.Nil))
+    | Value.Int i => (ctor Value.Cons v (ctor Value.Nil))
+    | Value.Str s => (ctor Value.Cons v (ctor Value.Nil))
+    | Value.Nil => (ctor Value.Cons v (ctor Value.Nil))
+    | Value.Cons h t => (ctor Value.Cons h (append t v))
+    | Value.DictEnd => (ctor Value.Cons v (ctor Value.Nil))
+    | Value.Entry k x r => (ctor Value.Cons v (ctor Value.Nil))),
+  recursive_argument: l
+}
+
+definition{
+  name: count,
+  parameters: [v : Value],
+  result: Nat,
+  body: (match v
+    | Value.None => 0
+    | Value.Bool b => 0
+    | Value.Int i => 0
+    | Value.Str s => (prim length s : Nat)
+    | Value.Nil => 0
+    | Value.Cons h t => ((count t) + 1)
+    | Value.DictEnd => 0
+    | Value.Entry k x r => ((count r) + 1)),
+  recursive_argument: v
+}
+
+definition{
+  name: len,
+  parameters: [v : Value],
+  result: PyInt::Value,
+  body: (PyInt::lit (count v))
+}
+
+definition{
+  name: at,
+  parameters: [l : Value, i : Nat],
+  result: Value,
+  body: (match l
+    | Value.None => (ctor Value.None)
+    | Value.Bool b => (ctor Value.None)
+    | Value.Int n => (ctor Value.None)
+    | Value.Str s => (ctor Value.None)
+    | Value.Nil => (ctor Value.None)
+    | Value.Cons h t => (match i | Nat.zero => h | Nat.succ j => (at t j))
+    | Value.DictEnd => (ctor Value.None)
+    | Value.Entry k x r => (ctor Value.None)),
+  recursive_argument: l
+}
+
+definition{
+  name: index,
+  parameters: [l : Value, i : PyInt::Value],
+  result: Value,
+  body: (if (project i negative) then (at l (prim subtract (count l) (project i magnitude) : Nat)) else (at l (project i magnitude)))
+}
+
+definition{
+  name: eqF,
+  parameters: [fuel : Nat, mode : Nat, a : Value, b : Value],
+  result: Bool,
+  body: (match fuel
+    | Nat.zero => false
+    | Nat.succ f => (if (mode =? 1) then (match a
+        | Value.Entry k x r => ((hasKey b k) && ((eqF f 0 x (get b k)) && (eqF f 1 r b)))
+        | Value.DictEnd => true
+        | Value.None => false
+        | Value.Bool p => false
+        | Value.Int i => false
+        | Value.Str s => false
+        | Value.Nil => false
+        | Value.Cons h t => false)
+      else (match a
+        | Value.None => (isNone b)
+        | Value.Bool p => (match b
+          | Value.Bool q => ((p && q) || ((not p) && (not q)))
+          | Value.Int j => (PyInt::eq j (if p then (PyInt::lit 1) else (PyInt::lit 0)))
+          | Value.None => false
+          | Value.Str s => false
+          | Value.Nil => false
+          | Value.Cons h t => false
+          | Value.DictEnd => false
+          | Value.Entry k x r => false)
+        | Value.Int i => (match b
+          | Value.Int j => (PyInt::eq i j)
+          | Value.Bool q => (PyInt::eq i (if q then (PyInt::lit 1) else (PyInt::lit 0)))
+          | Value.None => false
+          | Value.Str s => false
+          | Value.Nil => false
+          | Value.Cons h t => false
+          | Value.DictEnd => false
+          | Value.Entry k x r => false)
+        | Value.Str s => (match b
+          | Value.Str t => (PyStr::eq s t)
+          | Value.None => false
+          | Value.Bool q => false
+          | Value.Int j => false
+          | Value.Nil => false
+          | Value.Cons h t => false
+          | Value.DictEnd => false
+          | Value.Entry k x r => false)
+        | Value.Nil => (match b
+          | Value.Nil => true
+          | Value.None => false
+          | Value.Bool q => false
+          | Value.Int j => false
+          | Value.Str t => false
+          | Value.Cons h t => false
+          | Value.DictEnd => false
+          | Value.Entry k x r => false)
+        | Value.Cons h t => (match b
+          | Value.Cons h2 t2 => ((eqF f 0 h h2) && (eqF f 0 t t2))
+          | Value.None => false
+          | Value.Bool q => false
+          | Value.Int j => false
+          | Value.Str s => false
+          | Value.Nil => false
+          | Value.DictEnd => false
+          | Value.Entry k x r => false)
+        | Value.DictEnd => (match b
+          | Value.DictEnd => true
+          | Value.None => false
+          | Value.Bool q => false
+          | Value.Int j => false
+          | Value.Str s => false
+          | Value.Nil => false
+          | Value.Cons h t => false
+          | Value.Entry k x r => false)
+        | Value.Entry k x r => (match b
+          | Value.Entry k2 x2 r2 => (((count a) =? (count b)) && (eqF f 1 a b))
+          | Value.None => false
+          | Value.Bool q => false
+          | Value.Int j => false
+          | Value.Str s => false
+          | Value.Nil => false
+          | Value.Cons h t => false
+          | Value.DictEnd => false)))),
+  recursive_argument: fuel
+}
+
+definition{
+  name: eq,
+  parameters: [a : Value, b : Value],
+  result: Bool,
+  body: (eqF (((size a) + (size b)) + 1) 0 a b)
+}
+
+definition{
+  name: member,
+  parameters: [l : Value, v : Value],
+  result: Bool,
+  body: (match l
+    | Value.None => false
+    | Value.Bool b => false
+    | Value.Int i => false
+    | Value.Str s => false
+    | Value.Nil => false
+    | Value.Cons h t => ((eq h v) || (member t v))
+    | Value.DictEnd => false
+    | Value.Entry k x r => false),
+  recursive_argument: l
+}
+
+definition{
+  name: contains,
+  parameters: [container : Value, v : Value],
+  result: Bool,
+  body: (match container
+    | Value.Str s => (match v
+      | Value.Str t => (PyStr::contains s t)
+      | Value.None => false
+      | Value.Bool b => false
+      | Value.Int i => false
+      | Value.Nil => false
+      | Value.Cons h t => false
+      | Value.DictEnd => false
+      | Value.Entry k x r => false)
+    | Value.Entry k x r => (match v
+      | Value.Str t => (hasKey container t)
+      | Value.None => false
+      | Value.Bool b => false
+      | Value.Int i => false
+      | Value.Nil => false
+      | Value.Cons h t => false
+      | Value.DictEnd => false
+      | Value.Entry k2 x2 r2 => false)
+    | Value.None => false
+    | Value.Bool b => false
+    | Value.Int i => false
+    | Value.Nil => false
+    | Value.Cons h t => (member container v)
+    | Value.DictEnd => false)
+}
+
+theorem{
+  name: dict_equality_ignores_order,
+  parameters: [],
+  statement: ((eq (ctor Value.Entry (cons 97 (nil Nat)) (ctor Value.Int (PyInt::lit 1)) (ctor Value.Entry (cons 98 (nil Nat)) (ctor Value.Cons (ctor Value.Int (PyInt::lit 1)) (ctor Value.Cons (ctor Value.Str (cons 120 (nil Nat))) (ctor Value.Nil))) (ctor Value.DictEnd))) (ctor Value.Entry (cons 98 (nil Nat)) (ctor Value.Cons (ctor Value.Int (PyInt::lit 1)) (ctor Value.Cons (ctor Value.Str (cons 120 (nil Nat))) (ctor Value.Nil))) (ctor Value.Entry (cons 97 (nil Nat)) (ctor Value.Bool true) (ctor Value.DictEnd)))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: dicts_of_different_keys_differ,
+  parameters: [],
+  statement: ((eq (ctor Value.Entry (cons 97 (nil Nat)) (ctor Value.Int (PyInt::lit 1)) (ctor Value.DictEnd)) (ctor Value.Entry (cons 97 (nil Nat)) (ctor Value.Int (PyInt::lit 1)) (ctor Value.Entry (cons 98 (nil Nat)) (ctor Value.Int (PyInt::lit 2)) (ctor Value.DictEnd)))) = false),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: empty_dict_is_not_empty_list,
+  parameters: [],
+  statement: ((eq (ctor Value.DictEnd) (ctor Value.Nil)) = false),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: put_replaces_in_place,
+  parameters: [],
+  statement: ((eq (put (ctor Value.Entry (cons 97 (nil Nat)) (ctor Value.Int (PyInt::lit 1)) (ctor Value.Entry (cons 98 (nil Nat)) (ctor Value.Int (PyInt::lit 2)) (ctor Value.DictEnd))) (cons 97 (nil Nat)) (ctor Value.Int (PyInt::lit 5))) (ctor Value.Entry (cons 97 (nil Nat)) (ctor Value.Int (PyInt::lit 5)) (ctor Value.Entry (cons 98 (nil Nat)) (ctor Value.Int (PyInt::lit 2)) (ctor Value.DictEnd)))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: append_adds_at_the_end,
+  parameters: [],
+  statement: ((eq (append (ctor Value.Cons (ctor Value.Int (PyInt::lit 1)) (ctor Value.Nil)) (ctor Value.Str (cons 122 (nil Nat)))) (ctor Value.Cons (ctor Value.Int (PyInt::lit 1)) (ctor Value.Cons (ctor Value.Str (cons 122 (nil Nat))) (ctor Value.Nil)))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: negative_index_counts_from_the_end,
+  parameters: [],
+  statement: ((eq (index (ctor Value.Cons (ctor Value.Int (PyInt::lit 1)) (ctor Value.Cons (ctor Value.Int (PyInt::lit 2)) (ctor Value.Cons (ctor Value.Int (PyInt::lit 3)) (ctor Value.Nil)))) (PyInt::litNeg 1)) (ctor Value.Int (PyInt::lit 3))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: in_reads_dict_keys,
+  parameters: [],
+  statement: ((contains (ctor Value.Entry (cons 107 (nil Nat)) (ctor Value.None) (ctor Value.DictEnd)) (ctor Value.Str (cons 107 (nil Nat)))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: in_compares_list_members_by_value,
+  parameters: [],
+  statement: ((contains (ctor Value.Cons (ctor Value.Int (PyInt::lit 1)) (ctor Value.Cons (ctor Value.Cons (ctor Value.Int (PyInt::lit 2)) (ctor Value.Nil)) (ctor Value.Nil))) (ctor Value.Cons (ctor Value.Int (PyInt::lit 2)) (ctor Value.Nil))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: empty_dict_is_false,
+  parameters: [],
+  statement: ((truthy (ctor Value.DictEnd)) = false),
+  proof: decide{},
+  axioms: []
+}
+\end{semanticmodule}
+\end{lexlean}

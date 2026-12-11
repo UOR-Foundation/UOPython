@@ -36,7 +36,7 @@ npx prism-code build                  # writes app/.prism/build/uopython.holo an
 | Route model | `app/src/Routes.lex.tex` | The table as UOPython's own Prism app, written by `uopython model`. Its theorems prove the table total and every pair of routes refused as ambiguous. |
 | Python router | `src/uopython/routes.py` | The same router in Python. `tests/test_routes.py` holds it to the model byte for byte. |
 | Lift | `src/uopython/lift.py` | Python `ast` to LexLean: int, bool and str values, records for class state, transitions for methods that change it. |
-| Runtime models | `app/src/PyInt.lex.tex`, `PyStr.lex.tex` | Python's unbounded `int` (floor division, modulo) and `str` (code points, `strip` over Python's whitespace set, `str(int)`) over Nat, so the in-process prover covers them. |
+| Runtime models | `app/src/PyInt.lex.tex`, `PyStr.lex.tex`, `PyValue.lex.tex` | Python's unbounded `int` (floor division, modulo), `str` (code points, `strip` over Python's whitespace set, `str(int)`), and dynamic values: `None`, lists and str-keyed dicts with insertion order, order-free dict equality and `True == 1` (`UP-10`). |
 | Register | `frontier.toml` | Every function by the BLAKE3 kappa of its question: lifted, residue, foreign or effect, with ranked constructs. |
 | Self-lift | `app/src/Lifted.lex.tex` | The lift applied to UOPython's own source (`UP-09`). |
 
@@ -60,8 +60,11 @@ Each function is routed to exactly one table:
 | foreign | Uses a library with no LexLean model (numpy, pandas, ...). |
 | effect | Touches the outside world: files, network, clocks, logging, randomness, threads. |
 
-The lift reads `int`, `bool` and `str` parameters and results, from annotations
-or from use. It reads assignments, `if`/`elif`/`else`, returns, arithmetic,
+The lift reads `int`, `bool` and `str` parameters and results, and `None`,
+lists and dicts (`Dict[str, Any]`, `List[str]`, `Optional[...]`) as PyValue,
+from annotations or from use. A dict or list the function made itself may be
+changed (`d[k] = v`, `l.append(x)`); one it was given may not. `d[k]` answers
+`None` where Python raises, and the register records that divergence. It reads assignments, `if`/`elif`/`else`, returns, arithmetic,
 comparisons, `and`/`or`/`not`, conditional expressions, `abs`, `min`, `max`,
 `len`, `str()`, `in`, `startswith`, `endswith`, `strip()`, f-strings, calls of
 other lifted functions, and class fields as records.
@@ -69,11 +72,11 @@ other lifted functions, and class fields as records.
 Measured, not claimed:
 
 - **UOPython itself:** 1 of 59 functions lifted (`lift.py::lit_int`).
-- **A 2,558-function FastAPI application:** 11 lifted with `str` support (7
-  before it), 74 CPython vectors, all kernel-checked. A planted `?` to `!` in a
-  lifted `__str__` was refused on all 8 of its vectors. Its ranked blockers
-  are logging 238, `async` 152, pandas 147, `Dict[str, Any]` 146, `datetime`
-  125, `Dict` 122 and `@property` 118.
+- **A 2,558-function FastAPI application:** 31 lifted with PyValue (11 with
+  `str`, 7 with `int` and `bool`), 217 CPython vectors, all kernel-checked.
+  Most new lifts are `to_dict` methods. A planted leak of `key_hash` into
+  `APIKey.to_safe_dict` was refused on every vector where the two fields
+  differ.
 
 ## Prover limits found
 

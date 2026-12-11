@@ -29,6 +29,12 @@ The three honesty levels (R2):
 | `UP-07` | `build` | A request that is not well-formed UTF-8 is refused | `Routes.answers_vector_9`, refuses with `error invalid-utf8` |
 | `UP-08` | `build` | A request longer than the request naming every fact kind once is refused | `Routes.answers_vector_10`, refuses with `error too-large` |
 
+## runtime
+
+| ID | Level | Statement | Evidence |
+| --- | --- | --- | --- |
+| `UP-10` | `build` | PyValue, the model of Python's dynamic values, answers as CPython does on dict equality regardless of order, True equal to 1, an empty dict unequal to an empty list, in-place key replacement, append, negative indexing, membership in dicts and lists, and truth | `PyValue.dict_equality_ignores_order`, `PyValue.dicts_of_different_keys_differ`, `PyValue.empty_dict_is_not_empty_list`, `PyValue.put_replaces_in_place`, `PyValue.append_adds_at_the_end`, `PyValue.negative_index_counts_from_the_end`, `PyValue.in_reads_dict_keys`, `PyValue.in_compares_list_members_by_value`, `PyValue.empty_dict_is_false` |
+
 ## self-lift
 
 | ID | Level | Statement | Evidence |

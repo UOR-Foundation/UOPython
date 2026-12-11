@@ -4,6 +4,7 @@
 \useglossary{prism.arch@1.0.0}
 \importmodule{PyInt}
 \importmodule{PyStr}
+\importmodule{PyValue}
 \title{Text application model}
 \begin{semanticmodule}
 definition{
@@ -24,7 +25,7 @@ theorem{
 theorem{
   name: v_py_lift_py_lit_int_2,
   parameters: [],
-  statement: ((PyStr::eq (py_lift_py_lit_int (PyInt::lit 0)) (cons 40 (cons 80 (cons 121 (cons 73 (cons 110 (cons 116 (cons 58 (cons 58 (cons 108 (cons 105 (cons 116 (cons 32 (cons 48 (cons 41 (nil Nat)))))))))))))))) = true),
+  statement: ((PyStr::eq (py_lift_py_lit_int (PyInt::lit 2)) (cons 40 (cons 80 (cons 121 (cons 73 (cons 110 (cons 116 (cons 58 (cons 58 (cons 108 (cons 105 (cons 116 (cons 32 (cons 50 (cons 41 (nil Nat)))))))))))))))) = true),
   proof: decide{},
   axioms: []
 }
@@ -32,7 +33,7 @@ theorem{
 theorem{
   name: v_py_lift_py_lit_int_3,
   parameters: [],
-  statement: ((PyStr::eq (py_lift_py_lit_int (PyInt::litNeg 1)) (cons 40 (cons 80 (cons 121 (cons 73 (cons 110 (cons 116 (cons 58 (cons 58 (cons 108 (cons 105 (cons 116 (cons 78 (cons 101 (cons 103 (cons 32 (cons 49 (cons 41 (nil Nat))))))))))))))))))) = true),
+  statement: ((PyStr::eq (py_lift_py_lit_int (PyInt::lit 0)) (cons 40 (cons 80 (cons 121 (cons 73 (cons 110 (cons 116 (cons 58 (cons 58 (cons 108 (cons 105 (cons 116 (cons 32 (cons 48 (cons 41 (nil Nat)))))))))))))))) = true),
   proof: decide{},
   axioms: []
 }
@@ -40,7 +41,7 @@ theorem{
 theorem{
   name: v_py_lift_py_lit_int_4,
   parameters: [],
-  statement: ((PyStr::eq (py_lift_py_lit_int (PyInt::lit 1)) (cons 40 (cons 80 (cons 121 (cons 73 (cons 110 (cons 116 (cons 58 (cons 58 (cons 108 (cons 105 (cons 116 (cons 32 (cons 49 (cons 41 (nil Nat)))))))))))))))) = true),
+  statement: ((PyStr::eq (py_lift_py_lit_int (PyInt::litNeg 1)) (cons 40 (cons 80 (cons 121 (cons 73 (cons 110 (cons 116 (cons 58 (cons 58 (cons 108 (cons 105 (cons 116 (cons 78 (cons 101 (cons 103 (cons 32 (cons 49 (cons 41 (nil Nat))))))))))))))))))) = true),
   proof: decide{},
   axioms: []
 }
@@ -48,7 +49,7 @@ theorem{
 theorem{
   name: v_py_lift_py_lit_int_5,
   parameters: [],
-  statement: ((PyStr::eq (py_lift_py_lit_int (PyInt::lit 2)) (cons 40 (cons 80 (cons 121 (cons 73 (cons 110 (cons 116 (cons 58 (cons 58 (cons 108 (cons 105 (cons 116 (cons 32 (cons 50 (cons 41 (nil Nat)))))))))))))))) = true),
+  statement: ((PyStr::eq (py_lift_py_lit_int (PyInt::lit 1)) (cons 40 (cons 80 (cons 121 (cons 73 (cons 110 (cons 116 (cons 58 (cons 58 (cons 108 (cons 105 (cons 116 (cons 32 (cons 49 (cons 41 (nil Nat)))))))))))))))) = true),
   proof: decide{},
   axioms: []
 }

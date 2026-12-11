@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import ast
 import collections
+import copy
 import random
 import re
 
@@ -34,8 +35,9 @@ EFFECTS = {"open": "Fs", "print": "Stdout", "input": "Stdin", "os": "Os", "sys":
            "pathlib": "Fs", "Path": "Fs", "sqlite3": "Db", "psutil": "Host", "httpx": "Net", "urllib": "Net", "asyncio": "Async",
            "smtplib": "Net", "tempfile": "Fs", "glob": "Fs", "pickle": "Fs", "json": "Codec"}
 
-INT, BOOL, STR = "Int", "Bool", "Str"
-LEX_TYPE = {INT: "PyInt::Value", BOOL: "Bool", STR: "(List Nat)"}
+INT, BOOL, STR, VAL = "Int", "Bool", "Str", "Val"
+LEX_TYPE = {INT: "PyInt::Value", BOOL: "Bool", STR: "(List Nat)", VAL: "PyValue::Value"}
+NONE = "(PyValue::none)"
 
 
 class Refuse(Exception):
@@ -62,6 +64,12 @@ def ann_type(a):
     s = ast.unparse(a)
     if s in ("int", "bool", "str"):
         return {"int": INT, "bool": BOOL, "str": STR}[s]
+    if re.match(r"^(typing\.)?(Dict|dict|List|list|Any|Optional)\b", s):
+        names = set(re.findall(r"[A-Za-z_][A-Za-z_0-9]*", s)) - {"typing"}
+        outside = sorted(names - {"Dict", "dict", "List", "list", "Any", "Optional", "None", "str", "int", "bool"})
+        if outside:
+            raise Refuse("type", f"type outside the lift: {s}, whose {outside[0]} values PyValue does not hold")
+        return VAL
     raise Refuse("type", f"type outside the lift: {s}")
 
 
@@ -87,6 +95,7 @@ class Fn:
         self.callees, self.vectors = set(), []
         self.receiver = self.decorator = self.state = None
         self.mutates = False
+        self.divergence = False
 
 
 # ---------------------------------------------------------------- types
@@ -120,6 +129,10 @@ def infer(fn, sigs, classes):
     types = {}
     for arg in args:
         t = ann_type(arg.annotation)
+        if t is None and arg.arg in defaults and isinstance(defaults[arg.arg], (ast.Dict, ast.List)):
+            t = VAL
+        if t is None and arg.arg in defaults and isinstance(defaults[arg.arg], ast.Constant) and defaults[arg.arg].value is None:
+            t = VAL
         if t is None and arg.arg in defaults and isinstance(defaults[arg.arg], ast.Constant):
             v = defaults[arg.arg].value
             t = BOOL if isinstance(v, bool) else INT if isinstance(v, int) else STR if isinstance(v, str) else None
@@ -135,6 +148,15 @@ def infer(fn, sigs, classes):
             return INT if isinstance(x.value, int) else STR if isinstance(x.value, str) else None
         return STR if isinstance(x, ast.JoinedStr) else None
 
+    for n in ast.walk(node):
+        if isinstance(n, ast.Subscript) and unknown(n.value):
+            types[n.value.id] = VAL
+        elif isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute) and n.func.attr in ("get", "keys", "items", "values", "append") and unknown(n.func.value):
+            types[n.func.value.id] = VAL
+        elif isinstance(n, ast.Compare) and any(isinstance(o, (ast.Is, ast.IsNot)) for o in n.ops):
+            for x in [n.left, *n.comparators]:
+                if unknown(x):
+                    types[x.id] = VAL
     for n in ast.walk(node):
         if isinstance(n, ast.Compare):
             sides = [n.left, *n.comparators]
@@ -204,12 +226,52 @@ def value_text(v):
     return lit_str(v)
 
 
+def pv_text(v):
+    """A Python value as a PyValue term; refuses a value the model does not hold."""
+    if v is None:
+        return NONE
+    if isinstance(v, bool):
+        return f"(PyValue::ofBool {'true' if v else 'false'})"
+    if isinstance(v, int):
+        return f"(PyValue::ofInt {lit_int(v)})"
+    if isinstance(v, str):
+        return f"(PyValue::ofStr {lit_str(v)})"
+    if isinstance(v, list):
+        out = "(ctor PyValue::Value.Nil)"
+        for e in reversed(v):
+            out = f"(ctor PyValue::Value.Cons {pv_text(e)} {out})"
+        return out
+    if isinstance(v, dict) and all(isinstance(k, str) for k in v):
+        out = "(ctor PyValue::Value.DictEnd)"
+        for k, e in reversed(list(v.items())):
+            out = f"(ctor PyValue::Value.Entry {lit_str(k)} {pv_text(e)} {out})"
+        return out
+    raise Refuse("type", f"type outside the lift: a {type(v).__name__} value")
+
+
+def holds(v):
+    try:
+        pv_text(v)
+        return True
+    except Refuse:
+        return False
+
+
+def typed_text(v, t):
+    return pv_text(v) if t == VAL else value_text(v)
+
+
+def box(text, t):
+    """The PyValue of a typed term."""
+    return {INT: f"(PyValue::ofInt {text})", STR: f"(PyValue::ofStr {text})", BOOL: f"(PyValue::ofBool {text})"}.get(t, text)
+
+
 def state_text(info, st):
     return "(record %s {%s})" % (info["lex"], ", ".join(f"{field_lex(f)} := {st[f][0]}" for f in info["fields"]))
 
 
 def state_value_text(info, values):
-    return "(record %s {%s})" % (info["lex"], ", ".join(f"{field_lex(f)} := {value_text(values[f])}" for f in info["fields"]))
+    return "(record %s {%s})" % (info["lex"], ", ".join(f"{field_lex(f)} := {typed_text(values[f], info['fields'][f])}" for f in info["fields"]))
 
 
 def equal_text(a, b, t):
@@ -217,6 +279,8 @@ def equal_text(a, b, t):
         return f"(PyInt::eq {a} {b})"
     if t == STR:
         return f"(PyStr::eq {a} {b})"
+    if t == VAL:
+        return f"(PyValue::eq {a} {b})"
     return f"(({a} && {b}) || ((not {a}) && (not {b})))"
 
 
@@ -237,6 +301,8 @@ class Lifter:
                 return lit_int(v), INT
             if isinstance(v, str):
                 return lit_str(v), STR
+            if v is None:
+                return NONE, VAL
             if isinstance(v, float):
                 raise Refuse("float", "float outside the lift: a float literal")
             raise Refuse("type", f"type outside the lift: {type(v).__name__} literal")
@@ -327,10 +393,40 @@ class Lifter:
             a, ta = self.expr(e.body, env)
             b, tb = self.expr(e.orelse, env)
             if ta != tb:
-                raise Refuse("type", "type outside the lift: branches of different types")
+                a, b, ta = box(a, ta), box(b, tb), VAL
             return f"(if {self.truth(c, tc)} then {a} else {b})", ta
         if isinstance(e, ast.Call):
             return self.call(e, env)
+        if isinstance(e, ast.Dict):
+            out = "(ctor PyValue::Value.DictEnd)"
+            for k, v in zip(e.keys, e.values):
+                if k is None:
+                    raise Refuse("form", "form outside the lift: ** in a dict literal")
+                kt, tk = self.expr(k, env)
+                if tk != STR:
+                    raise Refuse("type", "type outside the lift: a dict key other than str")
+                out = f"(PyValue::put {out} {kt} {box(*self.expr(v, env))})"
+            return out, VAL
+        if isinstance(e, ast.List):
+            out = "(ctor PyValue::Value.Nil)"
+            for v in reversed(e.elts):
+                if isinstance(v, ast.Starred):
+                    raise Refuse("form", "form outside the lift: * in a list literal")
+                out = f"(ctor PyValue::Value.Cons {box(*self.expr(v, env))} {out})"
+            return out, VAL
+        if isinstance(e, ast.Subscript):
+            if isinstance(e.slice, ast.Slice):
+                raise Refuse("form", "form outside the lift: a slice")
+            base, tb = self.expr(e.value, env)
+            key, tk = self.expr(e.slice, env)
+            if tb != VAL:
+                raise Refuse("form", f"form outside the lift: subscript of {tb.lower()}")
+            self.fn.divergence = True
+            if tk == STR:
+                return f"(PyValue::get {base} {key})", VAL
+            if tk == INT:
+                return f"(PyValue::index {base} {key})", VAL
+            raise Refuse("type", "type outside the lift: a subscript key other than str or int")
         kind = type(e).__name__
         label = {"List": "type outside the lift: list", "Dict": "type outside the lift: dict", "Tuple": "type outside the lift: tuple",
                  "Set": "type outside the lift: set"}.get(kind)
@@ -349,6 +445,12 @@ class Lifter:
             fobj = ast.Name(id=key, ctx=ast.Load())
         if isinstance(fobj, ast.Attribute):
             recv, tr = self.expr(fobj.value, env)
+            if tr == VAL and fobj.attr == "get" and len(e.args) in (1, 2):
+                key, tk = self.expr(e.args[0], env)
+                if tk != STR:
+                    raise Refuse("type", "type outside the lift: a .get key other than str")
+                fallback = box(*self.expr(e.args[1], env)) if len(e.args) == 2 else NONE
+                return f"(PyValue::getOr {recv} {key} {fallback})", VAL
             if tr != STR:
                 raise Refuse("call", f"call outside the lift: {ast.unparse(fobj)[:60]}")
             args = [self.expr(x, env) for x in e.args]
@@ -375,17 +477,21 @@ class Lifter:
             return self.truth(*args[0]), BOOL
         if f == "len" and len(args) == 1 and args[0][1] == STR:
             return f"(PyStr::len {args[0][0]})", INT
+        if f == "len" and len(args) == 1 and args[0][1] == VAL:
+            return f"(PyValue::len {args[0][0]})", INT
         if f == "str" and len(args) == 1 and args[0][1] in (INT, STR):
             return (f"(PyStr::ofInt {args[0][0]})" if args[0][1] == INT else args[0][0]), STR
         if f in self.lifted:
             g = self.lifted[f]
             if len(args) != len(g.params):
                 raise Refuse("call", f"call outside the lift: {f} with defaults left out")
-            for (_, t), p in zip(args, g.params):
-                if t != g.ptypes[p]:
+            texts = []
+            for (a, t), p in zip(args, g.params):
+                if t != g.ptypes[p] and g.ptypes[p] != VAL:
                     raise Refuse("type", f"type outside the lift: {f} takes {g.ptypes[p]} for {p}")
+                texts.append(box(a, t) if g.ptypes[p] == VAL else a)
             self.fn.callees.add(f)
-            return self.call_text(f, [a for a, _ in args], env), g.rtype
+            return self.call_text(f, texts, env), g.rtype
         if f == self.fn.key:
             raise Refuse("call", "call outside the lift: a call of the function itself, whose measure is not derived")
         raise Refuse("call", f"call outside the lift: {f}")
@@ -406,11 +512,26 @@ class Lifter:
             return text
         if t == STR:
             return f"(PyStr::truthy {text})"
+        if t == VAL:
+            return f"(PyValue::truthy {text})"
         return f"(not (PyInt::eq {text} (PyInt::lit 0)))"
 
     @staticmethod
     def compare(a, ta, op, b, tb):
         o = type(op).__name__
+        if o in ("Is", "IsNot"):
+            if b != NONE:
+                raise Refuse("form", f"form outside the lift: {o} other than against None")
+            c = f"(PyValue::isNone {box(a, ta)})"
+            return c if o == "Is" else f"(not {c})"
+        if o in ("In", "NotIn") and tb == VAL:
+            c = f"(PyValue::contains {b} {box(a, ta)})"
+            return c if o == "In" else f"(not {c})"
+        if o in ("Eq", "NotEq") and VAL in (ta, tb):
+            c = f"(PyValue::eq {box(a, ta)} {box(b, tb)})"
+            return c if o == "Eq" else f"(not {c})"
+        if VAL in (ta, tb):
+            raise Refuse("form", "form outside the lift: ordering of a dynamic value")
         if ta != tb:
             raise Refuse("type", f"type outside the lift: comparison of {ta.lower()} with {tb.lower()}")
         if o in ("In", "NotIn"):
@@ -435,7 +556,7 @@ class Lifter:
         if not stmts:
             if self.fn.mutates:
                 return state_text(self.fn.state, env["__state__"]), "State:" + self.fn.state["lex"]
-            raise Refuse("form", "form outside the lift: a path that returns None")
+            return NONE, VAL
         s, rest = stmts[0], stmts[1:]
         if isinstance(s, ast.Return):
             if self.fn.mutates:
@@ -443,7 +564,7 @@ class Lifter:
                     raise Refuse("form", "form outside the lift: changes state and returns a value")
                 return self.block([], env)
             if s.value is None:
-                raise Refuse("form", "form outside the lift: a path that returns None")
+                return NONE, VAL
             return self.expr(s.value, env)
         if isinstance(s, (ast.Assign, ast.AugAssign, ast.AnnAssign)):
             target = s.targets[0] if isinstance(s, ast.Assign) else s.target
@@ -459,6 +580,17 @@ class Lifter:
                 if t != st[target.attr][1]:
                     raise Refuse("type", f"type outside the lift: {target.attr} holds {st[target.attr][1]}, assigned {t}")
                 return self.block(rest, {**env, "__state__": {**st, target.attr: (text, t)}})
+            fresh = env.get("__fresh__", frozenset())
+            if isinstance(target, ast.Subscript) and isinstance(s, ast.Assign):
+                d = target.value
+                if not (isinstance(d, ast.Name) and d.id in fresh):
+                    raise Refuse("state", "state outside the lift: changes a dict or list this function did not make")
+                key, tk = self.expr(target.slice, env)
+                if tk != STR:
+                    raise Refuse("type", "type outside the lift: a stored key other than str")
+                vt = box(*self.expr(s.value, env))
+                fresh = fresh - aliases(s.value, fresh)
+                return self.block(rest, {**env, "__fresh__": fresh, d.id: (f"(PyValue::put {env[d.id][0]} {key} {vt})", VAL)})
             if not isinstance(target, ast.Name):
                 raise Refuse("form", "form outside the lift: assignment to other than one name")
             if isinstance(s, ast.AugAssign):
@@ -468,15 +600,32 @@ class Lifter:
                     raise Refuse("form", "form outside the lift: declaration without value")
                 value = s.value
             text, t = self.expr(value, env)
+            if isinstance(s, ast.AnnAssign) and ann_type(s.annotation) == VAL and t != VAL:
+                text, t = box(text, t), VAL
             if isinstance(s, ast.AnnAssign) and ann_type(s.annotation) != t:
                 raise Refuse("type", f"type outside the lift: {target.id} annotated {ann_type(s.annotation)}, assigned {t}")
-            return self.block(rest, {**env, target.id: (text, t)})
+            fresh = (fresh - aliases(value, fresh)) - {target.id}
+            if isinstance(value, (ast.Dict, ast.List)):
+                fresh = fresh | {target.id}
+            return self.block(rest, {**env, "__fresh__": fresh, target.id: (text, t)})
+        if (isinstance(s, ast.Expr) and isinstance(s.value, ast.Call) and isinstance(s.value.func, ast.Attribute)
+                and s.value.func.attr == "append" and isinstance(s.value.func.value, ast.Name) and len(s.value.args) == 1
+                and not s.value.keywords):
+            fresh = env.get("__fresh__", frozenset())
+            name = s.value.func.value.id
+            if name not in fresh:
+                raise Refuse("state", "state outside the lift: changes a dict or list this function did not make")
+            vt = box(*self.expr(s.value.args[0], env))
+            fresh = fresh - aliases(s.value.args[0], fresh)
+            return self.block(rest, {**env, "__fresh__": fresh, name: (f"(PyValue::append {env[name][0]} {vt})", VAL)})
         if isinstance(s, ast.If):
             c, tc = self.expr(s.test, env)
             a, ta = self.block(s.body if ends(s.body) else s.body + rest, env)
             b, tb = self.block(s.orelse if ends(s.orelse) else s.orelse + rest, env)
             if ta != tb:
-                raise Refuse("type", "type outside the lift: paths return different types")
+                if ta.startswith("State:") or tb.startswith("State:"):
+                    raise Refuse("type", "type outside the lift: paths return different types")
+                a, b, ta = box(a, ta), box(b, tb), VAL
             return f"(if {self.truth(c, tc)} then {a} else {b})", ta
         kind = type(s).__name__
         if kind in ("For", "While", "AsyncFor"):
@@ -484,6 +633,21 @@ class Lifter:
         if kind in ("Try", "Raise", "With", "AsyncWith"):
             raise Refuse("form", f"form outside the lift: {kind.lower()}")
         raise Refuse("form", f"form outside the lift: {kind} statement")
+
+
+def aliases(expr, fresh):
+    """The fresh names expr may hand on as the same object: every use but a read through them, len, or a comparison."""
+    safe = set()
+    for n in ast.walk(expr):
+        if isinstance(n, ast.Subscript) and isinstance(n.value, ast.Name):
+            safe.add(id(n.value))
+        elif isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute) and n.func.attr == "get" and isinstance(n.func.value, ast.Name):
+            safe.add(id(n.func.value))
+        elif isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id in ("len", "bool"):
+            safe.update(id(a) for a in n.args if isinstance(a, ast.Name))
+        elif isinstance(n, ast.Compare):
+            safe.update(id(a) for a in [n.left, *n.comparators] if isinstance(a, ast.Name))
+    return {n.id for n in ast.walk(expr) if isinstance(n, ast.Name) and n.id in fresh and id(n) not in safe}
 
 
 def ends(stmts):
@@ -507,21 +671,39 @@ STRINGS = ["", "a", "ab", "b", " a ", "hello", "Hi there", "é", "data.csv", "\t
 def samples(fn, n, seed):
     """Boundaries first: every value of a type equal (a few such rounds), then small values, then wide ones."""
     rnd = random.Random(seed)
-    fixed = {INT: [3, 0, -1, 1], STR: ["", "ab", "a", "hello"], BOOL: [True, False, True, False]}
+    keys = sorted({n.value for n in ast.walk(fn.node) if isinstance(n, ast.Constant) and isinstance(n.value, str) and len(n.value) < 40}) or ["a"]
+    full = {k: 1 for k in keys}
+    pool = [None, {}, [], full, {k: "x" for k in keys}, {k: None for k in keys}, {k: 0 for k in keys}, {k: [1, "a"] for k in keys},
+            {k: {"a": 1} for k in keys}, {keys[0]: True}, {k: "" for k in keys}, [1, 2], ["a", None], "ab", 3, -1, True, {"zz": 1}]
+    fixed = {INT: [3, 0, -1, 1], STR: ["", "ab", "a", "hello"], BOOL: [True, False, True, False], VAL: [full, {}, None, {k: "x" for k in keys}]}
     out, seen = [], set()
 
     def one(t, i):
         if i < 4:
             return fixed[t][i]
+        if t == VAL:
+            return rnd.choice(pool)
         if t == BOOL:
             return rnd.choice([True, False])
         if t == STR:
             return rnd.choice(STRINGS)
         return rnd.choice(SMALL_INT if i < n * 4 else SMALL_INT + WIDE_INT)
+    counter = iter(range(1, 10 ** 6))
+
+    def distinct(t):
+        """A value no other parameter or field of this round holds, so a swap of two of them shows."""
+        k = next(counter)
+        return {INT: k + 1, STR: f"s{k}", BOOL: k % 2 == 0, VAL: {keys[0]: k}}[t]
     for i in range(n * 8):
-        args = tuple(one(fn.ptypes[p], i) for p in fn.params)
-        if fn.state:
-            args = ({f: one(t, i) for f, t in fn.state["fields"].items()},) + args
+        if i == 1:
+            args = tuple(distinct(fn.ptypes[p]) for p in fn.params)
+            if fn.state:
+                args = ({f: distinct(t) for f, t in fn.state["fields"].items()},) + args
+        else:
+            j = i - 1 if i > 1 else i
+            args = tuple(one(fn.ptypes[p], j) for p in fn.params)
+            if fn.state:
+                args = ({f: one(t, j) for f, t in fn.state["fields"].items()},) + args
         key = repr(args)
         if key not in seen:
             seen.add(key)
@@ -561,16 +743,16 @@ def run_python(fn, lifted, args):
         body.append(ast.ClassDef(name=c, bases=[], keywords=[], body=methods, decorator_list=[], lineno=1, col_offset=0))
     exec(compile(ast.fix_missing_locations(ast.Module(body=body, type_ignores=[])), fn.module, "exec"), ns)
     if not fn.cls:
-        return ns[fn.node.name](*args)
+        return ns[fn.node.name](*copy.deepcopy(args))
     owner = ns[fn.cls]
     if fn.decorator:
-        return getattr(owner, fn.node.name)(*args)
+        return getattr(owner, fn.node.name)(*copy.deepcopy(args))
     obj = object.__new__(owner)
     if fn.state:
         state, args = args[0], args[1:]
         for f, v in state.items():
             setattr(obj, f, v)
-    r = getattr(obj, fn.node.name)(*args)
+    r = getattr(obj, fn.node.name)(*copy.deepcopy(args))
     if fn.mutates:
         return {f: getattr(obj, f) for f in fn.state["fields"]}
     return r
@@ -661,6 +843,8 @@ def lift_tree(root, vectors=8, excluded=None):
                     if fn.state:
                         env0["__state__"] = {f: (f"(project st {field_lex(f)})", t) for f, t in fn.state["fields"].items()}
                     body, t = Lifter(fn, lifted).block(fn.node.body, env0)
+                    if fn.rtype == VAL and t in (INT, STR, BOOL):
+                        body, t = box(body, t), VAL
                     if fn.rtype is not None and fn.rtype != t:
                         raise Refuse("type", f"type outside the lift: annotated {fn.rtype}, returns {t}")
                     fn.rtype, fn.body = t, body
@@ -678,10 +862,10 @@ def lift_tree(root, vectors=8, excluded=None):
                 except Exception:
                     continue
                 if fn.mutates:
-                    if any(type_of(r[f]) != t for f, t in fn.state["fields"].items()):
+                    if any((not holds(r[f])) if t == VAL else type_of(r[f]) != t for f, t in fn.state["fields"].items()):
                         bad = "type outside the lift: a field left with another type"
                         break
-                elif type_of(r) != fn.rtype:
+                elif (not holds(r)) if fn.rtype == VAL else type_of(r) != fn.rtype:
                     bad = f"type outside the lift: CPython returned {type(r).__name__} where the lift infers {fn.rtype}"
                     break
                 vecs.append((args, r))
@@ -691,6 +875,9 @@ def lift_tree(root, vectors=8, excluded=None):
             else:
                 fn.vectors = vecs
                 verdict[fn] = {"kind": "lifted", "definition": f"Lifted::{fn.lex}"}
+                if fn.divergence:
+                    verdict[fn]["divergence"] = ("d[k] and l[i] answer None where Python raises KeyError or IndexError; "
+                                                 "the vectors cover only inputs CPython answered")
         changed = True
         while changed:
             changed = False
@@ -731,7 +918,8 @@ def topo(lifted):
 def render(fns, module="Lifted", title="Text application model"):
     """The LexLean module of the lifted functions, with one theorem per CPython vector."""
     head = ["\\begin{lexlean}{%s}" % module, "\\useglossary{lexlean.std.bool@1.2.0}", "\\useglossary{lexlean.std.nat@1.2.0}",
-            "\\useglossary{prism.arch@1.0.0}", "\\importmodule{PyInt}", "\\importmodule{PyStr}", "\\title{%s}" % title,
+            "\\useglossary{prism.arch@1.0.0}", "\\importmodule{PyInt}", "\\importmodule{PyStr}", "\\importmodule{PyValue}",
+            "\\title{%s}" % title,
             "\\begin{semanticmodule}"]
     body, ty, records, theorems = [], dict(LEX_TYPE), [], []
     for fn in fns:
@@ -745,10 +933,11 @@ def render(fns, module="Lifted", title="Text application model"):
         params = ", ".join(([f"st : {fn.state['lex']}"] if fn.state else []) + [f"{p} : {ty[fn.ptypes[p]]}" for p in fn.params])
         body.append("definition{\n  name: %s,\n  parameters: [%s],\n  result: %s,\n  body: %s\n}\n" % (fn.lex, params, ty[fn.rtype], fn.body))
         for i, (args, r) in enumerate(fn.vectors, 1):
-            texts = [state_value_text(fn.state, a) if isinstance(a, dict) else value_text(a) for a in args]
+            plain = list(args[1:] if fn.state else args)
+            texts = ([state_value_text(fn.state, args[0])] if fn.state else []) + [typed_text(a, fn.ptypes[p]) for a, p in zip(plain, fn.params)]
             call = f"({fn.lex} {' '.join(texts)})" if texts else f"({fn.lex})"
             if fn.mutates:
-                checks = [equal_text(f"(project {call} {field_lex(f)})", value_text(v), fn.state["fields"][f]) for f, v in r.items()]
+                checks = [equal_text(f"(project {call} {field_lex(f)})", typed_text(v, fn.state["fields"][f]), fn.state["fields"][f]) for f, v in r.items()]
                 conj = checks[-1]
                 for c in reversed(checks[:-1]):
                     conj = f"({c} && {conj})"
@@ -756,7 +945,7 @@ def render(fns, module="Lifted", title="Text application model"):
             elif fn.rtype == BOOL:
                 stmt = f"({call} = {value_text(r)})"
             else:
-                stmt = f"({equal_text(call, value_text(r), fn.rtype)} = true)"
+                stmt = f"({equal_text(call, typed_text(r, fn.rtype), fn.rtype)} = true)"
             name = f"v_{fn.lex}_{i}"
             theorems.append(f"{module}.{name}")
             body.append("theorem{\n  name: %s,\n  parameters: [],\n  statement: %s,\n  proof: decide{},\n  axioms: []\n}\n" % (name, stmt))

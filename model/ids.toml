@@ -107,6 +107,13 @@ failure = "error too-large"
 negative = "UP-08"
 
 [[id]]
+id = "UP-10"
+level = "build"
+suite = "runtime"
+statement = "PyValue, the model of Python's dynamic values, answers as CPython does on dict equality regardless of order, True equal to 1, an empty dict unequal to an empty list, in-place key replacement, append, negative indexing, membership in dicts and lists, and truth"
+theorems = ["PyValue.dict_equality_ignores_order", "PyValue.dicts_of_different_keys_differ", "PyValue.empty_dict_is_not_empty_list", "PyValue.put_replaces_in_place", "PyValue.append_adds_at_the_end", "PyValue.negative_index_counts_from_the_end", "PyValue.in_reads_dict_keys", "PyValue.in_compares_list_members_by_value", "PyValue.empty_dict_is_false"]
+
+[[id]]
 id = "UP-09"
 level = "build"
 suite = "self-lift"

@@ -38,3 +38,4 @@ with no violation.
 | R3 | `Routes.agree` admits any tag after the lead, so two kinds of different routes route as one | `contract.theorem-unproved` for `UP-02` and `UP-06` (`Routes.every_pair_of_routes_is_refused_as_ambiguous`, `Routes.answers_vector_8`) |
 | R3 | a lifted comparison weakened from `<` to `<=` (in the ANIMA lift of `AnalysisBudget.can_chart`) | `proof.rejected` on 6 of 8 CPython vectors |
 | | `app/src/Routes.lex.tex` edited by hand | `tests/test_routes.py` (`test_model_is_the_generation_of_the_register`) |
+| R3 | the lifted `APIKey.to_safe_dict` (ANIMA) returns `key_hash` in place of `name` | `proof.rejected` on the 4 of 8 vectors whose `name` and `key_hash` differ |

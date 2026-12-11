@@ -47,4 +47,6 @@ def frontier(rows, source):
                 out += [f"effect = {q(r['effect'])}"]
             else:
                 out += [f"definition = {q(r['definition'])}"]
+                if r.get("divergence"):
+                    out += [f"divergence = {q(r['divergence'])}"]
     return "\n".join(out) + "\n"
