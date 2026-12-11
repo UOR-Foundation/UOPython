@@ -100,11 +100,14 @@ Measured, not claimed:
   kernel-checked; the fourteenth is the `while` the lift must refuse.
 - **The class fixture:** 11 of 13 methods lifted, 88 CPython vectors, all
   kernel-checked; the other two touch a field the record cannot hold.
-- **A 2,558-function FastAPI application:** 31 lifted with PyValue (11 with
-  `str`, 7 with `int` and `bool`), 217 CPython vectors, all kernel-checked.
-  Most new lifts are `to_dict` methods. A planted leak of `key_hash` into
-  `APIKey.to_safe_dict` was refused on every vector where the two fields
-  differ.
+- **A 2,558-function FastAPI application:** 78 lifted (31 before loops and
+  class state), kernel-checked against CPython on 575 sampled inputs. Of the
+  47 new lifts, 30 are properties and 7 are `__init__` transitions; one has a
+  loop. Two more loops translate but are refused, because no sampled input
+  enters them. A planted weakening of the filter in
+  `SourcePreferences.get_proposals` was refused on 2 of its 3 vectors.
+  What stops the rest, first: fields a record cannot hold (235 functions),
+  class instances as values (169), float (100), untyped parameters (92).
 
 ## Prover limits found
 

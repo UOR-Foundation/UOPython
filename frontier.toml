@@ -896,7 +896,7 @@ source = "lift.py:1077"
 effect = "Process effect: sys"
 
 [[effect]]
-kappa = "2ac1701b9517ba97cbf8e3475c40ac1811bfd45627e1f0d591d092cff6604806"
+kappa = "b7cc0a0d47d10cc124b64e669b44febae2c658aceed9f51727fef5752d76dad0"
 function = "lift.py::samples"
 source = "lift.py:1012"
 effect = "Random effect: random"

@@ -1019,7 +1019,7 @@ def samples(fn, n, seed):
     # Nested values, so a loop over d[k] whose body reads each element's keys has two elements to read. They grow with the
     # square of the function's str constants, and the kernel pays for every entry, so a function with many gets none.
     fixed = {INT: [3, 0, -1, 1], STR: ["", "ab", "a", "hello"], BOOL: [True, False, True, False], VAL: [full, {}, None, {k: "x" for k in keys}]}
-    if len(keys) <= 16:
+    if len(keys) <= 8:
         leaf = {j: "x" + j for j in keys}
         nested = [{k: [leaf, {j: 1 for j in keys}] for k in keys}, {k: {"a": leaf, "b": {j: [j] for j in keys}} for k in keys}]
         pool += nested
