@@ -4,6 +4,7 @@
 \useglossary{prism.arch@1.0.0}
 \importmodule{PyInt}
 \importmodule{PyStr}
+\importmodule{PyFloat}
 \title{Text application model}
 \begin{semanticmodule}
 inductive{
@@ -14,6 +15,7 @@ inductive{
     {name: None, fields: []},
     {name: Bool, fields: [Bool]},
     {name: Int, fields: [PyInt::Value]},
+    {name: Float, fields: [PyFloat::Value]},
     {name: Str, fields: [(List Nat)]},
     {name: Nil, fields: []},
     {name: Cons, fields: [Value, Value]},
@@ -51,6 +53,13 @@ definition{
 }
 
 definition{
+  name: ofFloat,
+  parameters: [x : PyFloat::Value],
+  result: Value,
+  body: (ctor Value.Float x)
+}
+
+definition{
   name: truthy,
   parameters: [v : Value],
   result: Bool,
@@ -58,6 +67,7 @@ definition{
     | Value.None => false
     | Value.Bool b => b
     | Value.Int i => (not (PyInt::eq i (PyInt::lit 0)))
+    | Value.Float g => (PyFloat::truthy g)
     | Value.Str s => (PyStr::truthy s)
     | Value.Nil => false
     | Value.Cons h t => true
@@ -73,6 +83,7 @@ definition{
     | Value.None => true
     | Value.Bool b => false
     | Value.Int i => false
+    | Value.Float g => false
     | Value.Str s => false
     | Value.Nil => false
     | Value.Cons h t => false
@@ -88,6 +99,7 @@ definition{
     | Value.None => 1
     | Value.Bool b => 1
     | Value.Int i => 1
+    | Value.Float g => 1
     | Value.Str s => 1
     | Value.Nil => 1
     | Value.Cons h t => (((size h) + (size t)) + 1)
@@ -104,6 +116,7 @@ definition{
     | Value.None => (ctor Value.None)
     | Value.Bool b => (ctor Value.None)
     | Value.Int i => (ctor Value.None)
+    | Value.Float g => (ctor Value.None)
     | Value.Str s => (ctor Value.None)
     | Value.Nil => (ctor Value.None)
     | Value.Cons h t => (ctor Value.None)
@@ -120,6 +133,7 @@ definition{
     | Value.None => false
     | Value.Bool b => false
     | Value.Int i => false
+    | Value.Float g => false
     | Value.Str s => false
     | Value.Nil => false
     | Value.Cons h t => false
@@ -143,6 +157,7 @@ definition{
     | Value.None => (ctor Value.Entry k v (ctor Value.DictEnd))
     | Value.Bool b => (ctor Value.Entry k v (ctor Value.DictEnd))
     | Value.Int i => (ctor Value.Entry k v (ctor Value.DictEnd))
+    | Value.Float g => (ctor Value.Entry k v (ctor Value.DictEnd))
     | Value.Str s => (ctor Value.Entry k v (ctor Value.DictEnd))
     | Value.Nil => (ctor Value.Entry k v (ctor Value.DictEnd))
     | Value.Cons h t => (ctor Value.Entry k v (ctor Value.DictEnd))
@@ -159,6 +174,7 @@ definition{
     | Value.None => (ctor Value.Cons v (ctor Value.Nil))
     | Value.Bool b => (ctor Value.Cons v (ctor Value.Nil))
     | Value.Int i => (ctor Value.Cons v (ctor Value.Nil))
+    | Value.Float g => (ctor Value.Cons v (ctor Value.Nil))
     | Value.Str s => (ctor Value.Cons v (ctor Value.Nil))
     | Value.Nil => (ctor Value.Cons v (ctor Value.Nil))
     | Value.Cons h t => (ctor Value.Cons h (append t v))
@@ -175,6 +191,7 @@ definition{
     | Value.None => 0
     | Value.Bool b => 0
     | Value.Int i => 0
+    | Value.Float g => 0
     | Value.Str s => (prim length s : Nat)
     | Value.Nil => 0
     | Value.Cons h t => ((count t) + 1)
@@ -198,6 +215,7 @@ definition{
     | Value.None => (ctor Value.None)
     | Value.Bool b => (ctor Value.None)
     | Value.Int n => (ctor Value.None)
+    | Value.Float g => (ctor Value.None)
     | Value.Str s => (ctor Value.None)
     | Value.Nil => (ctor Value.None)
     | Value.Cons h t => (match i | Nat.zero => h | Nat.succ j => (at t j))
@@ -225,6 +243,7 @@ definition{
         | Value.None => false
         | Value.Bool p => false
         | Value.Int i => false
+        | Value.Float g => false
         | Value.Str s => false
         | Value.Nil => false
         | Value.Cons h t => false)
@@ -233,6 +252,7 @@ definition{
         | Value.Bool p => (match b
           | Value.Bool q => ((p && q) || ((not p) && (not q)))
           | Value.Int j => (PyInt::eq j (if p then (PyInt::lit 1) else (PyInt::lit 0)))
+          | Value.Float g => (PyFloat::eqInt g (if p then (PyInt::lit 1) else (PyInt::lit 0)))
           | Value.None => false
           | Value.Str s => false
           | Value.Nil => false
@@ -241,7 +261,18 @@ definition{
           | Value.Entry k x r => false)
         | Value.Int i => (match b
           | Value.Int j => (PyInt::eq i j)
+          | Value.Float g => (PyFloat::eqInt g i)
           | Value.Bool q => (PyInt::eq i (if q then (PyInt::lit 1) else (PyInt::lit 0)))
+          | Value.None => false
+          | Value.Str s => false
+          | Value.Nil => false
+          | Value.Cons h t => false
+          | Value.DictEnd => false
+          | Value.Entry k x r => false)
+        | Value.Float g => (match b
+          | Value.Float g2 => (PyFloat::eq g g2)
+          | Value.Int j => (PyFloat::eqInt g j)
+          | Value.Bool q => (PyFloat::eqInt g (if q then (PyInt::lit 1) else (PyInt::lit 0)))
           | Value.None => false
           | Value.Str s => false
           | Value.Nil => false
@@ -253,6 +284,7 @@ definition{
           | Value.None => false
           | Value.Bool q => false
           | Value.Int j => false
+          | Value.Float g => false
           | Value.Nil => false
           | Value.Cons h t => false
           | Value.DictEnd => false
@@ -262,6 +294,7 @@ definition{
           | Value.None => false
           | Value.Bool q => false
           | Value.Int j => false
+          | Value.Float g => false
           | Value.Str t => false
           | Value.Cons h t => false
           | Value.DictEnd => false
@@ -271,6 +304,7 @@ definition{
           | Value.None => false
           | Value.Bool q => false
           | Value.Int j => false
+          | Value.Float g => false
           | Value.Str s => false
           | Value.Nil => false
           | Value.DictEnd => false
@@ -280,6 +314,7 @@ definition{
           | Value.None => false
           | Value.Bool q => false
           | Value.Int j => false
+          | Value.Float g => false
           | Value.Str s => false
           | Value.Nil => false
           | Value.Cons h t => false
@@ -289,6 +324,7 @@ definition{
           | Value.None => false
           | Value.Bool q => false
           | Value.Int j => false
+          | Value.Float g => false
           | Value.Str s => false
           | Value.Nil => false
           | Value.Cons h t => false
@@ -311,6 +347,7 @@ definition{
     | Value.None => false
     | Value.Bool b => false
     | Value.Int i => false
+    | Value.Float g => false
     | Value.Str s => false
     | Value.Nil => false
     | Value.Cons h t => ((eq h v) || (member t v))
@@ -329,6 +366,7 @@ definition{
       | Value.None => false
       | Value.Bool b => false
       | Value.Int i => false
+      | Value.Float g => false
       | Value.Nil => false
       | Value.Cons h t => false
       | Value.DictEnd => false
@@ -338,6 +376,7 @@ definition{
       | Value.None => false
       | Value.Bool b => false
       | Value.Int i => false
+      | Value.Float g => false
       | Value.Nil => false
       | Value.Cons h t => false
       | Value.DictEnd => false
@@ -345,6 +384,7 @@ definition{
     | Value.None => false
     | Value.Bool b => false
     | Value.Int i => false
+    | Value.Float g => false
     | Value.Nil => false
     | Value.Cons h t => (member container v)
     | Value.DictEnd => false)
@@ -368,6 +408,7 @@ definition{
     | Value.None => (ctor Value.Nil)
     | Value.Bool b => (ctor Value.Nil)
     | Value.Int i => (ctor Value.Nil)
+    | Value.Float g => (ctor Value.Nil)
     | Value.Str s => (ctor Value.Nil)
     | Value.Nil => (ctor Value.Nil)
     | Value.Cons h t => (ctor Value.Nil)
@@ -384,6 +425,7 @@ definition{
     | Value.None => (ctor Value.Nil)
     | Value.Bool b => (ctor Value.Nil)
     | Value.Int i => (ctor Value.Nil)
+    | Value.Float g => (ctor Value.Nil)
     | Value.Str s => (ctor Value.Nil)
     | Value.Nil => (ctor Value.Nil)
     | Value.Cons h t => (ctor Value.Nil)
@@ -400,6 +442,7 @@ definition{
     | Value.None => (ctor Value.Nil)
     | Value.Bool b => (ctor Value.Nil)
     | Value.Int i => (ctor Value.Nil)
+    | Value.Float g => (ctor Value.Nil)
     | Value.Str s => (ctor Value.Nil)
     | Value.Nil => (ctor Value.Nil)
     | Value.Cons h t => (ctor Value.Nil)
@@ -416,6 +459,7 @@ definition{
     | Value.None => (ctor Value.Nil)
     | Value.Bool b => (ctor Value.Nil)
     | Value.Int i => (ctor Value.Nil)
+    | Value.Float g => (ctor Value.Nil)
     | Value.Str s => (chars s)
     | Value.Nil => (ctor Value.Nil)
     | Value.Cons h t => (ctor Value.Cons h t)
@@ -431,6 +475,7 @@ definition{
     | Value.None => (ctor Value.Nil)
     | Value.Bool b => (ctor Value.Nil)
     | Value.Int i => (ctor Value.Nil)
+    | Value.Float g => (ctor Value.Nil)
     | Value.Str s => (ctor Value.Nil)
     | Value.Nil => (ctor Value.Nil)
     | Value.Cons h t => (ctor Value.Cons (ctor Value.Cons (ctor Value.Int (PyInt::lit n)) (ctor Value.Cons h (ctor Value.Nil))) (enumerateFrom t (n + 1)))
@@ -471,11 +516,28 @@ definition{
     | Value.None => (PyInt::lit 0)
     | Value.Bool b => (PyInt::lit (if b then 1 else 0))
     | Value.Int i => i
+    | Value.Float g => (PyInt::lit 0)
     | Value.Str s => (PyInt::lit 0)
     | Value.Nil => (PyInt::lit 0)
     | Value.Cons h t => (PyInt::lit 0)
     | Value.DictEnd => (PyInt::lit 0)
     | Value.Entry k x r => (PyInt::lit 0))
+}
+
+definition{
+  name: asFloat,
+  parameters: [v : Value],
+  result: PyFloat::Value,
+  body: (match v
+    | Value.None => (PyFloat::finite false 0 0)
+    | Value.Bool b => (PyFloat::ofInt (PyInt::lit (if b then 1 else 0)))
+    | Value.Int i => (PyFloat::ofInt i)
+    | Value.Float g => g
+    | Value.Str s => (PyFloat::finite false 0 0)
+    | Value.Nil => (PyFloat::finite false 0 0)
+    | Value.Cons h t => (PyFloat::finite false 0 0)
+    | Value.DictEnd => (PyFloat::finite false 0 0)
+    | Value.Entry k x r => (PyFloat::finite false 0 0))
 }
 
 definition{
@@ -486,6 +548,7 @@ definition{
     | Value.None => (nil Nat)
     | Value.Bool b => (nil Nat)
     | Value.Int i => (nil Nat)
+    | Value.Float g => (nil Nat)
     | Value.Str s => s
     | Value.Nil => (nil Nat)
     | Value.Cons h t => (nil Nat)
@@ -501,6 +564,7 @@ definition{
     | Value.None => (ctor Value.None)
     | Value.Bool b => (index base (PyInt::lit (if b then 1 else 0)))
     | Value.Int i => (index base i)
+    | Value.Float g => (ctor Value.None)
     | Value.Str s => (get base s)
     | Value.Nil => (ctor Value.None)
     | Value.Cons h t => (ctor Value.None)

@@ -51,3 +51,11 @@ with no violation.
 | R3 | the lifted `Registry.has` (`model/instances.py`) looks for the key in the history, not the actions | `proof.rejected` on the 3 of 8 vectors whose key is held (`UP-14`) |
 | R3 | the lifted `Registry.last` answers the first instance, not the last | `proof.rejected` on 6 of 8 vectors (`UP-14`) |
 | R3 | the lifted `UnstructuredDataProcessor.get_result` (ANIMA) reads `_documents` in place of `_results` | `proof.rejected` on 1 of its 8 CPython vectors; the other 7 sample the two fields alike or miss the key, which is a weak gate |
+| R3 | the lifted `CategoricalMapper._key` (ANIMA, the target copy) joins column and table in the wrong order | `proof.rejected` on 4 of its 8 CPython vectors; the other 4 give both the same value |
+| R3 | `PyFloat` rounds a tie up instead of to even | `proof.rejected` on `an_int_on_a_tie_rounds_to_even` and `half_the_smallest_double_is_zero` (`UP-15`) |
+| R3 | `PyFloat` keeps 54 bits of precision instead of 53 | `proof.rejected` on 4 `UP-15` theorems, 0.1 + 0.2 among them |
+| R3 | `PyFloat` orders negative zero below zero | `proof.rejected` on `less_than_orders_across_zero` (`UP-15`); the first form of that theorem let it pass and was strengthened |
+| R3 | `PyFloat.divInt` divides the two ints after rounding each to a float | `proof.rejected` on `int_division_rounds_the_exact_quotient` (`UP-15`). The same defect planted in the lifted `share` passed: the vectors sample no int past 2^53, so the model theorem carries this case |
+| R3 | the lifted `above` (`model/floats.py`) tests `>` in place of `>=` | `proof.rejected` on 6 of 8 vectors (`UP-16`) |
+| R3 | the lifted `tidy` rounds to three places in place of two | `proof.rejected` on 1 of 8 vectors (`UP-16`) |
+| R3 | the lifted `blend` weighs both terms by the same weight | `proof.rejected` on 6 of 8 vectors (`UP-16`) |

@@ -4,6 +4,7 @@
 \useglossary{prism.arch@1.0.0}
 \importmodule{PyInt}
 \importmodule{PyStr}
+\importmodule{PyFloat}
 \importmodule{PyValue}
 \title{Text application model}
 \begin{semanticmodule}
@@ -249,6 +250,7 @@ definition{
     | PyValue::Value.None => loop_acc
     | PyValue::Value.Bool loop_b => loop_acc
     | PyValue::Value.Int loop_i => loop_acc
+    | PyValue::Value.Float loop_g => loop_acc
     | PyValue::Value.Str loop_s => loop_acc
     | PyValue::Value.Nil => loop_acc
     | PyValue::Value.Cons loop_h loop_t => (if (project loop_acc done) then loop_acc else (loop_py_instances_py_Registry_find_1 loop_t (if (PyStr::eq (PyValue::asStr (PyValue::at loop_h 0)) v_name) then (record Loop_py_instances_py_Registry_find_1 {done := true, ret := (PyValue::at loop_h 1)}) else (record Loop_py_instances_py_Registry_find_1 {done := false, ret := (project loop_acc ret)})) v_name sf__actions sf__history sf__owner))
@@ -556,6 +558,7 @@ definition{
     | PyValue::Value.None => loop_acc
     | PyValue::Value.Bool loop_b => loop_acc
     | PyValue::Value.Int loop_i => loop_acc
+    | PyValue::Value.Float loop_g => loop_acc
     | PyValue::Value.Str loop_s => loop_acc
     | PyValue::Value.Nil => loop_acc
     | PyValue::Value.Cons loop_h loop_t => (loop_py_instances_py_Registry_names_1 loop_t (record Loop_py_instances_py_Registry_names_1 {c_comp_out := (PyValue::append (project loop_acc c_comp_out) (PyValue::ofStr (PyValue::asStr loop_h)))}) sf__actions sf__history sf__owner)
@@ -721,6 +724,7 @@ definition{
     | PyValue::Value.None => loop_acc
     | PyValue::Value.Bool loop_b => loop_acc
     | PyValue::Value.Int loop_i => loop_acc
+    | PyValue::Value.Float loop_g => loop_acc
     | PyValue::Value.Str loop_s => loop_acc
     | PyValue::Value.Nil => loop_acc
     | PyValue::Value.Cons loop_h loop_t => (if (project loop_acc done) then loop_acc else (loop_py_instances_py_Registry_second_1 loop_t (if (PyInt::eq (PyInt::add (project loop_acc c_n) (PyInt::lit 1)) (PyInt::lit 2)) then (record Loop_py_instances_py_Registry_second_1 {c_n := (PyInt::add (project loop_acc c_n) (PyInt::lit 1)), done := true, ret := loop_h}) else (record Loop_py_instances_py_Registry_second_1 {c_n := (PyInt::add (project loop_acc c_n) (PyInt::lit 1)), done := false, ret := (project loop_acc ret)})) sf__actions sf__history sf__owner))

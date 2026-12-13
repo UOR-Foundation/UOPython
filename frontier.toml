@@ -5,22 +5,22 @@
 # by table, and each [[construct]] row is what stops the functions it counts,
 # the one that stops the most first: the work queue.
 
-# Honesty report: 1 of 97 functions are lifted; 86
+# Honesty report: 1 of 99 functions are lifted; 88
 # are residue, 1 foreign and 9 effect rows.
 # Residue by cause:
 #   call: 1
-#   form: 7
+#   form: 8
 #   name: 5
-#   signature: 58
+#   signature: 59
 #   state: 3
 #   type: 12
 
 spec = "uopython/register/1"
 
 [lift]
-functions = 97
+functions = 99
 lifted = 1
-residue = 86
+residue = 88
 foreign = 1
 effect = 9
 
@@ -80,6 +80,11 @@ cause = "signature"
 functions = 3
 
 [[construct]]
+construct = "signature outside the lift: no type for parameter text from annotation or use"
+cause = "signature"
+functions = 3
+
+[[construct]]
 construct = "signature outside the lift: no type for parameter v from annotation or use"
 cause = "signature"
 functions = 3
@@ -95,6 +100,11 @@ cause = "form"
 functions = 2
 
 [[construct]]
+construct = "form outside the lift: Import statement"
+cause = "form"
+functions = 2
+
+[[construct]]
 construct = "signature outside the lift: no type for parameter lifter from annotation or use"
 cause = "signature"
 functions = 2
@@ -106,11 +116,6 @@ functions = 2
 
 [[construct]]
 construct = "signature outside the lift: no type for parameter name from annotation or use"
-cause = "signature"
-functions = 2
-
-[[construct]]
-construct = "signature outside the lift: no type for parameter text from annotation or use"
 cause = "signature"
 functions = 2
 
@@ -141,11 +146,6 @@ functions = 1
 
 [[construct]]
 construct = "form outside the lift: GeneratorExp"
-cause = "form"
-functions = 1
-
-[[construct]]
-construct = "form outside the lift: Import statement"
 cause = "form"
 functions = 1
 
@@ -328,455 +328,469 @@ detail = "signature outside the lift: nested function or class"
 [[residue]]
 kappa = "6cb113ef6374b0cc9a10acd7010706189cb39fa7441dc019c3ff0a776076828b"
 function = "lift.py::Fn.__init__"
-source = "lift.py:120"
+source = "lift.py:123"
 reason = "signature"
 detail = "signature outside the lift: no type for parameter module from annotation or use"
 
 [[residue]]
 kappa = "df0adb5411917f784e6915b9c1f82b9f3250b26371553f5da3581cc6bfc6aed8"
 function = "lift.py::FnCtx.__init__"
-source = "lift.py:937"
+source = "lift.py:997"
 reason = "signature"
 detail = "signature outside the lift: no type for parameter lifter from annotation or use"
 
 [[residue]]
 kappa = "0b5fce9ab27b87342daf79f94917c8fd41fbbae0e4db03c2fe7bb1ca0efaef04"
 function = "lift.py::FnCtx.brk"
-source = "lift.py:949"
+source = "lift.py:1009"
 reason = "signature"
 detail = "signature outside the lift: no type for parameter env from annotation or use"
 
 [[residue]]
 kappa = "23c58f3657e36a3a841a1d5d48bb4b35f2e4fd9bc5737e18a76ab51b35627d77"
 function = "lift.py::FnCtx.fall"
-source = "lift.py:940"
+source = "lift.py:1000"
 reason = "form"
 detail = "form outside the lift: Attribute"
 
 [[residue]]
 kappa = "db55802f71b9329dfd181d4c2128fa9640995c7bae994070b3844ea1e70471e3"
 function = "lift.py::FnCtx.ret"
-source = "lift.py:946"
+source = "lift.py:1006"
 reason = "signature"
 detail = "signature outside the lift: no type for parameter env from annotation or use"
 
 [[residue]]
 kappa = "7fcf15d0d6a8a215524b4f2814bcebfcf176c50f4102baffa499d234754a1396"
 function = "lift.py::Lifter.__init__"
-source = "lift.py:337"
+source = "lift.py:361"
 reason = "signature"
 detail = "signature outside the lift: no type for parameter fn from annotation or use"
 
 [[residue]]
 kappa = "c8cb77ca060cd86973f283d078f131627c5d3c37cb52a3ff8f9d470ecae8bb1d"
 function = "lift.py::Lifter.block"
-source = "lift.py:650"
+source = "lift.py:710"
 reason = "form"
 detail = "form outside the lift: Attribute"
 
 [[residue]]
-kappa = "d85a3dff325dde03c267478a3a97af2ed1a861ee9a9d5445559eb93cc0b62c54"
+kappa = "23cd1a3478858f92bf8f08f97df9f44fde851642ff957518852181b299a782ad"
 function = "lift.py::Lifter.call"
-source = "lift.py:518"
+source = "lift.py:553"
 reason = "signature"
 detail = "signature outside the lift: no type for parameter e from annotation or use"
 
 [[residue]]
 kappa = "72ce2d74a768164cab085398178d3e732ada5c989172cb6edc2bcdc6efa3085c"
 function = "lift.py::Lifter.call_text"
-source = "lift.py:590"
+source = "lift.py:642"
 reason = "signature"
 detail = "signature outside the lift: no type for parameter f from annotation or use"
 
 [[residue]]
-kappa = "ee2df6e73609bd326ffda7f1f01c839f3aabf7ece67a1f7fad1eef8b6ea93853"
+kappa = "d396440f0d50f5014d0cfb3278d4c7a471209b06ea564d83c4c8f77806c53dc7"
 function = "lift.py::Lifter.compare"
-source = "lift.py:613"
+source = "lift.py:667"
 reason = "signature"
 detail = "signature outside the lift: no type for parameter a from annotation or use"
 
 [[residue]]
 kappa = "732dcf2496832e3d9d5d8736a6733c9b403552c3e0b75c0a75976b6982ff1dfd"
 function = "lift.py::Lifter.comprehension"
-source = "lift.py:500"
+source = "lift.py:535"
 reason = "signature"
 detail = "signature outside the lift: no type for parameter e from annotation or use"
 
 [[residue]]
-kappa = "79588d9e44c1238ae9c9e850a603498378edca6c9ba1c94bd55623ff4215409b"
+kappa = "234926a7f29a12a82ccc648e15a28bfa24db05f2b2e8d25525a916a58074c7a3"
 function = "lift.py::Lifter.expr"
-source = "lift.py:346"
+source = "lift.py:370"
 reason = "signature"
 detail = "signature outside the lift: no type for parameter e from annotation or use"
 
 [[residue]]
 kappa = "fc5a02292d7d0f26c90a34f3f7770ba23796ae306c124bfbbdd779676d412d74"
 function = "lift.py::Lifter.iterable"
-source = "lift.py:739"
+source = "lift.py:799"
 reason = "signature"
 detail = "signature outside the lift: no type for parameter e from annotation or use"
 
 [[residue]]
-kappa = "5ff28851c068b11d3a70728157d6e0e7c5852196a92471c0221ae1ab64cc0e21"
+kappa = "265a62219498e9d22142ac2c2daa71334cc5ca418b6cfc6708a2b23fb7beec40"
 function = "lift.py::Lifter.loop"
-source = "lift.py:830"
+source = "lift.py:890"
 reason = "signature"
 detail = "signature outside the lift: no type for parameter s from annotation or use"
 
 [[residue]]
 kappa = "e76bde0be81fec6179a6fa50f681a123b39b6a0db817a1b49ba558496090149e"
 function = "lift.py::Lifter.measure"
-source = "lift.py:794"
+source = "lift.py:854"
 reason = "signature"
 detail = "signature outside the lift: no type for parameter s from annotation or use"
 
 [[residue]]
 kappa = "8ae9f8dddb4c743066fdd46ac9a4e31c69df930d109bc4173dad89838d37b92e"
 function = "lift.py::Lifter.read"
-source = "lift.py:341"
+source = "lift.py:365"
 reason = "name"
 detail = "name outside the lift: OPAQUE"
 
 [[residue]]
 kappa = "ffb63db007bd55efd8041cb8c2de59e4afd07b96889a115a109c9d4121c13711"
 function = "lift.py::Lifter.source"
-source = "lift.py:755"
+source = "lift.py:815"
 reason = "signature"
 detail = "signature outside the lift: no type for parameter s from annotation or use"
 
 [[residue]]
 kappa = "383a7f59937331731cbfa7667dd6de6410e63059dff10b5dae74a299205cfe66"
 function = "lift.py::Lifter.source.<locals>.names"
-source = "lift.py:759"
+source = "lift.py:819"
 reason = "signature"
 detail = "signature outside the lift: nested function or class"
 
 [[residue]]
-kappa = "357d0bf3293c753090247a951e5d9dfd8ab9bdfacc3bd1d8abf25605b229c25d"
+kappa = "2340d6afb7053f0a3958d623417aed2923f535dfed0f1c69a057e410e337ee40"
 function = "lift.py::Lifter.truth"
-source = "lift.py:601"
+source = "lift.py:653"
 reason = "signature"
 detail = "signature outside the lift: no type for parameter text from annotation or use"
 
 [[residue]]
 kappa = "30d8bd8b221c5da1b7b89ba14da32f7c621a2a2f73f902fd4f031a7d086b9281"
 function = "lift.py::LoopCtx.__init__"
-source = "lift.py:956"
+source = "lift.py:1016"
 reason = "signature"
 detail = "signature outside the lift: no type for parameter lifter from annotation or use"
 
 [[residue]]
 kappa = "0f87747e469675027119bae43cbdbe1235f4c73f17ba5c225337c42f488ec0ec"
 function = "lift.py::LoopCtx.brk"
-source = "lift.py:979"
+source = "lift.py:1039"
 reason = "state"
 detail = "state outside the lift: writes self.fresh, a field outside the class's record"
 
 [[residue]]
 kappa = "c1b2806f05e82b50640e383bd0d36dbb403174cef5791ff839dd282915a6ec45"
 function = "lift.py::LoopCtx.fall"
-source = "lift.py:975"
+source = "lift.py:1035"
 reason = "state"
 detail = "state outside the lift: writes self.fresh, a field outside the class's record"
 
 [[residue]]
 kappa = "a4d3931d5e7bee85e1d576d84a03e8fb343f965340b3468dc26aab403961e1aa"
 function = "lift.py::LoopCtx.record"
-source = "lift.py:961"
+source = "lift.py:1021"
 reason = "state"
 detail = "state outside the lift: reads self.carried, a field outside the class's record"
 
 [[residue]]
 kappa = "b30255f09c6d078217cb7d7acba83fd7408090ef775763fcf517d594eade295a"
 function = "lift.py::LoopCtx.ret"
-source = "lift.py:984"
+source = "lift.py:1044"
 reason = "signature"
 detail = "signature outside the lift: no type for parameter env from annotation or use"
 
 [[residue]]
 kappa = "4da6d4cfb4343594f69a8d016ef678a0b0bef59b50a20eb166ec5be340204b1c"
 function = "lift.py::Marked.mark"
-source = "lift.py:1182"
+source = "lift.py:1253"
 reason = "signature"
 detail = "signature outside the lift: no type for parameter node from annotation or use"
 
 [[residue]]
 kappa = "5c91474f37b8ba7ff7d025c2a61f857c2bcf84f083f67559b39f42cc187bc1a1"
 function = "lift.py::Marked.visit_DictComp"
-source = "lift.py:1176"
+source = "lift.py:1247"
 reason = "signature"
 detail = "signature outside the lift: no type for parameter node from annotation or use"
 
 [[residue]]
 kappa = "902e0531b92c6a7eec472052329d4ffe928438b6800cb576b3547f5319930eb9"
 function = "lift.py::Marked.visit_ListComp"
-source = "lift.py:1171"
+source = "lift.py:1242"
 reason = "signature"
 detail = "signature outside the lift: no type for parameter node from annotation or use"
 
 [[residue]]
 kappa = "c604c7d9440b70eea5cce7db7593ff612f7c36fcdcef13351b14b346341d4d30"
 function = "lift.py::Refuse.__init__"
-source = "lift.py:69"
+source = "lift.py:72"
 reason = "signature"
 detail = "signature outside the lift: no type for parameter reason from annotation or use"
 
 [[residue]]
 kappa = "6340b3877ca66722a638693461ac786d964c3451653ea602e7bbaa58e75ba687"
 function = "lift.py::aliases"
-source = "lift.py:1042"
+source = "lift.py:1106"
 reason = "signature"
 detail = "signature outside the lift: no type for parameter expr from annotation or use"
 
 [[residue]]
-kappa = "fd0388dbf4ff16c173b180e3f7a8ce59a4cab401fe9f48d85538c693b0ddeb4d"
+kappa = "42c7f0a91dd979f3b910adbf08010ef942965b8a923b37b92901efcd523d494e"
 function = "lift.py::ann_type"
-source = "lift.py:86"
+source = "lift.py:89"
 reason = "name"
 detail = "name outside the lift: ast"
 
 [[residue]]
-kappa = "9763ccf7d3cb0436476ad7bbace0acf7d819b7b0360a9d7e9fb93efefc06cce5"
+kappa = "c889a459b18a3d7b547a57d0de08d32e42b8f0011f3d53d23bc5b6fc75f0be5a"
 function = "lift.py::box"
-source = "lift.py:308"
+source = "lift.py:329"
 reason = "signature"
 detail = "signature outside the lift: no type for parameter text from annotation or use"
 
 [[residue]]
 kappa = "d86836f579e30600124ff7a88ab06d94738c7ed16c0f20e6b55c37ac1f2e4437"
 function = "lift.py::changed_in_place"
-source = "lift.py:1011"
+source = "lift.py:1071"
 reason = "signature"
 detail = "signature outside the lift: no type for parameter n from annotation or use"
 
 [[residue]]
 kappa = "820f69df7e41d7600518eb6ad0be1fc03e0f3d8f7c6c7f0e938abbc34b4ebf87"
 function = "lift.py::ends"
-source = "lift.py:1057"
+source = "lift.py:1121"
 reason = "type"
 detail = "type outside the lift: tuple"
 
 [[residue]]
-kappa = "dec35baf2075fae7dd4530606daa6d1bf824c7bc1d96fdfebcd28b8239e4a742"
+kappa = "6ad6f4030458e35eea98ded90b9a7e845fc53b6042d45995d4f3f200ba0cf00e"
 function = "lift.py::equal_text"
-source = "lift.py:323"
+source = "lift.py:345"
 reason = "signature"
 detail = "signature outside the lift: no type for parameter a from annotation or use"
 
 [[residue]]
 kappa = "356dcbb68d2d43046a44e8f10e2082e4bafb3dc55eb1cc06e7cc958b518eda58"
 function = "lift.py::field_lex"
-source = "lift.py:106"
+source = "lift.py:109"
 reason = "signature"
 detail = "signature outside the lift: no type for parameter name from annotation or use"
 
 [[residue]]
 kappa = "104cbb7291be68d943f9cfa22fc0d9030180f41385924e88610db98c89373ed0"
 function = "lift.py::holds"
-source = "lift.py:296"
+source = "lift.py:317"
 reason = "signature"
 detail = "signature outside the lift: no type for parameter v from annotation or use"
 
 [[residue]]
 kappa = "430c839a5ae50e0e1815fe25a7e2e0bd94f1c495362253977c28ca9bf4e696bf"
 function = "lift.py::ident"
-source = "lift.py:110"
+source = "lift.py:113"
 reason = "signature"
 detail = "signature outside the lift: no type for parameter module from annotation or use"
 
 [[residue]]
 kappa = "8e724461df341d74d3efae8f92dc92341f85e7d57fdd7c3457b901a6a3237719"
 function = "lift.py::infer"
-source = "lift.py:135"
+source = "lift.py:138"
 reason = "signature"
 detail = "signature outside the lift: no type for parameter fn from annotation or use"
 
 [[residue]]
 kappa = "ada3a50a2c365aa2bf83d87fe560e43047e84d69e0b1db2b1fe9086f7178f704"
 function = "lift.py::infer.<locals>.lit_type"
-source = "lift.py:179"
+source = "lift.py:182"
 reason = "signature"
 detail = "signature outside the lift: nested function or class"
 
 [[residue]]
 kappa = "4e8851571fec6bce2ee113adc665b9f94b36f90b39ea859eda09ca8bc51a7c74"
 function = "lift.py::infer.<locals>.unknown"
-source = "lift.py:176"
+source = "lift.py:179"
 reason = "signature"
 detail = "signature outside the lift: nested function or class"
 
 [[residue]]
-kappa = "82405c1098649f28dd91c07894506339d5c367d465619eb5576971fba60b780e"
+kappa = "bcf0753382fce7e7dbf34799e6ca4308013383d7c568a6f1878a41e8ec39d633"
 function = "lift.py::init_fields"
-source = "lift.py:1294"
+source = "lift.py:1365"
 reason = "signature"
 detail = "signature outside the lift: no type for parameter init from annotation or use"
 
 [[residue]]
 kappa = "34cdf2cf391f78afbae569e0fb7e6a21bbf38d0b70adc462b83f9096346b2aff"
 function = "lift.py::lex_name"
-source = "lift.py:996"
+source = "lift.py:1056"
 reason = "signature"
 detail = "signature outside the lift: no type for parameter name from annotation or use"
 
 [[residue]]
 kappa = "abc03824f87e235c0ea5d44fea2718414e778b24dc3fb39918ce49435fcb5235"
 function = "lift.py::lift_tree"
-source = "lift.py:1345"
+source = "lift.py:1416"
 reason = "signature"
 detail = "signature outside the lift: no type for parameter root from annotation or use"
 
 [[residue]]
+kappa = "86b5f821bea05fb553a5905ae0a89886c344bf8017de3f3725a5b86392bb769d"
+function = "lift.py::lit_float"
+source = "lift.py:268"
+reason = "form"
+detail = "form outside the lift: Import statement"
+
+[[residue]]
 kappa = "9fdc411e525e61d1621791769019535538c5e5e06fa75533e33fa7f8fedc27cb"
 function = "lift.py::lit_str"
-source = "lift.py:254"
+source = "lift.py:257"
 reason = "form"
 detail = "form outside the lift: a slice"
 
 [[residue]]
 kappa = "44d2778753a5f8e4c943c1a4f45f9efd51d756d1e831b09b340f65d5571197eb"
 function = "lift.py::merge"
-source = "lift.py:1031"
+source = "lift.py:1095"
 reason = "type"
 detail = "type outside the lift: tuple"
 
 [[residue]]
-kappa = "53d5df05496d38682b520cdfc5241e13ab22f76a8981988b0ea2422bf754b1ac"
+kappa = "8529e4fd89367d4de8a0e1d516e91e7f0558b20e33f973aa942861715d8b1d12"
 function = "lift.py::pv_text"
-source = "lift.py:273"
+source = "lift.py:292"
 reason = "name"
 detail = "name outside the lift: NONE"
 
 [[residue]]
-kappa = "ab4ca93a5a6f1aaea7b25ab5d8ae61e3a62e0a929051f38484232cc19847680f"
+kappa = "2652f14f21388fba3c99222b4e5cbd4c55ee40ad5d0a385e995d1c9bf217d866"
 function = "lift.py::render"
-source = "lift.py:1480"
+source = "lift.py:1551"
 reason = "form"
 detail = "form outside the lift: str operator Mod"
 
 [[residue]]
 kappa = "c48a14eaa20b96ded1663efd651fbe989816319063bf1fb530600bbbb0cf25cf"
 function = "lift.py::run_python.<locals>.tracer"
-source = "lift.py:1153"
+source = "lift.py:1224"
 reason = "signature"
 detail = "signature outside the lift: nested function or class"
 
 [[residue]]
-kappa = "50f8b701c1730bf92a5b9ad00ec9ced7319b4555195075c1fd8c4238bccee4e1"
+kappa = "9ef2b32afb97e625f34109ac64f305381940054c94c7f3425902e00c358e7b48"
 function = "lift.py::run_untraced"
-source = "lift.py:1187"
+source = "lift.py:1258"
 reason = "form"
 detail = "form outside the lift: Import statement"
 
 [[residue]]
 kappa = "2f2d1a7bd36c27ed59e55ab1c291ab2ccabf1ae54cef9bdb4d4b436bad87c9bf"
 function = "lift.py::run_untraced.<locals>.hit"
-source = "lift.py:1190"
+source = "lift.py:1261"
 reason = "signature"
 detail = "signature outside the lift: nested function or class"
 
 [[residue]]
 kappa = "1458a6f93ef9f72f22ee01a4a9658884da6c6072fe7233932983730cdbac3d7c"
 function = "lift.py::run_untraced.<locals>.need"
-source = "lift.py:1199"
+source = "lift.py:1270"
 reason = "signature"
 detail = "signature outside the lift: nested function or class"
 
 [[residue]]
 kappa = "0c38b8c5335220abe23659af07dbfce8be48a9c388d5beced5cd9d68042bcea0"
 function = "lift.py::run_untraced.<locals>.plain"
-source = "lift.py:1208"
+source = "lift.py:1279"
 reason = "signature"
 detail = "signature outside the lift: nested function or class"
 
 [[residue]]
-kappa = "43a64699828b402f70673a20ee9298d6cf729826e2e0c521b1cb80f3735b9d46"
+kappa = "b601dc538a0389f88bae9630cda4e7245d83cb1fa1378d08caf7e6a9c493a225"
 function = "lift.py::samples.<locals>.distinct"
-source = "lift.py:1116"
+source = "lift.py:1187"
 reason = "signature"
 detail = "signature outside the lift: nested function or class"
 
 [[residue]]
-kappa = "5c163b63d040b2b386ca0bbf3038509abaa730fcaf0aea3b47549e2c3fa6708f"
+kappa = "249ea43331e7f9e585a07f3344e9bd14602be29b91252b3dcbdce1135d287cf8"
 function = "lift.py::samples.<locals>.one"
-source = "lift.py:1100"
+source = "lift.py:1169"
 reason = "signature"
 detail = "signature outside the lift: nested function or class"
 
 [[residue]]
 kappa = "9b01a935ec4dfe43ba6117f52bbdb4cdc72c68548d168ea1e760560302a8e752"
 function = "lift.py::seed_of"
-source = "lift.py:1458"
+source = "lift.py:1529"
 reason = "signature"
 detail = "signature outside the lift: no type for parameter rel from annotation or use"
 
 [[residue]]
 kappa = "9566ae9028bd4f9cf256c3ef65cf6d46dd7ad0009c4ac0700844c64b35db0c1f"
 function = "lift.py::settle"
-source = "lift.py:1022"
+source = "lift.py:1086"
 reason = "signature"
 detail = "signature outside the lift: no type for parameter value from annotation or use"
 
 [[residue]]
 kappa = "896e6e6d4d7c80a680a0f5d44ee4f27920cda675a037b262cc6b6d2c092c8fb3"
 function = "lift.py::state_text"
-source = "lift.py:315"
+source = "lift.py:337"
 reason = "type"
 detail = "type outside the lift: tuple"
 
 [[residue]]
 kappa = "ac1e7dcb305b39ba472705c311537175b15d67ca8fbe23cfac189d2cd17a6118"
 function = "lift.py::state_value_text"
-source = "lift.py:319"
+source = "lift.py:341"
 reason = "type"
 detail = "type outside the lift: tuple"
 
 [[residue]]
 kappa = "249d9113b05fe916a257ebf0eb2b6590e2219ed6a402191d46de45695a74b356"
 function = "lift.py::stored"
-source = "lift.py:1000"
+source = "lift.py:1060"
 reason = "signature"
 detail = "signature outside the lift: no type for parameter n from annotation or use"
 
 [[residue]]
+kappa = "5dd669ee315327201d58edb0f40617b774da5c8d04970245f7c609302dd525af"
+function = "lift.py::to_float"
+source = "lift.py:1082"
+reason = "signature"
+detail = "signature outside the lift: no type for parameter text from annotation or use"
+
+[[residue]]
 kappa = "1c34c38a5a039b65ddd142c5080db9343b59f4fa81c2b36c0b2a163c4b98a062"
 function = "lift.py::topo"
-source = "lift.py:1465"
+source = "lift.py:1536"
 reason = "form"
 detail = "form outside the lift: assignment to other than one name"
 
 [[residue]]
 kappa = "85baf59989935de85d424b690bb4d6b7a9bb47120e641287aa1b548d3f71c8c5"
 function = "lift.py::topo.<locals>.go"
-source = "lift.py:1468"
+source = "lift.py:1539"
 reason = "signature"
 detail = "signature outside the lift: nested function or class"
 
 [[residue]]
-kappa = "454bbf91d50023f129149a1efefea6a4663fde7c44cdb43592453b00c278c827"
+kappa = "4c8f0c40d463415a2e9287794dea53d9bf3b02254812c88ce724b21d03852376"
 function = "lift.py::type_of"
-source = "lift.py:1238"
+source = "lift.py:1309"
 reason = "signature"
 detail = "signature outside the lift: no type for parameter v from annotation or use"
 
 [[residue]]
 kappa = "a2c693d56d3a49268bc0a9b0271e32782246c0058f66693675904504d9c0d6c4"
 function = "lift.py::typed_text"
-source = "lift.py:304"
+source = "lift.py:325"
 reason = "signature"
 detail = "signature outside the lift: no type for parameter v from annotation or use"
 
 [[residue]]
 kappa = "22c6e4305c47c214530f706bb82eb5201c6796aa523cf6355a284a44b2b28d25"
 function = "lift.py::used_helpers"
-source = "lift.py:1448"
+source = "lift.py:1519"
 reason = "signature"
 detail = "signature outside the lift: no type for parameter fn from annotation or use"
 
 [[residue]]
-kappa = "1c6530310b18e85d1f1275710acf6ef25f249f1911ab267ac33d51adc26a4ea4"
+kappa = "7ff9b17d4ba30de2018161edcdf7524242191ca2c1c0f8613a377b15b1e9d4c8"
 function = "lift.py::value_text"
-source = "lift.py:265"
+source = "lift.py:282"
 reason = "name"
 detail = "name outside the lift: bool"
 
@@ -904,25 +918,25 @@ effect = "Fs effect: pathlib"
 [[effect]]
 kappa = "72e9ed11349eb589d8e36c94a5303e3201bd5a983a1be7a5a36d1a097d899153"
 function = "lift.py::collect"
-source = "lift.py:1245"
+source = "lift.py:1316"
 effect = "Fs effect: pathlib"
 
 [[effect]]
 kappa = "dbaa13c2e136b12f0b3a771fcf29609d00ba744221d3239dabadeaeca296ca36"
 function = "lift.py::names_in"
-source = "lift.py:74"
+source = "lift.py:77"
 effect = "Async effect: coroutine or generator"
 
 [[effect]]
 kappa = "f0766026b48d9268afcb23091ac2f5f8ef1c993c7f628c042d166a9cc34dcf75"
 function = "lift.py::run_python"
-source = "lift.py:1147"
+source = "lift.py:1218"
 effect = "Process effect: sys"
 
 [[effect]]
-kappa = "efe7f2650c2f5f7ad97836c361b3a9023dbfaf789a316d321013870482610c37"
+kappa = "f47e96ac8b8bfcff6f083cfff74fcace789790ff6a605935878e680db1ef950b"
 function = "lift.py::samples"
-source = "lift.py:1075"
+source = "lift.py:1140"
 effect = "Random effect: random"
 
 [[effect]]
@@ -934,5 +948,5 @@ effect = "Fs effect: pathlib"
 [[lifted]]
 kappa = "2ea29f1cb097fd24dc7549314733b6caf35b02424335fde57df162861c99a0e1"
 function = "lift.py::lit_int"
-source = "lift.py:250"
+source = "lift.py:253"
 definition = "Lifted::py_lift_py_lit_int"
