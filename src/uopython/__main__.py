@@ -14,7 +14,7 @@ from . import lift, register, routes
 
 ROOT = routes.ROOT
 # The authored Python each lift capability is held to: (model/NAME.py, its LexLean module, its row of model/ids.toml).
-FIXTURES = [("loops", "Loops", "UP-12"), ("classes", "Classes", "UP-13"), ("instances", "Instances", "UP-14")]
+FIXTURES = [("loops", "Loops", "UP-12"), ("classes", "Classes", "UP-13"), ("instances", "Instances", "UP-14"), ("floats", "Floats", "UP-16")]
 
 
 def write(path, text):

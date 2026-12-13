@@ -4,6 +4,7 @@
 \useglossary{prism.arch@1.0.0}
 \importmodule{PyInt}
 \importmodule{PyStr}
+\importmodule{PyFloat}
 \importmodule{PyValue}
 \title{Text application model}
 \begin{semanticmodule}
@@ -22,6 +23,7 @@ definition{
     | PyValue::Value.None => loop_acc
     | PyValue::Value.Bool loop_b => loop_acc
     | PyValue::Value.Int loop_i => loop_acc
+    | PyValue::Value.Float loop_g => loop_acc
     | PyValue::Value.Str loop_s => loop_acc
     | PyValue::Value.Nil => loop_acc
     | PyValue::Value.Cons loop_h loop_t => (loop_py_loops_py_count_true_1 loop_t (if (PyValue::truthy loop_h) then (record Loop_py_loops_py_count_true_1 {c_n := (PyInt::add (project loop_acc c_n) (PyInt::lit 1))}) else (record Loop_py_loops_py_count_true_1 {c_n := (project loop_acc c_n)})))
@@ -292,6 +294,7 @@ definition{
     | PyValue::Value.None => loop_acc
     | PyValue::Value.Bool loop_b => loop_acc
     | PyValue::Value.Int loop_i => loop_acc
+    | PyValue::Value.Float loop_g => loop_acc
     | PyValue::Value.Str loop_s => loop_acc
     | PyValue::Value.Nil => loop_acc
     | PyValue::Value.Cons loop_h loop_t => (if (project loop_acc done) then loop_acc else (loop_py_loops_py_find_1 loop_t (if (PyValue::eq (PyValue::at loop_h 1) (PyValue::ofStr v_x)) then (record Loop_py_loops_py_find_1 {done := true, ret := (PyValue::asInt (PyValue::at loop_h 0))}) else (record Loop_py_loops_py_find_1 {done := false, ret := (project loop_acc ret)})) v_x))
@@ -386,6 +389,7 @@ definition{
     | PyValue::Value.None => loop_acc
     | PyValue::Value.Bool loop_b => loop_acc
     | PyValue::Value.Int loop_i => loop_acc
+    | PyValue::Value.Float loop_g => loop_acc
     | PyValue::Value.Str loop_s => loop_acc
     | PyValue::Value.Nil => loop_acc
     | PyValue::Value.Cons loop_h loop_t => (loop_py_loops_py_index_of_1 loop_t (record Loop_py_loops_py_index_of_1 {c_comp_out := (PyValue::put (project loop_acc c_comp_out) (PyValue::asStr loop_h) (PyValue::ofInt (PyStr::len (PyValue::asStr loop_h))))}))
@@ -464,6 +468,7 @@ definition{
     | PyValue::Value.None => loop_acc
     | PyValue::Value.Bool loop_b => loop_acc
     | PyValue::Value.Int loop_i => loop_acc
+    | PyValue::Value.Float loop_g => loop_acc
     | PyValue::Value.Str loop_s => loop_acc
     | PyValue::Value.Nil => loop_acc
     | PyValue::Value.Cons loop_h loop_t => (loop_py_loops_py_join_keys_1 loop_t (record Loop_py_loops_py_join_keys_1 {c_out := (PyStr::concat (PyStr::concat (project loop_acc c_out) (PyValue::asStr loop_h)) (cons 44 (nil Nat)))}))
@@ -550,6 +555,7 @@ definition{
     | PyValue::Value.None => loop_acc
     | PyValue::Value.Bool loop_b => loop_acc
     | PyValue::Value.Int loop_i => loop_acc
+    | PyValue::Value.Float loop_g => loop_acc
     | PyValue::Value.Str loop_s => loop_acc
     | PyValue::Value.Nil => loop_acc
     | PyValue::Value.Cons loop_h loop_t => (loop_py_loops_py_lengths_1 loop_t (if (PyValue::truthy loop_h) then (record Loop_py_loops_py_lengths_1 {c_comp_out := (PyValue::append (project loop_acc c_comp_out) (PyValue::ofInt (PyValue::len loop_h)))}) else (record Loop_py_loops_py_lengths_1 {c_comp_out := (project loop_acc c_comp_out)})))
@@ -636,6 +642,7 @@ definition{
     | PyValue::Value.None => loop_acc
     | PyValue::Value.Bool loop_b => loop_acc
     | PyValue::Value.Int loop_i => loop_acc
+    | PyValue::Value.Float loop_g => loop_acc
     | PyValue::Value.Str loop_s => loop_acc
     | PyValue::Value.Nil => loop_acc
     | PyValue::Value.Cons loop_h loop_t => (loop_py_loops_py_present_1 loop_t (if (not (PyValue::isNone (PyValue::at loop_h 1))) then (record Loop_py_loops_py_present_1 {c_out := (PyValue::put (project loop_acc c_out) (PyValue::asStr (PyValue::at loop_h 0)) (PyValue::at loop_h 1))}) else (record Loop_py_loops_py_present_1 {c_out := (project loop_acc c_out)})))
@@ -714,6 +721,7 @@ definition{
     | PyValue::Value.None => loop_acc
     | PyValue::Value.Bool loop_b => loop_acc
     | PyValue::Value.Int loop_i => loop_acc
+    | PyValue::Value.Float loop_g => loop_acc
     | PyValue::Value.Str loop_s => loop_acc
     | PyValue::Value.Nil => loop_acc
     | PyValue::Value.Cons loop_h loop_t => (loop_py_loops_py_spell_1 loop_t (record Loop_py_loops_py_spell_1 {c_out := (PyValue::append (project loop_acc c_out) (PyValue::ofStr (PyValue::asStr loop_h)))}))
@@ -808,6 +816,7 @@ definition{
     | PyValue::Value.None => loop_acc
     | PyValue::Value.Bool loop_b => loop_acc
     | PyValue::Value.Int loop_i => loop_acc
+    | PyValue::Value.Float loop_g => loop_acc
     | PyValue::Value.Str loop_s => loop_acc
     | PyValue::Value.Nil => loop_acc
     | PyValue::Value.Cons loop_h loop_t => (loop_py_loops_py_squares_1 loop_t (record Loop_py_loops_py_squares_1 {c_out := (PyValue::append (project loop_acc c_out) (PyValue::ofInt (PyInt::mul (PyValue::asInt loop_h) (PyValue::asInt loop_h))))}))
@@ -846,6 +855,7 @@ definition{
     | PyValue::Value.None => loop_acc
     | PyValue::Value.Bool loop_b => loop_acc
     | PyValue::Value.Int loop_i => loop_acc
+    | PyValue::Value.Float loop_g => loop_acc
     | PyValue::Value.Str loop_s => loop_acc
     | PyValue::Value.Nil => loop_acc
     | PyValue::Value.Cons loop_h loop_t => (loop_py_loops_py_table_2 loop_t (record Loop_py_loops_py_table_2 {c_total := (PyInt::add (project loop_acc c_total) (PyInt::mul v_i (PyValue::asInt loop_h)))}) v_i)
@@ -869,6 +879,7 @@ definition{
     | PyValue::Value.None => loop_acc
     | PyValue::Value.Bool loop_b => loop_acc
     | PyValue::Value.Int loop_i => loop_acc
+    | PyValue::Value.Float loop_g => loop_acc
     | PyValue::Value.Str loop_s => loop_acc
     | PyValue::Value.Nil => loop_acc
     | PyValue::Value.Cons loop_h loop_t => (loop_py_loops_py_table_1 loop_t (let loop_r2 : Loop_py_loops_py_table_2 := (loop_py_loops_py_table_2 (PyValue::range (PyInt::lit 0) (PyValue::asInt loop_h)) (record Loop_py_loops_py_table_2 {c_total := (project loop_acc c_total)}) (PyValue::asInt loop_h)); (record Loop_py_loops_py_table_1 {c_total := (project loop_r2 c_total)})))
@@ -963,6 +974,7 @@ definition{
     | PyValue::Value.None => loop_acc
     | PyValue::Value.Bool loop_b => loop_acc
     | PyValue::Value.Int loop_i => loop_acc
+    | PyValue::Value.Float loop_g => loop_acc
     | PyValue::Value.Str loop_s => loop_acc
     | PyValue::Value.Nil => loop_acc
     | PyValue::Value.Cons loop_h loop_t => (loop_py_loops_py_triangle_1 loop_t (record Loop_py_loops_py_triangle_1 {c_total := (PyInt::add (project loop_acc c_total) (PyValue::asInt loop_h))}))
@@ -1057,6 +1069,7 @@ definition{
     | PyValue::Value.None => loop_acc
     | PyValue::Value.Bool loop_b => loop_acc
     | PyValue::Value.Int loop_i => loop_acc
+    | PyValue::Value.Float loop_g => loop_acc
     | PyValue::Value.Str loop_s => loop_acc
     | PyValue::Value.Nil => loop_acc
     | PyValue::Value.Cons loop_h loop_t => (if (project loop_acc brk) then loop_acc else (loop_py_loops_py_until_blank_1 loop_t (if (PyValue::isNone loop_h) then (record Loop_py_loops_py_until_blank_1 {c_n := (project loop_acc c_n), brk := false}) else (if (PyValue::eq loop_h (PyValue::ofStr (nil Nat))) then (record Loop_py_loops_py_until_blank_1 {c_n := (project loop_acc c_n), brk := true}) else (record Loop_py_loops_py_until_blank_1 {c_n := (PyInt::add (project loop_acc c_n) (PyInt::lit 1)), brk := false})))))
