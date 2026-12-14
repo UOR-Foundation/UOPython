@@ -69,8 +69,11 @@ class Instances(unittest.TestCase):
         self.assertEqual((got["R.held"]["kind"], got["R.keyed"]["kind"]), ("lifted", "lifted"))
         for name in ("truth", "equal", "member"):
             self.assertEqual(got[f"R.{name}"].get("detail"), OPAQUE, name)
-        for name in ("inside", "boxed", "text", "attr", "default", "foreign"):
+        for name in ("inside", "boxed", "text", "default"):
             self.assertEqual(got[f"R.{name}"]["kind"], "residue", name)
+        # A field of an instance reads as a dict key; a type from outside the tree is a plain value. Each says so.
+        self.assertIn(lift.ATTR, got["R.attr"]["divergence"])
+        self.assertIn(lift.PLAIN, got["R.foreign"]["divergence"])
 
 
 if __name__ == "__main__":

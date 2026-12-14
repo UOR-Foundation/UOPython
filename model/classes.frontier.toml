@@ -8,7 +8,8 @@
 # Honesty report: 11 of 13 functions are lifted; 2
 # are residue, 0 foreign and 0 effect rows.
 # Residue by cause:
-#   state: 2
+#   form: 1
+#   state: 1
 
 spec = "uopython/register/1"
 
@@ -20,28 +21,28 @@ foreign = 0
 effect = 0
 
 [[construct]]
-construct = "state outside the lift: reads self.scale, a field outside the class's record"
-cause = "state"
+construct = "form outside the lift: assignment to other than one name"
+cause = "form"
 functions = 1
 
 [[construct]]
-construct = "state outside the lift: writes self.scale, a field outside the class's record"
+construct = "state outside the lift: reads self.high, a field outside the class's record"
 cause = "state"
 functions = 1
 
 [[residue]]
-kappa = "dc9c337491a4518afc4985722cccaebe6d23e8ac254b6e9d0963ed5cd6894162"
+kappa = "bb8d3e8757d676f828f7beda0d66d5f6c043e3dbd9b11550c24ce66bf4b4e654"
 function = "classes.py::Meter.__init__"
 source = "classes.py:49"
-reason = "state"
-detail = "state outside the lift: writes self.scale, a field outside the class's record"
+reason = "form"
+detail = "form outside the lift: assignment to other than one name"
 
 [[residue]]
-kappa = "a3c0a8f27b86e0ba02eb2a2c532e8061e4c3973dd160173c9210c9075c08626a"
+kappa = "cea882c48c6fb2dd34ff9a700e94536a519f0dac6f2bd84d81e055a62a19401c"
 function = "classes.py::Meter.scaled"
 source = "classes.py:75"
 reason = "state"
-detail = "state outside the lift: reads self.scale, a field outside the class's record"
+detail = "state outside the lift: reads self.high, a field outside the class's record"
 
 [[lifted]]
 kappa = "5b545b65813d2763e54d0f47a81fda4d6549339b1d6970521e0090b0b60a5276"

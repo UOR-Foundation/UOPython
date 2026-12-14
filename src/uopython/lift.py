@@ -26,7 +26,17 @@ does, and a float answer is checked bit for bit. //, %, ** and the str of a floa
 
 An instance of one of the tree's own classes is opaque: Optional[C], Dict[str, C] and List[C] are held,
 counted, keyed, indexed and iterated, and an instance is returned or tested against None. Anything that
-compares one, takes its truth or reads inside it is refused; the vectors sample instances as plain values.
+compares one or takes its truth is refused; the vectors sample an instance as a dict of its class's fields.
+
+What the lift cannot type is a PyValue: untyped parameters, unmodelled annotations, fields __init__ sets from anything.
+x.name on a PyValue reads the field of that name. A PyValue beside a plain type is read as that type, and the vectors
+refuse the function where CPython answered another. A field read no answered input reaches is refused.
+
+The lift has no model of raising: a try is its body and its else, an input on which CPython ran an except clause is no
+vector, and a try with finally is refused.
+
+Log lines are outputs: a function whose only effect is logger.<level>(message) and print lifts as its value and, beside it,
+its log, the lines CPython's run recorded, in order.
 
 A loop is lifted only when it is bounded. A for over a list, a dict, a str, items(), keys(), values(),
 enumerate() or range() becomes a definition that recurses structurally over the iterated value and
@@ -63,8 +73,17 @@ PV = {VAL} | OPAQUE
 LEX_TYPE = {INT: "PyInt::Value", FLT: "PyFloat::Value", BOOL: "Bool", STR: "(List Nat)", VAL: "PyValue::Value", OBJ: "PyValue::Value", DOBJ: "PyValue::Value",
             LOBJ: "PyValue::Value"}
 NONE = "(PyValue::none)"
+NARROW = {INT: "PyValue::asInt", STR: "PyValue::asStr", FLT: "PyValue::asFloat", BOOL: "PyValue::truthy"}
 KNOWN = set()   # the names of the classes of the tree being lifted, written by collect
+CLASS_FIELDS = {}   # each class name's record fields, the first class of that name, written by collect: what its samples hold
 IS_OPAQUE = "an instance is opaque: it is held, counted, keyed and tested against None, never compared, inspected or taken for a truth"
+PLAIN = "a parameter or field with no type the lift models is held as a PyValue and sampled from plain values only"
+ATTR = ("x.name on a value the lift holds as a PyValue reads the field of that name: the vectors sample objects as dicts whose keys "
+        "are their fields, and a missing field answers None where Python raises AttributeError")
+TRY = ("a try is lifted as its body and its else: where the body raises, Python runs the except clause, and the lift answers "
+       "as if nothing raised; inputs on which CPython ran an except clause are not vectors")
+NUMBER = ("a PyValue ordered against a number, or added to a str or an int, is read as that type; on another type Python raises, "
+          "where this answers")
 SAMPLED_PLAIN = "instances of the project's classes are opaque to the lift, and the vectors sample them as plain values"
 
 
@@ -72,6 +91,64 @@ class Refuse(Exception):
     def __init__(self, reason, detail):
         super().__init__(detail)
         self.reason, self.detail = reason, detail
+
+
+LOGGERS = {"logger", "log", "logging"}
+LEVELS = {"debug", "info", "warning", "warn", "error", "critical", "exception"}
+LOG = ("each log and print statement is an output (io-log): the function's log definition answers, in order, [level, message] for "
+       "each log call and [\"print\", values...] for each print, as CPython called them; formatting and where the lines go are the host's")
+
+
+def log_call(st):
+    """True when statement st is a log line the lift takes as an output: logger.info(message) or print(values)."""
+    if not (isinstance(st, ast.Expr) and isinstance(st.value, ast.Call)) or st.value.keywords:
+        return False
+    c = st.value
+    if isinstance(c.func, ast.Name) and c.func.id == "print":
+        return not any(isinstance(a, ast.Starred) for a in c.args)
+    return (isinstance(c.func, ast.Attribute) and isinstance(c.func.value, ast.Name) and c.func.value.id in LOGGERS
+            and c.func.attr in LEVELS and len(c.args) == 1 and not isinstance(c.args[0], ast.Starred))
+
+
+def log_split(node):
+    """A function whose only effect is log lines, as two functions: its value with the lines removed, and its log, which
+    gathers each line into a list and returns it. None when the function has another effect, names a logger otherwise,
+    or changes its instance's fields."""
+    lines = [st for st in ast.walk(node) if isinstance(st, ast.stmt) and log_call(st)]
+    if not lines:
+        return None
+    inside = {id(n) for st in lines for n in ast.walk(st.value.func)}
+    if any(isinstance(n, ast.Name) and n.id in LOGGERS | {"print"} and id(n) not in inside for n in ast.walk(node)):
+        return None
+    receiver = node.args.args[0].arg if node.args.args else None
+    if any(isinstance(n, ast.Attribute) and isinstance(n.ctx, ast.Store) and isinstance(n.value, ast.Name) and n.value.id == receiver
+           for n in ast.walk(node)):
+        return None
+
+    class Quiet(ast.NodeTransformer):
+        def visit_Expr(self, st):
+            return ast.copy_location(ast.Pass(), st) if log_call(st) else st
+
+    class Gather(ast.NodeTransformer):
+        def visit_Expr(self, st):
+            if not log_call(st):
+                return st
+            c = st.value
+            head = "print" if isinstance(c.func, ast.Name) else c.func.attr
+            line = ast.List(elts=[ast.Constant(head)] + list(c.args), ctx=ast.Load())
+            call = ast.Call(func=ast.Attribute(value=ast.Name(id="uplog__", ctx=ast.Load()), attr="append", ctx=ast.Load()), args=[line], keywords=[])
+            return ast.copy_location(ast.Expr(value=call), st)
+
+        def visit_Return(self, st):
+            return ast.copy_location(ast.Return(value=ast.Name(id="uplog__", ctx=ast.Load())), st)
+    quiet = Quiet().visit(copy.deepcopy(node))
+    gather = Gather().visit(copy.deepcopy(node))
+    gather.name, gather.returns = node.name + "__log", None
+    start = ast.Assign(targets=[ast.Name(id="uplog__", ctx=ast.Store())], value=ast.List(elts=[], ctx=ast.Load()))
+    gather.body = [ast.copy_location(start, node.body[0])] + gather.body
+    if not ends(gather.body):
+        gather.body.append(ast.copy_location(ast.Return(value=ast.Name(id="uplog__", ctx=ast.Load())), node.body[-1]))
+    return ast.fix_missing_locations(quiet), ast.fix_missing_locations(gather)
 
 
 def names_in(node):
@@ -87,6 +164,23 @@ def names_in(node):
 
 
 def ann_type(a):
+    """The lift's type for an annotation: one it models, or else a PyValue (plain_annotation tells which)."""
+    try:
+        return strict_type(a)
+    except Refuse:
+        return VAL
+
+
+def plain_annotation(a):
+    """Whether an annotation names a type the lift does not model, so that its values are held as PyValues."""
+    try:
+        strict_type(a)
+        return False
+    except Refuse:
+        return True
+
+
+def strict_type(a):
     if a is None:
         return None
     s = ast.unparse(a)
@@ -107,7 +201,11 @@ def ann_type(a):
 
 
 def field_lex(name):
-    return "f_" + re.sub(r"[^A-Za-z0-9]", "_", name).strip("_")
+    """A field's LexLean name, one to one with its Python name: _x and x must not meet, so the underscores a name starts
+    or ends with are counted into it."""
+    core = name.strip("_")
+    lead, trail = len(name) - len(name.lstrip("_")), len(name) - len(name.rstrip("_"))
+    return f"f{lead if lead else ''}_" + re.sub(r"[^A-Za-z0-9_]", "_", core) + (f"_t{trail}" if trail else "")
 
 
 def ident(module, qual, used):
@@ -130,6 +228,8 @@ class Fn:
         self.mutates = False
         self.divergence = set()
         self.helpers, self.loops, self.hints = [], 0, {}
+        self.sampled, self.attr_lines = set(), set()
+        self.handlers = []
 
 
 # ---------------------------------------------------------------- types
@@ -157,7 +257,7 @@ def infer(fn, sigs, classes):
         fn.state = info
         fn.mutates = any(isinstance(t, ast.Attribute) and isinstance(t.value, ast.Name) and t.value.id == fn.receiver
                          for n in ast.walk(node) if isinstance(n, (ast.Assign, ast.AugAssign, ast.AnnAssign))
-                         for t in (n.targets if isinstance(n, ast.Assign) else [n.target]))
+                         for t in (n.targets if isinstance(n, ast.Assign) else [n.target])) or node.name in info.get("mutators", ())
     args = a.args[1:] if fn.receiver else a.args
     defaults = dict(zip(fn.params[len(fn.params) - len(a.defaults):], a.defaults))
     types = {}
@@ -237,9 +337,16 @@ def infer(fn, sigs, classes):
                     types[v.id] = BOOL
         elif isinstance(n, (ast.If, ast.IfExp)) and unknown(n.test):
             types[n.test.id] = BOOL
-    missing = [p for p in fn.params if types.get(p) is None]
-    if missing:
-        raise Refuse("signature", f"signature outside the lift: no type for parameter {missing[0]} from annotation or use")
+    for x in args:
+        m = x.annotation is not None and re.fullmatch(r"(?:Optional\[)?['\"]?(\w+)['\"]?\]?", ast.unparse(x.annotation))
+        if m and types.get(x.arg) == OBJ and m.group(1) in KNOWN:
+            fn.hints[x.arg] = ("obj", m.group(1))
+    for p in fn.params:
+        if types.get(p) is None:
+            types[p] = VAL
+            fn.sampled.add(PLAIN)
+    if any(plain_annotation(x.annotation) for x in args if x.annotation is not None):
+        fn.sampled.add(PLAIN)
     fn.ptypes = types
     if fn.mutates and node.returns is not None and ast.unparse(node.returns) == "None":
         fn.rtype = None
@@ -384,14 +491,25 @@ class Lifter:
             raise Refuse("type", f"type outside the lift: {type(v).__name__} literal")
         if isinstance(e, ast.Attribute) and isinstance(e.value, ast.Name) and e.value.id == self.fn.receiver:
             if "__state__" in env and e.attr in env["__state__"]:
+                if e.attr in self.fn.state.get("plain", ()):
+                    self.fn.divergence.add(PLAIN)
                 return self.read(env["__state__"][e.attr])
             getter = self.lifted.get(f"{self.fn.cls}.{e.attr}")
             if getter and getter.decorator == "property":
+                if getattr(getter, "logs", False):
+                    raise Refuse("call", "call outside the lift: a call of a function that logs, whose lines the caller's log would not carry")
                 self.fn.callees.add(getter.key)
                 return self.call_text(getter.key, [], env), getter.rtype
             if self.fn.state:
                 raise Refuse("state", f"state outside the lift: reads {e.value.id}.{e.attr}, a field outside the class's record")
             raise Refuse("state", f"state outside the lift: reads {e.value.id}.{e.attr}, instance state with no record model")
+        if isinstance(e, ast.Attribute):
+            base, tb = self.expr(e.value, env)
+            if tb not in (VAL, OBJ):
+                raise Refuse("form", "form outside the lift: Attribute")
+            self.fn.divergence.add(ATTR)
+            self.fn.attr_lines.add(e.lineno)
+            return f"(PyValue::getOr {base} {lit_str(e.attr)} {NONE})", VAL
         if isinstance(e, ast.Name):
             if e.id == self.fn.receiver:
                 raise Refuse("state", f"state outside the lift: uses {e.id} as a value")
@@ -425,6 +543,13 @@ class Lifter:
             a, ta = self.expr(e.left, env)
             b, tb = self.expr(e.right, env)
             op = type(e.op).__name__
+            if VAL in (ta, tb) and {ta, tb} - {VAL} <= {STR, INT} and {ta, tb} != {VAL} and op in ("Add", "Sub", "Mult"):
+                # A PyValue beside a str or an int is read as one: CPython answers only when it is one (or a bool, as an int),
+                # and a float there gives a float, which the vectors refuse against the int this infers.
+                want = STR if STR in (ta, tb) else INT
+                self.fn.divergence.add(NUMBER)
+                a, ta = (f"({NARROW[want]} {a})", want) if ta == VAL else (a, ta)
+                b, tb = (f"({NARROW[want]} {b})", want) if tb == VAL else (b, tb)
             if ta == STR and tb == STR and op == "Add":
                 return f"(PyStr::concat {a} {b})", STR
             if STR in (ta, tb):
@@ -551,8 +676,8 @@ class Lifter:
         return self.loop(loop, inner, lambda after: after[out])
 
     def call(self, e, env):
-        if e.keywords:
-            raise Refuse("form", "form outside the lift: keyword arguments")
+        if any(k.arg is None for k in e.keywords):
+            raise Refuse("form", "form outside the lift: ** in a call")
         fobj = e.func
         if isinstance(fobj, ast.Attribute) and isinstance(fobj.value, ast.Name) and self.fn.cls and fobj.value.id in (self.fn.receiver, self.fn.cls):
             key = f"{self.fn.cls}.{fobj.attr}"
@@ -590,6 +715,10 @@ class Lifter:
         if not isinstance(fobj, ast.Name):
             raise Refuse("call", f"call outside the lift: {ast.unparse(fobj)[:60]}")
         f = fobj.id
+        if f in self.lifted and (e.keywords or len(e.args) < len(self.lifted[f].params)):
+            e = ast.Call(func=e.func, args=self.spread(e, self.lifted[f]), keywords=[])
+        if e.keywords:
+            raise Refuse("form", "form outside the lift: keyword arguments")
         args = [self.expr(x, env) for x in e.args]
         if f == "abs" and len(args) == 1 and args[0][1] == INT:
             x = args[0][0]
@@ -626,6 +755,8 @@ class Lifter:
             return (f"(PyStr::ofInt {args[0][0]})" if args[0][1] == INT else args[0][0]), STR
         if f in self.lifted:
             g = self.lifted[f]
+            if getattr(g, "logs", False):
+                raise Refuse("call", "call outside the lift: a call of a function that logs, whose lines the caller's log would not carry")
             if len(args) != len(g.params):
                 raise Refuse("call", f"call outside the lift: {f} with defaults left out")
             texts = []
@@ -638,6 +769,26 @@ class Lifter:
         if f == self.fn.key:
             raise Refuse("call", "call outside the lift: a call of the function itself, whose measure is not derived")
         raise Refuse("call", f"call outside the lift: {f}")
+
+    def spread(self, e, g):
+        """A call's arguments in g's parameter order: keywords put in their places, and each one left out given g's
+        default, which must be a literal: Python makes a default once, and the lift has no state between calls."""
+        a = g.node.args
+        names = [x.arg for x in a.args][1:] if g.receiver else [x.arg for x in a.args]
+        names = names[len(names) - len(g.params):]
+        defaults = dict(zip([x.arg for x in a.args][len(a.args) - len(a.defaults):], a.defaults))
+        given = {k.arg: k.value for k in e.keywords}
+        if any(k not in names[len(e.args):] for k in given):
+            raise Refuse("call", f"call outside the lift: a keyword {g.key} does not take where it is given")
+        out = list(e.args)
+        for p in names[len(e.args):]:
+            if p in given:
+                out.append(given[p])
+            elif p in defaults and isinstance(defaults[p], ast.Constant):
+                out.append(defaults[p])
+            else:
+                raise Refuse("call", f"call outside the lift: {g.key} with a default that is not a literal left out")
+        return out
 
     def call_text(self, f, args, env):
         g = self.lifted[f]
@@ -664,7 +815,10 @@ class Lifter:
         return f"(not (PyInt::eq {text} (PyInt::lit 0)))"
 
     @staticmethod
-    def compare(a, ta, op, b, tb):
+    def number(text, t):
+        return {INT: f"(PyFloat::exact {text})", FLT: text, VAL: f"(PyValue::num {text})"}[t]
+
+    def compare(self, a, ta, op, b, tb):
         o = type(op).__name__
         if o in ("Is", "IsNot"):
             if b != NONE:
@@ -682,6 +836,11 @@ class Lifter:
         if o in ("Eq", "NotEq") and VAL in (ta, tb):
             c = f"(PyValue::eq {box(a, ta)} {box(b, tb)})"
             return c if o == "Eq" else f"(not {c})"
+        if o in ("Lt", "Gt", "LtE", "GtE") and VAL in (ta, tb) and {ta, tb} - {VAL} <= {INT, FLT} and {ta, tb} != {VAL}:
+            # A PyValue ordered against a number is read as a number, exactly; Python raises on a non-number, where this answers False.
+            self.fn.divergence.add(NUMBER)
+            a, b = Lifter.number(a, ta), Lifter.number(b, tb)
+            return {"Lt": f"(PyFloat::lt {a} {b})", "Gt": f"(PyFloat::lt {b} {a})", "LtE": f"(PyFloat::le {a} {b})", "GtE": f"(PyFloat::le {b} {a})"}[o]
         if VAL in (ta, tb):
             raise Refuse("form", "form outside the lift: ordering of a dynamic value")
         if {ta, tb} <= {INT, FLT} and FLT in (ta, tb) and o in ("Eq", "NotEq", "Lt", "Gt", "LtE", "GtE"):
@@ -738,6 +897,8 @@ class Lifter:
                          if isinstance(s, ast.AugAssign) else s.value)
                 text, t = self.expr(value, env)
                 t = settle(value, t, st[target.attr][1])
+                if st[target.attr][1] == VAL and t in (INT, STR, BOOL, FLT):
+                    text, t = box(text, t), VAL
                 if t != st[target.attr][1]:
                     raise Refuse("type", f"type outside the lift: {target.attr} holds {st[target.attr][1]}, assigned {t}")
                 return self.block(rest, {**env, "__state__": {**st, target.attr: (text, t)}})
@@ -787,6 +948,42 @@ class Lifter:
             b, tb = self.block(s.orelse if ends(s.orelse) else s.orelse + rest, env)
             a, b, ta = merge(a, ta, b, tb)
             return f"(if {self.truth(c, tc)} then {a} else {b})", ta
+        name = transition_call(s, self.fn.receiver) if self.fn.receiver else None
+        g = self.lifted.get(f"{self.fn.cls}.{name}") if name else None
+        if g is not None and g.mutates:
+            # A transition called as a statement: the state after it is bound once, and the rest reads its fields.
+            if not self.fn.mutates or "__state__" not in env:
+                raise Refuse("call", "call outside the lift: a state transition called from a function that is not one")
+            if not isinstance(self.ctx, FnCtx):
+                raise Refuse("call", "call outside the lift: a state transition called inside a loop")
+            e = s.value
+            if any(k.arg is None for k in e.keywords):
+                raise Refuse("form", "form outside the lift: ** in a call")
+            nodes = self.spread(e, g) if (e.keywords or len(e.args) < len(g.params)) else e.args
+            if len(nodes) != len(g.params):
+                raise Refuse("call", f"call outside the lift: {g.key} with defaults left out")
+            texts = []
+            for x, p in zip(nodes, g.params):
+                a, t = self.expr(x, env)
+                if t != g.ptypes[p] and g.ptypes[p] != VAL:
+                    raise Refuse("type", f"type outside the lift: {g.key} takes {g.ptypes[p]} for {p}")
+                texts.append(box(a, t) if g.ptypes[p] == VAL and t != VAL else a)
+            self.fn.callees.add(g.key)
+            self.fn.attr_lines.add(s.lineno)   # a call no answered input reaches was checked by nothing: refused, as a field read is
+            self.steps = getattr(self, "steps", 0) + 1
+            st = f"st_{self.steps}"
+            after = {f: (f"(project {st} {field_lex(f)})", t) for f, (_, t) in env["__state__"].items()}
+            text, t = self.block(rest, {**env, "__state__": after})
+            call = f"({g.lex} {state_text(g.state, env['__state__'])}{''.join(' ' + x for x in texts)})"
+            return f"(let {st} : {g.state['lex']} := {call}; {text})", t
+        if isinstance(s, ast.Try):
+            # The lift has no model of raising: a try is its body, then its else. An input on which CPython ran an except
+            # clause is no vector, as an input CPython raised on is none, and the register says so.
+            if s.finalbody:
+                raise Refuse("form", "form outside the lift: try with finally")
+            self.fn.handlers += [(h.lineno, h.body[0].lineno) for h in s.handlers]
+            self.fn.divergence.add(TRY)
+            return self.block(s.body if ends(s.body) else s.body + s.orelse + rest, env)
         kind = type(s).__name__
         if kind == "AsyncFor":
             raise Refuse("form", f"form outside the lift: {kind.lower()} loop")
@@ -1127,6 +1324,8 @@ def ends(stmts):
         return True
     if isinstance(last, ast.If):
         return ends(last.body) and ends(last.orelse)
+    if isinstance(last, ast.Try):
+        return ends(last.body + last.orelse)
     return False
 
 
@@ -1140,13 +1339,16 @@ STRINGS = ["", "a", "ab", "b", " a ", "hello", "Hi there", "é", "data.csv", "\t
 def samples(fn, n, seed):
     """Boundaries first: every value of a type equal (a few such rounds), then small values, then wide ones."""
     rnd = random.Random(seed)
-    keys = sorted({n.value for n in ast.walk(fn.node) if isinstance(n, ast.Constant) and isinstance(n.value, str) and len(n.value) < 40}) or ["a"]
+    keys = sorted({n.value for n in ast.walk(fn.node) if isinstance(n, ast.Constant) and isinstance(n.value, str) and len(n.value) < 40}
+                  | {n.attr for n in ast.walk(fn.node) if isinstance(n, ast.Attribute) and not (isinstance(n.value, ast.Name) and n.value.id == fn.receiver)
+                     and isinstance(n.ctx, ast.Load)}) or ["a"]
     full = {k: 1 for k in keys}
     pool = [None, {}, [], full, {k: "x" for k in keys}, {k: None for k in keys}, {k: 0 for k in keys}, {k: [1, "a"] for k in keys},
             {k: {"a": 1} for k in keys}, {keys[0]: True}, {k: "" for k in keys}, [1, 2], ["a", None], "ab", 3, -1, True, {"zz": 1}]
     # Nested values, so a loop over d[k] whose body reads each element's keys has two elements to read. They grow with the
     # square of the function's str constants, and the kernel pays for every entry, so a function with many gets none.
-    fixed = {FLT: [0.5, 0.0, -1.5, 3.0, 0.1, 2.675], INT: [3, 0, -1, 1], STR: ["", "ab", "a", "hello"], BOOL: [True, False, True, False], VAL: [full, {}, None, {k: "x" for k in keys}]}
+    # A str is tested against the function's own constants, so each one is sampled after the boundary values.
+    fixed = {FLT: [0.5, 0.0, -1.5, 3.0, 0.1, 2.675], INT: [3, 0, -1, 1], STR: ["", "ab", "a", "hello"] + [k for k in keys if k not in ("", "ab", "a", "hello")][:4], BOOL: [True, False, True, False], VAL: [full, {}, None, {k: "x" for k in keys}]}
     # A float is tested against thresholds: each one the function names, and a value between each two of them, is sampled.
     cuts = sorted({n.value for n in ast.walk(fn.node) if isinstance(n, ast.Constant) and type(n.value) is float and n.value == n.value})
     between = [(lo + hi) / 2 for lo, hi in zip(cuts, cuts[1:])]
@@ -1154,6 +1356,7 @@ def samples(fn, n, seed):
     if len(keys) <= 8:
         leaf = {j: "x" + j for j in keys}
         nested = [{k: [leaf, {j: 1 for j in keys}] for k in keys}, {k: {"a": leaf, "b": {j: [j] for j in keys}} for k in keys}]
+        nested.append({k: dict(leaf) for k in keys})   # an object whose fields are objects, so x.a.b has something to read
         pool += nested
         fixed[VAL] += nested
     # A loop's vectors must reach past its exits: the first list holds every kind of element, with more after each.
@@ -1166,7 +1369,15 @@ def samples(fn, n, seed):
     fixed[LOBJ] = [[objs[0], objs[1], objs[2]], [], [objs[1]], [objs[2], objs[0]]]
     out, seen = [], set()
 
+    def instance(cls, i, value):
+        """A sampled instance: a dict of its class's fields, each sampled by its type; None in one round."""
+        if i == 2:
+            return None
+        return {f: value(t) for f, t in CLASS_FIELDS.get(cls, {}).items()} or objs[i % 3]
+
     def one(t, i, hint=None):
+        if isinstance(hint, tuple):
+            return instance(hint[1], i, lambda u: one(u, i))
         if hint == "list":
             return lists[i] if i < 4 else rnd.choice(lists)
         if i < len(fixed[t]):
@@ -1191,7 +1402,7 @@ def samples(fn, n, seed):
                 LOBJ: [{"id": k}, {"id": -k}]}[t]
     for i in range(n * 8):
         if i == 1:
-            args = tuple(distinct(fn.ptypes[p]) for p in fn.params)
+            args = tuple(instance(fn.hints[p][1], 1, distinct) if isinstance(fn.hints.get(p), tuple) else distinct(fn.ptypes[p]) for p in fn.params)
             if fn.state:
                 args = ({f: distinct(t) for f, t in fn.state["fields"].items()},) + args
         else:
@@ -1255,8 +1466,36 @@ class Marked(ast.NodeTransformer):
         return ast.Call(func=ast.Name(id="__hit__", ctx=ast.Load()), args=[key, value], keywords=[])
 
 
+class Fields(dict):
+    """A sampled dict whose keys also read as fields, as an object's do: x.name is x["name"], and a missing one raises AttributeError."""
+
+    def __getattr__(self, name):
+        try:
+            return self[name]
+        except KeyError:
+            raise AttributeError(name) from None
+
+    def __deepcopy__(self, memo):
+        return Fields({k: copy.deepcopy(v, memo) for k, v in self.items()})
+
+
+def as_fields(v):
+    if isinstance(v, dict):
+        return Fields({k: as_fields(x) for k, x in v.items()})
+    if isinstance(v, list):
+        return [as_fields(x) for x in v]
+    if isinstance(v, tuple):
+        return tuple(as_fields(x) for x in v)
+    return v
+
+
+# The exception classes an except clause may name; nothing raises one but what the function itself runs.
+EXCEPTIONS = {n: v for n, v in vars(__import__("builtins")).items() if isinstance(v, type) and issubclass(v, BaseException)}
+
+
 def run_untraced(fn, lifted, args, reached=None):
     import builtins
+    args = as_fields(args)
 
     def hit(key, value):
         if reached is not None:
@@ -1264,7 +1503,19 @@ def run_untraced(fn, lifted, args, reached=None):
         return value
     ns = {"__builtins__": {"abs": abs, "min": min, "max": max, "int": int, "bool": bool, "str": str, "len": len, "range": range, "enumerate": enumerate,
                            "staticmethod": staticmethod, "classmethod": classmethod, "property": property, "float": float, "round": round, "__build_class__": builtins.__build_class__,
-                           "__name__": "lifted"}, "__name__": "lifted", "__hit__": hit}
+                           "__name__": "lifted", "print": lambda *a: said.append(["print", *copy.deepcopy(list(a))]), **EXCEPTIONS},
+          "__name__": "lifted", "__hit__": hit}
+    said = []
+
+    class Logger:
+        def __getattr__(self, level):
+            return lambda message: said.append([level, copy.deepcopy(message)])
+    ns.update({n: Logger() for n in LOGGERS})
+    r = run_body(fn, lifted, args, ns)
+    return said if getattr(fn, "logs_of", None) else r
+
+
+def run_body(fn, lifted, args, ns):
     seen, order = set(), []
 
     def need(f):
@@ -1277,7 +1528,8 @@ def run_untraced(fn, lifted, args, reached=None):
     need(fn)
 
     def plain(f):
-        return ast.FunctionDef(name=f.node.name, args=f.node.args, body=Marked().visit(copy.deepcopy(f.node)).body if f is fn else f.node.body,
+        src = getattr(f, "oracle", None) or f.node
+        return ast.FunctionDef(name=f.node.name, args=f.node.args, body=Marked().visit(copy.deepcopy(src)).body if f is fn else src.body,
                                decorator_list=[ast.Name(id=f.decorator, ctx=ast.Load())] if f.decorator else [],
                                returns=None, lineno=1, col_offset=0)
     body = [plain(f) for f in order if not f.cls]
@@ -1321,6 +1573,7 @@ def collect(root):
                                                   if not any(x in p.parts for x in (".venv", "venv", "node_modules", "__pycache__", ".git")))
     used, classes, modules, rows = set(), {}, [], []
     KNOWN.clear()
+    CLASS_FIELDS.clear()
     for path in files:
         try:
             KNOWN.update(n.name for n in ast.parse(path.read_text(encoding="utf-8", errors="replace")).body if isinstance(n, ast.ClassDef))
@@ -1342,31 +1595,60 @@ def collect(root):
                     visit(child, prefix + child.name + ".<locals>.", False, None)
                 elif isinstance(child, ast.ClassDef):
                     if top:
-                        fields, hints = {}, {}
+                        fields, hints, plain = {}, {}, set()
                         for st in child.body:
                             if isinstance(st, ast.AnnAssign) and isinstance(st.target, ast.Name):
                                 try:
                                     t = ann_type(st.annotation)
                                 except Refuse:
                                     t = None
+                                if t and plain_annotation(st.annotation):
+                                    plain.add(st.target.id)
                                 if t:
                                     fields[st.target.id] = t
                                     if re.match(r"^(typing\.)?(List|list)\b", ast.unparse(st.annotation)):
                                         hints[st.target.id] = "list"
                             elif isinstance(st, ast.FunctionDef) and st.name == "__init__":
-                                init_fields(st, fields, hints)
-                        classes[(rel, child.name)] = {"fields": fields, "hints": hints, "lex": ident(rel, child.name + "State", used)}
+                                init_fields(st, fields, hints, plain)
+                        classes[(rel, child.name)] = {"fields": fields, "hints": hints, "plain": plain, "lex": ident(rel, child.name + "State", used),
+                                                      "mutators": mutators(child)}
                     visit(child, prefix + child.name + ".", top, child.name if top else None)
         visit(tree, "", True, None)
         modules.append((rel, fns))
+    for (rel, name), info in classes.items():
+        CLASS_FIELDS.setdefault(name, info["fields"])
     return modules, classes, used, rows
 
 
-def init_fields(init, fields, hints):
+def mutators(cls):
+    """The methods of cls that change its fields: by assigning one, or by calling, as a statement, a method that does."""
+    methods = [m for m in cls.body if isinstance(m, ast.FunctionDef) and m.args.args]
+    out = {m.name for m in methods if any(isinstance(t, ast.Attribute) and isinstance(t.value, ast.Name) and t.value.id == m.args.args[0].arg
+                                          for n in ast.walk(m) if isinstance(n, (ast.Assign, ast.AugAssign, ast.AnnAssign))
+                                          for t in (n.targets if isinstance(n, ast.Assign) else [n.target]))}
+    grew = True
+    while grew:
+        grew = False
+        for m in methods:
+            if m.name not in out and any(transition_call(st, m.args.args[0].arg) in out for st in ast.walk(m)):
+                out.add(m.name)
+                grew = True
+    return out
+
+
+def transition_call(st, receiver):
+    """The method name when statement st is receiver.name(...), else None."""
+    if (isinstance(st, ast.Expr) and isinstance(st.value, ast.Call) and isinstance(st.value.func, ast.Attribute)
+            and isinstance(st.value.func.value, ast.Name) and st.value.func.value.id == receiver):
+        return st.value.func.attr
+    return None
+
+
+def init_fields(init, fields, hints, plain):
     """The fields __init__ sets whose type is plain: an annotation, a typed parameter, or an int, bool, str, None, list or dict literal.
     A field set twice with different types, or once with anything else, is left out, so a method that reads it is refused."""
     a = init.args
-    ptypes, bad, lists = {}, set(), set()
+    ptypes, bad, lists, plainp = {}, set(), set(), set()
     defaults = dict(zip([x.arg for x in a.args][len(a.args) - len(a.defaults):], a.defaults))
     for arg in a.args[1:]:
         try:
@@ -1378,6 +1660,8 @@ def init_fields(init, fields, hints):
             t = {bool: BOOL, int: INT, str: STR, float: FLT}[type(d.value)]
         if t:
             ptypes[arg.arg] = t
+            if arg.annotation is not None and plain_annotation(arg.annotation):
+                plainp.add(arg.arg)
             if arg.annotation is not None and re.match(r"^(typing\.)?(List|list)\b", ast.unparse(arg.annotation)):
                 lists.add(arg.arg)
     receiver = a.args[0].arg if a.args else None
@@ -1396,14 +1680,22 @@ def init_fields(init, fields, hints):
                     t = ann_type(n.annotation)
                 elif isinstance(n, ast.Assign) and isinstance(v, ast.Name) and v.id not in rebound:
                     t = ptypes.get(v.id)
+                    if v.id in plainp:
+                        plain.add(target.attr)
                 elif isinstance(n, ast.Assign) and isinstance(v, ast.Constant):
                     t = VAL if v.value is None else {bool: BOOL, int: INT, str: STR, float: FLT}.get(type(v.value))
                 elif isinstance(n, ast.Assign) and isinstance(v, (ast.Dict, ast.List)):
                     t = VAL
+                elif isinstance(n, ast.Assign) and (isinstance(v, ast.Compare) or (isinstance(v, ast.UnaryOp) and isinstance(v.op, ast.Not))):
+                    t = BOOL
             except Refuse:
                 t = None
+            if isinstance(n, ast.AnnAssign) and plain_annotation(n.annotation):
+                plain.add(target.attr)
             if t is None or fields.get(target.attr, t) != t:
-                bad.add(target.attr)
+                t = VAL
+                plain.add(target.attr)
+                fields[target.attr] = t
             else:
                 fields[target.attr] = t
                 if isinstance(v, ast.List) or (isinstance(v, ast.Name) and v.id in lists):
@@ -1419,7 +1711,7 @@ def lift_tree(root, vectors=8, excluded=None):
     modules, classes, used, rows = collect(root)
     lifted_all = []
     for rel, fns in modules:
-        lifted, verdict = {}, {}
+        lifted, verdict, twins = {}, {}, []
         for fn, top in fns:
             q = f"{rel}::{fn.qual}"
             node = fn.node
@@ -1430,7 +1722,17 @@ def lift_tree(root, vectors=8, excluded=None):
                 effect = effect or ["Async effect: coroutine or generator"]
             if any(isinstance(n, (ast.Global, ast.Nonlocal)) for n in ast.walk(node)):
                 effect = effect or ["State effect: global or nonlocal"]
-            if foreign:
+            split = None
+            if effect and not foreign and top and q not in excluded and all(n in LOGGERS | {"print"} for n in seen if n in EFFECTS) \
+                    and not isinstance(node, ast.AsyncFunctionDef) and not any(isinstance(n, (ast.Await, ast.Yield, ast.YieldFrom, ast.Global, ast.Nonlocal)) for n in ast.walk(node)):
+                split = log_split(node)
+            if split:
+                # Its log lines are outputs: the function lifts as its value and, beside it, its log.
+                fn.oracle, fn.node, fn.logs = node, split[0], True
+                twin = Fn(rel, split[1], fn.qual + "__log", fn.cls)
+                twin.oracle, twin.logs_of = node, fn
+                twins.append((twin, top))
+            elif foreign:
                 verdict[fn] = {"kind": "foreign", "detail": f"uses {foreign[0]}, a library with no LexLean model"}
             elif effect:
                 verdict[fn] = {"kind": "effect", "effect": effect[0]}
@@ -1438,7 +1740,7 @@ def lift_tree(root, vectors=8, excluded=None):
                 verdict[fn] = {"kind": "residue", "reason": "signature", "detail": "signature outside the lift: nested function or class"}
             elif q in excluded:
                 verdict[fn] = {"kind": "residue", "reason": "kernel", "detail": excluded[q]}
-        pending = [fn for fn, _ in fns if fn not in verdict]
+        pending = [fn for fn, _ in fns if fn not in verdict] + [t for t, _ in twins]
         progress = True
         while progress:
             progress = False
@@ -1456,6 +1758,10 @@ def lift_tree(root, vectors=8, excluded=None):
                         body, t = box(body, t), VAL
                     if fn.rtype in OPAQUE and t == VAL and body == NONE:
                         t = fn.rtype
+                    if t == VAL and fn.rtype in NARROW:
+                        # A PyValue returned where the annotation names a plain type is read as that type. Each vector checks
+                        # that CPython returned one: a sampled input on which it did not would refuse the function.
+                        body, t = f"({NARROW[fn.rtype]} {body})", fn.rtype
                     if fn.rtype is not None and fn.rtype != t:
                         raise Refuse("type", f"type outside the lift: annotated {fn.rtype}, returns {t}")
                     fn.rtype, fn.body = t, body
@@ -1477,12 +1783,14 @@ def lift_tree(root, vectors=8, excluded=None):
                     break
                 except Exception:
                     continue
+                if any(a in ran or b in ran for a, b in fn.handlers):
+                    continue
                 if fn.mutates:
                     if any((not holds(r[f])) if t in PV else type_of(r[f]) != t for f, t in fn.state["fields"].items()):
                         bad = "type outside the lift: a field left with another type"
                         break
                 elif (not holds(r)) if fn.rtype in PV else type_of(r) != fn.rtype:
-                    bad = f"type outside the lift: CPython returned {type(r).__name__} where the lift infers {fn.rtype}"
+                    bad = f"type outside the lift: CPython returned {'dict' if isinstance(r, dict) else type(r).__name__} where the lift infers {fn.rtype}"
                     break
                 vecs.append((args, r))
                 reached |= ran
@@ -1493,14 +1801,29 @@ def lift_tree(root, vectors=8, excluded=None):
                           and (n.lineno, n.col_offset) not in reached]
             if vecs and not bad and unentered:
                 bad = f"vectors: no sampled input CPython answered enters the loop at line {unentered[0]}"
+            unread = sorted(n for n in fn.attr_lines if n not in reached)
+            if vecs and not bad and unread:
+                bad = f"vectors: no sampled input CPython answered reaches the field read or transition call at line {unread[0]}"
             if bad or not vecs:
-                verdict[fn] = {"kind": "residue", "reason": "type" if bad and bad.startswith("type") else "vectors", "detail": bad or "vectors: CPython raised on every sampled input"}
+                verdict[fn] = {"kind": "residue", "reason": "type" if bad and bad.startswith("type") else "vectors", "detail": bad or ("vectors: CPython raised, or ran an except clause, on every sampled input" if fn.handlers else "vectors: CPython raised on every sampled input")}
                 del lifted[key]
             else:
                 fn.vectors = vecs
                 verdict[fn] = {"kind": "lifted", "definition": f"Lifted::{fn.lex}"}
+                fn.divergence |= fn.sampled
                 if fn.divergence:
                     verdict[fn]["divergence"] = "; ".join(sorted(fn.divergence)) + "; the vectors cover only inputs CPython answered"
+        for twin, _ in twins:
+            value = twin.logs_of
+            if value.key in lifted and twin.key in lifted:
+                verdict[value]["log"] = f"Lifted::{twin.lex}"
+                value.divergence |= twin.divergence | {LOG}
+                verdict[value]["divergence"] = "; ".join(sorted(value.divergence)) + "; the vectors cover only inputs CPython answered"
+            else:
+                lifted.pop(value.key, None)
+                lifted.pop(twin.key, None)
+                if verdict[value]["kind"] == "lifted":
+                    verdict[value] = {**verdict[twin], "detail": "log: " + verdict[twin]["detail"]}
         changed = True
         while changed:
             changed = False
@@ -1510,8 +1833,9 @@ def lift_tree(root, vectors=8, excluded=None):
                     del lifted[key]
                     changed = True
         for fn, _ in fns:
-            rows.append({"function": f"{rel}::{fn.qual}", "source": f"{rel}:{fn.node.lineno}",
-                         "question": f"{rel}::{fn.qual}\n{ast.dump(fn.node, include_attributes=False)}", **verdict[fn]})
+            node = getattr(fn, "oracle", None) or fn.node
+            rows.append({"function": f"{rel}::{fn.qual}", "source": f"{rel}:{node.lineno}",
+                         "question": f"{rel}::{fn.qual}\n{ast.dump(node, include_attributes=False)}", **verdict[fn]})
         lifted_all.extend(topo(lifted))
     return rows, lifted_all
 

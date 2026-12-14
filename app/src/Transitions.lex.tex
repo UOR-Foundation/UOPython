@@ -1,0 +1,303 @@
+\begin{lexlean}{Transitions}
+\useglossary{lexlean.std.bool@1.2.0}
+\useglossary{lexlean.std.nat@1.2.0}
+\useglossary{prism.arch@1.0.0}
+\importmodule{PyInt}
+\importmodule{PyStr}
+\importmodule{PyFloat}
+\importmodule{PyValue}
+\title{Text application model}
+\begin{semanticmodule}
+structure{
+  name: py_transitions_py_CounterState,
+  type_parameters: [],
+  parameters: [],
+  fields: [{name: f_total, type: PyInt::Value}, {name: f_events, type: PyInt::Value}]
+}
+
+definition{
+  name: py_transitions_py_Counter_init,
+  parameters: [st : py_transitions_py_CounterState, start : PyInt::Value],
+  result: py_transitions_py_CounterState,
+  body: (record py_transitions_py_CounterState {f_total := start, f_events := (PyInt::lit 0)})
+}
+
+theorem{
+  name: v_py_transitions_py_Counter_init_1,
+  parameters: [],
+  statement: (((PyInt::eq (project (py_transitions_py_Counter_init (record py_transitions_py_CounterState {f_total := (PyInt::lit 3), f_events := (PyInt::lit 3)}) (PyInt::lit 3)) f_total) (PyInt::lit 3)) && (PyInt::eq (project (py_transitions_py_Counter_init (record py_transitions_py_CounterState {f_total := (PyInt::lit 3), f_events := (PyInt::lit 3)}) (PyInt::lit 3)) f_events) (PyInt::lit 0))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_transitions_py_Counter_init_2,
+  parameters: [],
+  statement: (((PyInt::eq (project (py_transitions_py_Counter_init (record py_transitions_py_CounterState {f_total := (PyInt::lit 3), f_events := (PyInt::lit 4)}) (PyInt::lit 2)) f_total) (PyInt::lit 2)) && (PyInt::eq (project (py_transitions_py_Counter_init (record py_transitions_py_CounterState {f_total := (PyInt::lit 3), f_events := (PyInt::lit 4)}) (PyInt::lit 2)) f_events) (PyInt::lit 0))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_transitions_py_Counter_init_3,
+  parameters: [],
+  statement: (((PyInt::eq (project (py_transitions_py_Counter_init (record py_transitions_py_CounterState {f_total := (PyInt::lit 0), f_events := (PyInt::lit 0)}) (PyInt::lit 0)) f_total) (PyInt::lit 0)) && (PyInt::eq (project (py_transitions_py_Counter_init (record py_transitions_py_CounterState {f_total := (PyInt::lit 0), f_events := (PyInt::lit 0)}) (PyInt::lit 0)) f_events) (PyInt::lit 0))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_transitions_py_Counter_init_4,
+  parameters: [],
+  statement: (((PyInt::eq (project (py_transitions_py_Counter_init (record py_transitions_py_CounterState {f_total := (PyInt::litNeg 1), f_events := (PyInt::litNeg 1)}) (PyInt::litNeg 1)) f_total) (PyInt::litNeg 1)) && (PyInt::eq (project (py_transitions_py_Counter_init (record py_transitions_py_CounterState {f_total := (PyInt::litNeg 1), f_events := (PyInt::litNeg 1)}) (PyInt::litNeg 1)) f_events) (PyInt::lit 0))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_transitions_py_Counter_init_5,
+  parameters: [],
+  statement: (((PyInt::eq (project (py_transitions_py_Counter_init (record py_transitions_py_CounterState {f_total := (PyInt::lit 1), f_events := (PyInt::lit 1)}) (PyInt::lit 1)) f_total) (PyInt::lit 1)) && (PyInt::eq (project (py_transitions_py_Counter_init (record py_transitions_py_CounterState {f_total := (PyInt::lit 1), f_events := (PyInt::lit 1)}) (PyInt::lit 1)) f_events) (PyInt::lit 0))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_transitions_py_Counter_init_6,
+  parameters: [],
+  statement: (((PyInt::eq (project (py_transitions_py_Counter_init (record py_transitions_py_CounterState {f_total := (PyInt::litNeg 1), f_events := (PyInt::litNeg 1)}) (PyInt::lit 2)) f_total) (PyInt::lit 2)) && (PyInt::eq (project (py_transitions_py_Counter_init (record py_transitions_py_CounterState {f_total := (PyInt::litNeg 1), f_events := (PyInt::litNeg 1)}) (PyInt::lit 2)) f_events) (PyInt::lit 0))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_transitions_py_Counter_init_7,
+  parameters: [],
+  statement: (((PyInt::eq (project (py_transitions_py_Counter_init (record py_transitions_py_CounterState {f_total := (PyInt::litNeg 1), f_events := (PyInt::lit 2)}) (PyInt::lit 2)) f_total) (PyInt::lit 2)) && (PyInt::eq (project (py_transitions_py_Counter_init (record py_transitions_py_CounterState {f_total := (PyInt::litNeg 1), f_events := (PyInt::lit 2)}) (PyInt::lit 2)) f_events) (PyInt::lit 0))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_transitions_py_Counter_init_8,
+  parameters: [],
+  statement: (((PyInt::eq (project (py_transitions_py_Counter_init (record py_transitions_py_CounterState {f_total := (PyInt::lit 0), f_events := (PyInt::litNeg 1)}) (PyInt::lit 0)) f_total) (PyInt::lit 0)) && (PyInt::eq (project (py_transitions_py_Counter_init (record py_transitions_py_CounterState {f_total := (PyInt::lit 0), f_events := (PyInt::litNeg 1)}) (PyInt::lit 0)) f_events) (PyInt::lit 0))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+definition{
+  name: py_transitions_py_Counter_record,
+  parameters: [st : py_transitions_py_CounterState, amount : PyInt::Value],
+  result: py_transitions_py_CounterState,
+  body: (record py_transitions_py_CounterState {f_total := (PyInt::add (project st f_total) amount), f_events := (PyInt::add (project st f_events) (PyInt::lit 1))})
+}
+
+theorem{
+  name: v_py_transitions_py_Counter_record_1,
+  parameters: [],
+  statement: (((PyInt::eq (project (py_transitions_py_Counter_record (record py_transitions_py_CounterState {f_total := (PyInt::lit 3), f_events := (PyInt::lit 3)}) (PyInt::lit 3)) f_total) (PyInt::lit 6)) && (PyInt::eq (project (py_transitions_py_Counter_record (record py_transitions_py_CounterState {f_total := (PyInt::lit 3), f_events := (PyInt::lit 3)}) (PyInt::lit 3)) f_events) (PyInt::lit 4))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_transitions_py_Counter_record_2,
+  parameters: [],
+  statement: (((PyInt::eq (project (py_transitions_py_Counter_record (record py_transitions_py_CounterState {f_total := (PyInt::lit 3), f_events := (PyInt::lit 4)}) (PyInt::lit 2)) f_total) (PyInt::lit 5)) && (PyInt::eq (project (py_transitions_py_Counter_record (record py_transitions_py_CounterState {f_total := (PyInt::lit 3), f_events := (PyInt::lit 4)}) (PyInt::lit 2)) f_events) (PyInt::lit 5))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_transitions_py_Counter_record_3,
+  parameters: [],
+  statement: (((PyInt::eq (project (py_transitions_py_Counter_record (record py_transitions_py_CounterState {f_total := (PyInt::lit 0), f_events := (PyInt::lit 0)}) (PyInt::lit 0)) f_total) (PyInt::lit 0)) && (PyInt::eq (project (py_transitions_py_Counter_record (record py_transitions_py_CounterState {f_total := (PyInt::lit 0), f_events := (PyInt::lit 0)}) (PyInt::lit 0)) f_events) (PyInt::lit 1))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_transitions_py_Counter_record_4,
+  parameters: [],
+  statement: (((PyInt::eq (project (py_transitions_py_Counter_record (record py_transitions_py_CounterState {f_total := (PyInt::litNeg 1), f_events := (PyInt::litNeg 1)}) (PyInt::litNeg 1)) f_total) (PyInt::litNeg 2)) && (PyInt::eq (project (py_transitions_py_Counter_record (record py_transitions_py_CounterState {f_total := (PyInt::litNeg 1), f_events := (PyInt::litNeg 1)}) (PyInt::litNeg 1)) f_events) (PyInt::lit 0))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_transitions_py_Counter_record_5,
+  parameters: [],
+  statement: (((PyInt::eq (project (py_transitions_py_Counter_record (record py_transitions_py_CounterState {f_total := (PyInt::lit 1), f_events := (PyInt::lit 1)}) (PyInt::lit 1)) f_total) (PyInt::lit 2)) && (PyInt::eq (project (py_transitions_py_Counter_record (record py_transitions_py_CounterState {f_total := (PyInt::lit 1), f_events := (PyInt::lit 1)}) (PyInt::lit 1)) f_events) (PyInt::lit 2))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_transitions_py_Counter_record_6,
+  parameters: [],
+  statement: (((PyInt::eq (project (py_transitions_py_Counter_record (record py_transitions_py_CounterState {f_total := (PyInt::lit 0), f_events := (PyInt::litNeg 2)}) (PyInt::lit 0)) f_total) (PyInt::lit 0)) && (PyInt::eq (project (py_transitions_py_Counter_record (record py_transitions_py_CounterState {f_total := (PyInt::lit 0), f_events := (PyInt::litNeg 2)}) (PyInt::lit 0)) f_events) (PyInt::litNeg 1))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_transitions_py_Counter_record_7,
+  parameters: [],
+  statement: (((PyInt::eq (project (py_transitions_py_Counter_record (record py_transitions_py_CounterState {f_total := (PyInt::lit 0), f_events := (PyInt::litNeg 1)}) (PyInt::lit 2)) f_total) (PyInt::lit 2)) && (PyInt::eq (project (py_transitions_py_Counter_record (record py_transitions_py_CounterState {f_total := (PyInt::lit 0), f_events := (PyInt::litNeg 1)}) (PyInt::lit 2)) f_events) (PyInt::lit 0))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_transitions_py_Counter_record_8,
+  parameters: [],
+  statement: (((PyInt::eq (project (py_transitions_py_Counter_record (record py_transitions_py_CounterState {f_total := (PyInt::litNeg 1), f_events := (PyInt::lit 2)}) (PyInt::litNeg 2)) f_total) (PyInt::litNeg 3)) && (PyInt::eq (project (py_transitions_py_Counter_record (record py_transitions_py_CounterState {f_total := (PyInt::litNeg 1), f_events := (PyInt::lit 2)}) (PyInt::litNeg 2)) f_events) (PyInt::lit 3))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+definition{
+  name: py_transitions_py_Counter_bump,
+  parameters: [st : py_transitions_py_CounterState],
+  result: py_transitions_py_CounterState,
+  body: (if (PyInt::lt (PyInt::lit 2) (project st f_total)) then (let st_1 : py_transitions_py_CounterState := (py_transitions_py_Counter_record (record py_transitions_py_CounterState {f_total := (project st f_total), f_events := (project st f_events)}) (PyInt::lit 1)); (record py_transitions_py_CounterState {f_total := (project st_1 f_total), f_events := (PyInt::add (project st_1 f_events) (PyInt::lit 10))})) else (record py_transitions_py_CounterState {f_total := (project st f_total), f_events := (PyInt::add (project st f_events) (PyInt::lit 10))}))
+}
+
+theorem{
+  name: v_py_transitions_py_Counter_bump_1,
+  parameters: [],
+  statement: (((PyInt::eq (project (py_transitions_py_Counter_bump (record py_transitions_py_CounterState {f_total := (PyInt::lit 3), f_events := (PyInt::lit 3)})) f_total) (PyInt::lit 4)) && (PyInt::eq (project (py_transitions_py_Counter_bump (record py_transitions_py_CounterState {f_total := (PyInt::lit 3), f_events := (PyInt::lit 3)})) f_events) (PyInt::lit 14))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_transitions_py_Counter_bump_2,
+  parameters: [],
+  statement: (((PyInt::eq (project (py_transitions_py_Counter_bump (record py_transitions_py_CounterState {f_total := (PyInt::lit 2), f_events := (PyInt::lit 3)})) f_total) (PyInt::lit 2)) && (PyInt::eq (project (py_transitions_py_Counter_bump (record py_transitions_py_CounterState {f_total := (PyInt::lit 2), f_events := (PyInt::lit 3)})) f_events) (PyInt::lit 13))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_transitions_py_Counter_bump_3,
+  parameters: [],
+  statement: (((PyInt::eq (project (py_transitions_py_Counter_bump (record py_transitions_py_CounterState {f_total := (PyInt::lit 0), f_events := (PyInt::lit 0)})) f_total) (PyInt::lit 0)) && (PyInt::eq (project (py_transitions_py_Counter_bump (record py_transitions_py_CounterState {f_total := (PyInt::lit 0), f_events := (PyInt::lit 0)})) f_events) (PyInt::lit 10))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_transitions_py_Counter_bump_4,
+  parameters: [],
+  statement: (((PyInt::eq (project (py_transitions_py_Counter_bump (record py_transitions_py_CounterState {f_total := (PyInt::litNeg 1), f_events := (PyInt::litNeg 1)})) f_total) (PyInt::litNeg 1)) && (PyInt::eq (project (py_transitions_py_Counter_bump (record py_transitions_py_CounterState {f_total := (PyInt::litNeg 1), f_events := (PyInt::litNeg 1)})) f_events) (PyInt::lit 9))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_transitions_py_Counter_bump_5,
+  parameters: [],
+  statement: (((PyInt::eq (project (py_transitions_py_Counter_bump (record py_transitions_py_CounterState {f_total := (PyInt::lit 1), f_events := (PyInt::lit 1)})) f_total) (PyInt::lit 1)) && (PyInt::eq (project (py_transitions_py_Counter_bump (record py_transitions_py_CounterState {f_total := (PyInt::lit 1), f_events := (PyInt::lit 1)})) f_events) (PyInt::lit 11))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_transitions_py_Counter_bump_6,
+  parameters: [],
+  statement: (((PyInt::eq (project (py_transitions_py_Counter_bump (record py_transitions_py_CounterState {f_total := (PyInt::lit 3), f_events := (PyInt::lit 1)})) f_total) (PyInt::lit 4)) && (PyInt::eq (project (py_transitions_py_Counter_bump (record py_transitions_py_CounterState {f_total := (PyInt::lit 3), f_events := (PyInt::lit 1)})) f_events) (PyInt::lit 12))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_transitions_py_Counter_bump_7,
+  parameters: [],
+  statement: (((PyInt::eq (project (py_transitions_py_Counter_bump (record py_transitions_py_CounterState {f_total := (PyInt::lit 1), f_events := (PyInt::lit 2)})) f_total) (PyInt::lit 1)) && (PyInt::eq (project (py_transitions_py_Counter_bump (record py_transitions_py_CounterState {f_total := (PyInt::lit 1), f_events := (PyInt::lit 2)})) f_events) (PyInt::lit 12))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_transitions_py_Counter_bump_8,
+  parameters: [],
+  statement: (((PyInt::eq (project (py_transitions_py_Counter_bump (record py_transitions_py_CounterState {f_total := (PyInt::litNeg 2), f_events := (PyInt::lit 1)})) f_total) (PyInt::litNeg 2)) && (PyInt::eq (project (py_transitions_py_Counter_bump (record py_transitions_py_CounterState {f_total := (PyInt::litNeg 2), f_events := (PyInt::lit 1)})) f_events) (PyInt::lit 11))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+definition{
+  name: py_transitions_py_Counter_record_twice,
+  parameters: [st : py_transitions_py_CounterState, amount : PyInt::Value],
+  result: py_transitions_py_CounterState,
+  body: (let st_1 : py_transitions_py_CounterState := (py_transitions_py_Counter_record (record py_transitions_py_CounterState {f_total := (project st f_total), f_events := (project st f_events)}) amount); (let st_2 : py_transitions_py_CounterState := (py_transitions_py_Counter_record (record py_transitions_py_CounterState {f_total := (project st_1 f_total), f_events := (project st_1 f_events)}) (PyInt::mul amount (PyInt::lit 2))); (record py_transitions_py_CounterState {f_total := (project st_2 f_total), f_events := (project st_2 f_events)})))
+}
+
+theorem{
+  name: v_py_transitions_py_Counter_record_twice_1,
+  parameters: [],
+  statement: (((PyInt::eq (project (py_transitions_py_Counter_record_twice (record py_transitions_py_CounterState {f_total := (PyInt::lit 3), f_events := (PyInt::lit 3)}) (PyInt::lit 3)) f_total) (PyInt::lit 12)) && (PyInt::eq (project (py_transitions_py_Counter_record_twice (record py_transitions_py_CounterState {f_total := (PyInt::lit 3), f_events := (PyInt::lit 3)}) (PyInt::lit 3)) f_events) (PyInt::lit 5))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_transitions_py_Counter_record_twice_2,
+  parameters: [],
+  statement: (((PyInt::eq (project (py_transitions_py_Counter_record_twice (record py_transitions_py_CounterState {f_total := (PyInt::lit 3), f_events := (PyInt::lit 4)}) (PyInt::lit 2)) f_total) (PyInt::lit 9)) && (PyInt::eq (project (py_transitions_py_Counter_record_twice (record py_transitions_py_CounterState {f_total := (PyInt::lit 3), f_events := (PyInt::lit 4)}) (PyInt::lit 2)) f_events) (PyInt::lit 6))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_transitions_py_Counter_record_twice_3,
+  parameters: [],
+  statement: (((PyInt::eq (project (py_transitions_py_Counter_record_twice (record py_transitions_py_CounterState {f_total := (PyInt::lit 0), f_events := (PyInt::lit 0)}) (PyInt::lit 0)) f_total) (PyInt::lit 0)) && (PyInt::eq (project (py_transitions_py_Counter_record_twice (record py_transitions_py_CounterState {f_total := (PyInt::lit 0), f_events := (PyInt::lit 0)}) (PyInt::lit 0)) f_events) (PyInt::lit 2))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_transitions_py_Counter_record_twice_4,
+  parameters: [],
+  statement: (((PyInt::eq (project (py_transitions_py_Counter_record_twice (record py_transitions_py_CounterState {f_total := (PyInt::litNeg 1), f_events := (PyInt::litNeg 1)}) (PyInt::litNeg 1)) f_total) (PyInt::litNeg 4)) && (PyInt::eq (project (py_transitions_py_Counter_record_twice (record py_transitions_py_CounterState {f_total := (PyInt::litNeg 1), f_events := (PyInt::litNeg 1)}) (PyInt::litNeg 1)) f_events) (PyInt::lit 1))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_transitions_py_Counter_record_twice_5,
+  parameters: [],
+  statement: (((PyInt::eq (project (py_transitions_py_Counter_record_twice (record py_transitions_py_CounterState {f_total := (PyInt::lit 1), f_events := (PyInt::lit 1)}) (PyInt::lit 1)) f_total) (PyInt::lit 4)) && (PyInt::eq (project (py_transitions_py_Counter_record_twice (record py_transitions_py_CounterState {f_total := (PyInt::lit 1), f_events := (PyInt::lit 1)}) (PyInt::lit 1)) f_events) (PyInt::lit 3))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_transitions_py_Counter_record_twice_6,
+  parameters: [],
+  statement: (((PyInt::eq (project (py_transitions_py_Counter_record_twice (record py_transitions_py_CounterState {f_total := (PyInt::lit 2), f_events := (PyInt::lit 2)}) (PyInt::lit 3)) f_total) (PyInt::lit 11)) && (PyInt::eq (project (py_transitions_py_Counter_record_twice (record py_transitions_py_CounterState {f_total := (PyInt::lit 2), f_events := (PyInt::lit 2)}) (PyInt::lit 3)) f_events) (PyInt::lit 4))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_transitions_py_Counter_record_twice_7,
+  parameters: [],
+  statement: (((PyInt::eq (project (py_transitions_py_Counter_record_twice (record py_transitions_py_CounterState {f_total := (PyInt::litNeg 1), f_events := (PyInt::litNeg 1)}) (PyInt::lit 1)) f_total) (PyInt::lit 2)) && (PyInt::eq (project (py_transitions_py_Counter_record_twice (record py_transitions_py_CounterState {f_total := (PyInt::litNeg 1), f_events := (PyInt::litNeg 1)}) (PyInt::lit 1)) f_events) (PyInt::lit 1))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_transitions_py_Counter_record_twice_8,
+  parameters: [],
+  statement: (((PyInt::eq (project (py_transitions_py_Counter_record_twice (record py_transitions_py_CounterState {f_total := (PyInt::lit 2), f_events := (PyInt::litNeg 1)}) (PyInt::litNeg 2)) f_total) (PyInt::litNeg 4)) && (PyInt::eq (project (py_transitions_py_Counter_record_twice (record py_transitions_py_CounterState {f_total := (PyInt::lit 2), f_events := (PyInt::litNeg 1)}) (PyInt::litNeg 2)) f_events) (PyInt::lit 1))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+\end{semanticmodule}
+\end{lexlean}

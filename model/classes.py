@@ -52,7 +52,7 @@ class Meter:
         self.used = 0
         self.tags = tags
         self.history = []
-        self.scale = float(limit)
+        self.low, self.high = 0, limit
 
     @property
     def left(self) -> int:
@@ -73,4 +73,4 @@ class Meter:
         return f"{self.used} of {self.limit} {self.unit}"
 
     def scaled(self) -> int:
-        return self.used * int(self.scale)
+        return self.used * self.high

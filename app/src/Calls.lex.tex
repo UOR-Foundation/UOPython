@@ -1,0 +1,713 @@
+\begin{lexlean}{Calls}
+\useglossary{lexlean.std.bool@1.2.0}
+\useglossary{lexlean.std.nat@1.2.0}
+\useglossary{prism.arch@1.0.0}
+\importmodule{PyInt}
+\importmodule{PyStr}
+\importmodule{PyFloat}
+\importmodule{PyValue}
+\title{Text application model}
+\begin{semanticmodule}
+structure{
+  name: py_calls_py_BoxState,
+  type_parameters: [],
+  parameters: [],
+  fields: [{name: f_size, type: PyInt::Value}]
+}
+
+definition{
+  name: py_calls_py_Box_init,
+  parameters: [st : py_calls_py_BoxState, size : PyInt::Value],
+  result: py_calls_py_BoxState,
+  body: (record py_calls_py_BoxState {f_size := size})
+}
+
+theorem{
+  name: v_py_calls_py_Box_init_1,
+  parameters: [],
+  statement: ((PyInt::eq (project (py_calls_py_Box_init (record py_calls_py_BoxState {f_size := (PyInt::lit 3)}) (PyInt::lit 3)) f_size) (PyInt::lit 3)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_calls_py_Box_init_2,
+  parameters: [],
+  statement: ((PyInt::eq (project (py_calls_py_Box_init (record py_calls_py_BoxState {f_size := (PyInt::lit 3)}) (PyInt::lit 2)) f_size) (PyInt::lit 2)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_calls_py_Box_init_3,
+  parameters: [],
+  statement: ((PyInt::eq (project (py_calls_py_Box_init (record py_calls_py_BoxState {f_size := (PyInt::lit 0)}) (PyInt::lit 0)) f_size) (PyInt::lit 0)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_calls_py_Box_init_4,
+  parameters: [],
+  statement: ((PyInt::eq (project (py_calls_py_Box_init (record py_calls_py_BoxState {f_size := (PyInt::litNeg 1)}) (PyInt::litNeg 1)) f_size) (PyInt::litNeg 1)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_calls_py_Box_init_5,
+  parameters: [],
+  statement: ((PyInt::eq (project (py_calls_py_Box_init (record py_calls_py_BoxState {f_size := (PyInt::lit 1)}) (PyInt::lit 1)) f_size) (PyInt::lit 1)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_calls_py_Box_init_6,
+  parameters: [],
+  statement: ((PyInt::eq (project (py_calls_py_Box_init (record py_calls_py_BoxState {f_size := (PyInt::lit 1)}) (PyInt::litNeg 1)) f_size) (PyInt::litNeg 1)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_calls_py_Box_init_7,
+  parameters: [],
+  statement: ((PyInt::eq (project (py_calls_py_Box_init (record py_calls_py_BoxState {f_size := (PyInt::litNeg 2)}) (PyInt::litNeg 1)) f_size) (PyInt::litNeg 1)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_calls_py_Box_init_8,
+  parameters: [],
+  statement: ((PyInt::eq (project (py_calls_py_Box_init (record py_calls_py_BoxState {f_size := (PyInt::litNeg 2)}) (PyInt::litNeg 2)) f_size) (PyInt::litNeg 2)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+definition{
+  name: py_calls_py_Box_grow,
+  parameters: [st : py_calls_py_BoxState, by : PyInt::Value, times : PyInt::Value],
+  result: PyInt::Value,
+  body: (PyInt::add (project st f_size) (PyInt::mul by times))
+}
+
+theorem{
+  name: v_py_calls_py_Box_grow_1,
+  parameters: [],
+  statement: ((PyInt::eq (py_calls_py_Box_grow (record py_calls_py_BoxState {f_size := (PyInt::lit 3)}) (PyInt::lit 3) (PyInt::lit 3)) (PyInt::lit 12)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_calls_py_Box_grow_2,
+  parameters: [],
+  statement: ((PyInt::eq (py_calls_py_Box_grow (record py_calls_py_BoxState {f_size := (PyInt::lit 4)}) (PyInt::lit 2) (PyInt::lit 3)) (PyInt::lit 10)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_calls_py_Box_grow_3,
+  parameters: [],
+  statement: ((PyInt::eq (py_calls_py_Box_grow (record py_calls_py_BoxState {f_size := (PyInt::lit 0)}) (PyInt::lit 0) (PyInt::lit 0)) (PyInt::lit 0)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_calls_py_Box_grow_4,
+  parameters: [],
+  statement: ((PyInt::eq (py_calls_py_Box_grow (record py_calls_py_BoxState {f_size := (PyInt::litNeg 1)}) (PyInt::litNeg 1) (PyInt::litNeg 1)) (PyInt::lit 0)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_calls_py_Box_grow_5,
+  parameters: [],
+  statement: ((PyInt::eq (py_calls_py_Box_grow (record py_calls_py_BoxState {f_size := (PyInt::lit 1)}) (PyInt::lit 1) (PyInt::lit 1)) (PyInt::lit 2)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_calls_py_Box_grow_6,
+  parameters: [],
+  statement: ((PyInt::eq (py_calls_py_Box_grow (record py_calls_py_BoxState {f_size := (PyInt::lit 1)}) (PyInt::lit 1) (PyInt::lit 3)) (PyInt::lit 4)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_calls_py_Box_grow_7,
+  parameters: [],
+  statement: ((PyInt::eq (py_calls_py_Box_grow (record py_calls_py_BoxState {f_size := (PyInt::lit 2)}) (PyInt::litNeg 1) (PyInt::lit 1)) (PyInt::lit 1)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_calls_py_Box_grow_8,
+  parameters: [],
+  statement: ((PyInt::eq (py_calls_py_Box_grow (record py_calls_py_BoxState {f_size := (PyInt::lit 0)}) (PyInt::lit 0) (PyInt::lit 1)) (PyInt::lit 0)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+definition{
+  name: py_calls_py_Box_double,
+  parameters: [st : py_calls_py_BoxState],
+  result: PyInt::Value,
+  body: (py_calls_py_Box_grow (record py_calls_py_BoxState {f_size := (project st f_size)}) (PyInt::lit 1) (PyInt::lit 2))
+}
+
+theorem{
+  name: v_py_calls_py_Box_double_1,
+  parameters: [],
+  statement: ((PyInt::eq (py_calls_py_Box_double (record py_calls_py_BoxState {f_size := (PyInt::lit 3)})) (PyInt::lit 5)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_calls_py_Box_double_2,
+  parameters: [],
+  statement: ((PyInt::eq (py_calls_py_Box_double (record py_calls_py_BoxState {f_size := (PyInt::lit 2)})) (PyInt::lit 4)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_calls_py_Box_double_3,
+  parameters: [],
+  statement: ((PyInt::eq (py_calls_py_Box_double (record py_calls_py_BoxState {f_size := (PyInt::lit 0)})) (PyInt::lit 2)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_calls_py_Box_double_4,
+  parameters: [],
+  statement: ((PyInt::eq (py_calls_py_Box_double (record py_calls_py_BoxState {f_size := (PyInt::litNeg 1)})) (PyInt::lit 1)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_calls_py_Box_double_5,
+  parameters: [],
+  statement: ((PyInt::eq (py_calls_py_Box_double (record py_calls_py_BoxState {f_size := (PyInt::lit 1)})) (PyInt::lit 3)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_calls_py_Box_double_6,
+  parameters: [],
+  statement: ((PyInt::eq (py_calls_py_Box_double (record py_calls_py_BoxState {f_size := (PyInt::litNeg 2)})) (PyInt::lit 0)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_calls_py_Box_double_7,
+  parameters: [],
+  statement: ((PyInt::eq (py_calls_py_Box_double (record py_calls_py_BoxState {f_size := (PyInt::lit 1000)})) (PyInt::lit 1002)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_calls_py_Box_double_8,
+  parameters: [],
+  statement: ((PyInt::eq (py_calls_py_Box_double (record py_calls_py_BoxState {f_size := (PyInt::litNeg 7)})) (PyInt::litNeg 5)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+definition{
+  name: py_calls_py_scaled,
+  parameters: [value : PyInt::Value, factor : PyInt::Value, offset : PyInt::Value],
+  result: PyInt::Value,
+  body: (PyInt::add (PyInt::mul value factor) offset)
+}
+
+theorem{
+  name: v_py_calls_py_scaled_1,
+  parameters: [],
+  statement: ((PyInt::eq (py_calls_py_scaled (PyInt::lit 3) (PyInt::lit 3) (PyInt::lit 3)) (PyInt::lit 12)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_calls_py_scaled_2,
+  parameters: [],
+  statement: ((PyInt::eq (py_calls_py_scaled (PyInt::lit 2) (PyInt::lit 3) (PyInt::lit 4)) (PyInt::lit 10)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_calls_py_scaled_3,
+  parameters: [],
+  statement: ((PyInt::eq (py_calls_py_scaled (PyInt::lit 0) (PyInt::lit 0) (PyInt::lit 0)) (PyInt::lit 0)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_calls_py_scaled_4,
+  parameters: [],
+  statement: ((PyInt::eq (py_calls_py_scaled (PyInt::litNeg 1) (PyInt::litNeg 1) (PyInt::litNeg 1)) (PyInt::lit 0)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_calls_py_scaled_5,
+  parameters: [],
+  statement: ((PyInt::eq (py_calls_py_scaled (PyInt::lit 1) (PyInt::lit 1) (PyInt::lit 1)) (PyInt::lit 2)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_calls_py_scaled_6,
+  parameters: [],
+  statement: ((PyInt::eq (py_calls_py_scaled (PyInt::litNeg 1) (PyInt::lit 0) (PyInt::litNeg 1)) (PyInt::litNeg 1)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_calls_py_scaled_7,
+  parameters: [],
+  statement: ((PyInt::eq (py_calls_py_scaled (PyInt::litNeg 2) (PyInt::litNeg 2) (PyInt::litNeg 2)) (PyInt::lit 2)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_calls_py_scaled_8,
+  parameters: [],
+  statement: ((PyInt::eq (py_calls_py_scaled (PyInt::lit 0) (PyInt::lit 1) (PyInt::lit 2)) (PyInt::lit 2)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+definition{
+  name: py_calls_py_tag,
+  parameters: [name : (List Nat), prefix : (List Nat), sep : (List Nat)],
+  result: (List Nat),
+  body: (PyStr::concat (PyStr::concat prefix sep) name)
+}
+
+theorem{
+  name: v_py_calls_py_tag_1,
+  parameters: [],
+  statement: ((PyStr::eq (py_calls_py_tag (nil Nat) (nil Nat) (nil Nat)) (nil Nat)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_calls_py_tag_2,
+  parameters: [],
+  statement: ((PyStr::eq (py_calls_py_tag (cons 115 (cons 49 (nil Nat))) (cons 115 (cons 50 (nil Nat))) (cons 115 (cons 51 (nil Nat)))) (cons 115 (cons 50 (cons 115 (cons 51 (cons 115 (cons 49 (nil Nat)))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_calls_py_tag_3,
+  parameters: [],
+  statement: ((PyStr::eq (py_calls_py_tag (cons 97 (cons 98 (nil Nat))) (cons 97 (cons 98 (nil Nat))) (cons 97 (cons 98 (nil Nat)))) (cons 97 (cons 98 (cons 97 (cons 98 (cons 97 (cons 98 (nil Nat)))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_calls_py_tag_4,
+  parameters: [],
+  statement: ((PyStr::eq (py_calls_py_tag (cons 97 (nil Nat)) (cons 97 (nil Nat)) (cons 97 (nil Nat))) (cons 97 (cons 97 (cons 97 (nil Nat))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_calls_py_tag_5,
+  parameters: [],
+  statement: ((PyStr::eq (py_calls_py_tag (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat)))))) (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat)))))) (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat))))))) (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat))))))))))))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_calls_py_tag_6,
+  parameters: [],
+  statement: ((PyStr::eq (py_calls_py_tag (cons 58 (nil Nat)) (cons 58 (nil Nat)) (cons 58 (nil Nat))) (cons 58 (cons 58 (cons 58 (nil Nat))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_calls_py_tag_7,
+  parameters: [],
+  statement: ((PyStr::eq (py_calls_py_tag (cons 105 (cons 116 (cons 101 (cons 109 (nil Nat))))) (cons 105 (cons 116 (cons 101 (cons 109 (nil Nat))))) (cons 105 (cons 116 (cons 101 (cons 109 (nil Nat)))))) (cons 105 (cons 116 (cons 101 (cons 109 (cons 105 (cons 116 (cons 101 (cons 109 (cons 105 (cons 116 (cons 101 (cons 109 (nil Nat)))))))))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_calls_py_tag_8,
+  parameters: [],
+  statement: ((PyStr::eq (py_calls_py_tag (cons 32 (cons 97 (cons 32 (nil Nat)))) (cons 98 (nil Nat)) (cons 97 (cons 98 (nil Nat)))) (cons 98 (cons 97 (cons 98 (cons 32 (cons 97 (cons 32 (nil Nat)))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+definition{
+  name: py_calls_py_both,
+  parameters: [value : PyInt::Value, name : (List Nat)],
+  result: (List Nat),
+  body: (py_calls_py_tag name (PyStr::ofInt (py_calls_py_scaled value (PyInt::lit 3) (PyInt::lit 0))) (cons 58 (nil Nat)))
+}
+
+theorem{
+  name: v_py_calls_py_both_1,
+  parameters: [],
+  statement: ((PyStr::eq (py_calls_py_both (PyInt::lit 3) (nil Nat)) (cons 57 (cons 58 (nil Nat)))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_calls_py_both_2,
+  parameters: [],
+  statement: ((PyStr::eq (py_calls_py_both (PyInt::lit 2) (cons 115 (cons 50 (nil Nat)))) (cons 54 (cons 58 (cons 115 (cons 50 (nil Nat)))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_calls_py_both_3,
+  parameters: [],
+  statement: ((PyStr::eq (py_calls_py_both (PyInt::lit 0) (cons 97 (cons 98 (nil Nat)))) (cons 48 (cons 58 (cons 97 (cons 98 (nil Nat)))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_calls_py_both_4,
+  parameters: [],
+  statement: ((PyStr::eq (py_calls_py_both (PyInt::litNeg 1) (cons 97 (nil Nat))) (cons 45 (cons 51 (cons 58 (cons 97 (nil Nat)))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_calls_py_both_5,
+  parameters: [],
+  statement: ((PyStr::eq (py_calls_py_both (PyInt::lit 1) (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat))))))) (cons 51 (cons 58 (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat))))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_calls_py_both_6,
+  parameters: [],
+  statement: ((PyStr::eq (py_calls_py_both (PyInt::litNeg 2) (cons 98 (nil Nat))) (cons 45 (cons 54 (cons 58 (cons 98 (nil Nat)))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_calls_py_both_7,
+  parameters: [],
+  statement: ((PyStr::eq (py_calls_py_both (PyInt::litNeg 1) (nil Nat)) (cons 45 (cons 51 (cons 58 (nil Nat))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_calls_py_both_8,
+  parameters: [],
+  statement: ((PyStr::eq (py_calls_py_both (PyInt::litNeg 1) (cons 97 (cons 46 (cons 98 (nil Nat))))) (cons 45 (cons 51 (cons 58 (cons 97 (cons 46 (cons 98 (nil Nat)))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+definition{
+  name: py_calls_py_count,
+  parameters: [items : PyValue::Value, start : PyInt::Value],
+  result: PyInt::Value,
+  body: (PyInt::add (PyValue::len items) start)
+}
+
+theorem{
+  name: v_py_calls_py_count_1,
+  parameters: [],
+  statement: ((PyInt::eq (py_calls_py_count (ctor PyValue::Value.Entry (cons 97 (cons 98 (nil Nat))) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)) (PyInt::lit 3)) (PyInt::lit 4)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_calls_py_count_2,
+  parameters: [],
+  statement: ((PyInt::eq (py_calls_py_count (ctor PyValue::Value.DictEnd) (PyInt::lit 0)) (PyInt::lit 0)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_calls_py_count_3,
+  parameters: [],
+  statement: ((PyInt::eq (py_calls_py_count (ctor PyValue::Value.Entry (cons 97 (cons 98 (nil Nat))) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.DictEnd)) (PyInt::lit 1)) (PyInt::lit 2)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_calls_py_count_4,
+  parameters: [],
+  statement: ((PyInt::eq (py_calls_py_count (ctor PyValue::Value.Entry (cons 97 (cons 98 (nil Nat))) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (cons 98 (nil Nat))) (PyValue::ofStr (cons 120 (cons 97 (cons 98 (nil Nat))))) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (cons 98 (nil Nat))) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Nil))) (ctor PyValue::Value.DictEnd)) (PyInt::litNeg 1)) (PyInt::lit 0)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_calls_py_count_5,
+  parameters: [],
+  statement: ((PyInt::eq (py_calls_py_count (ctor PyValue::Value.Entry (cons 97 (cons 98 (nil Nat))) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Entry (cons 97 (cons 98 (nil Nat))) (PyValue::ofStr (cons 120 (cons 97 (cons 98 (nil Nat))))) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Entry (cons 98 (nil Nat)) (ctor PyValue::Value.Entry (cons 97 (cons 98 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (cons 98 (nil Nat)))) (ctor PyValue::Value.Nil)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.DictEnd))) (ctor PyValue::Value.DictEnd)) (PyInt::lit 0)) (PyInt::lit 1)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_calls_py_count_6,
+  parameters: [],
+  statement: ((PyInt::eq (py_calls_py_count (ctor PyValue::Value.Entry (cons 97 (cons 98 (nil Nat))) (ctor PyValue::Value.Entry (cons 97 (cons 98 (nil Nat))) (PyValue::ofStr (cons 120 (cons 97 (cons 98 (nil Nat))))) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.DictEnd)) (PyInt::litNeg 1)) (PyInt::lit 0)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+definition{
+  name: py_calls_py_named,
+  parameters: [name : (List Nat)],
+  result: (List Nat),
+  body: (py_calls_py_tag name (cons 105 (cons 116 (cons 101 (cons 109 (nil Nat))))) (cons 45 (nil Nat)))
+}
+
+theorem{
+  name: v_py_calls_py_named_1,
+  parameters: [],
+  statement: ((PyStr::eq (py_calls_py_named (nil Nat)) (cons 105 (cons 116 (cons 101 (cons 109 (cons 45 (nil Nat))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_calls_py_named_2,
+  parameters: [],
+  statement: ((PyStr::eq (py_calls_py_named (cons 115 (cons 49 (nil Nat)))) (cons 105 (cons 116 (cons 101 (cons 109 (cons 45 (cons 115 (cons 49 (nil Nat))))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_calls_py_named_3,
+  parameters: [],
+  statement: ((PyStr::eq (py_calls_py_named (cons 97 (cons 98 (nil Nat)))) (cons 105 (cons 116 (cons 101 (cons 109 (cons 45 (cons 97 (cons 98 (nil Nat))))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_calls_py_named_4,
+  parameters: [],
+  statement: ((PyStr::eq (py_calls_py_named (cons 97 (nil Nat))) (cons 105 (cons 116 (cons 101 (cons 109 (cons 45 (cons 97 (nil Nat)))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_calls_py_named_5,
+  parameters: [],
+  statement: ((PyStr::eq (py_calls_py_named (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat))))))) (cons 105 (cons 116 (cons 101 (cons 109 (cons 45 (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat)))))))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_calls_py_named_6,
+  parameters: [],
+  statement: ((PyStr::eq (py_calls_py_named (cons 45 (nil Nat))) (cons 105 (cons 116 (cons 101 (cons 109 (cons 45 (cons 45 (nil Nat)))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_calls_py_named_7,
+  parameters: [],
+  statement: ((PyStr::eq (py_calls_py_named (cons 233 (nil Nat))) (cons 105 (cons 116 (cons 101 (cons 109 (cons 45 (cons 233 (nil Nat)))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_calls_py_named_8,
+  parameters: [],
+  statement: ((PyStr::eq (py_calls_py_named (cons 98 (nil Nat))) (cons 105 (cons 116 (cons 101 (cons 109 (cons 45 (cons 98 (nil Nat)))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+definition{
+  name: py_calls_py_shifted,
+  parameters: [value : PyInt::Value],
+  result: PyInt::Value,
+  body: (py_calls_py_scaled value (PyInt::lit 2) (PyInt::lit 5))
+}
+
+theorem{
+  name: v_py_calls_py_shifted_1,
+  parameters: [],
+  statement: ((PyInt::eq (py_calls_py_shifted (PyInt::lit 3)) (PyInt::lit 11)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_calls_py_shifted_2,
+  parameters: [],
+  statement: ((PyInt::eq (py_calls_py_shifted (PyInt::lit 2)) (PyInt::lit 9)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_calls_py_shifted_3,
+  parameters: [],
+  statement: ((PyInt::eq (py_calls_py_shifted (PyInt::lit 0)) (PyInt::lit 5)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_calls_py_shifted_4,
+  parameters: [],
+  statement: ((PyInt::eq (py_calls_py_shifted (PyInt::litNeg 1)) (PyInt::lit 3)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_calls_py_shifted_5,
+  parameters: [],
+  statement: ((PyInt::eq (py_calls_py_shifted (PyInt::lit 1)) (PyInt::lit 7)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_calls_py_shifted_6,
+  parameters: [],
+  statement: ((PyInt::eq (py_calls_py_shifted (PyInt::litNeg 2)) (PyInt::lit 1)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_calls_py_shifted_7,
+  parameters: [],
+  statement: ((PyInt::eq (py_calls_py_shifted (PyInt::litNeg 100)) (PyInt::litNeg 195)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_calls_py_shifted_8,
+  parameters: [],
+  statement: ((PyInt::eq (py_calls_py_shifted (PyInt::lit 10)) (PyInt::lit 25)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+definition{
+  name: py_calls_py_twice,
+  parameters: [value : PyInt::Value],
+  result: PyInt::Value,
+  body: (py_calls_py_scaled value (PyInt::lit 2) (PyInt::lit 0))
+}
+
+theorem{
+  name: v_py_calls_py_twice_1,
+  parameters: [],
+  statement: ((PyInt::eq (py_calls_py_twice (PyInt::lit 3)) (PyInt::lit 6)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_calls_py_twice_2,
+  parameters: [],
+  statement: ((PyInt::eq (py_calls_py_twice (PyInt::lit 2)) (PyInt::lit 4)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_calls_py_twice_3,
+  parameters: [],
+  statement: ((PyInt::eq (py_calls_py_twice (PyInt::lit 0)) (PyInt::lit 0)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_calls_py_twice_4,
+  parameters: [],
+  statement: ((PyInt::eq (py_calls_py_twice (PyInt::litNeg 1)) (PyInt::litNeg 2)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_calls_py_twice_5,
+  parameters: [],
+  statement: ((PyInt::eq (py_calls_py_twice (PyInt::lit 1)) (PyInt::lit 2)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_calls_py_twice_6,
+  parameters: [],
+  statement: ((PyInt::eq (py_calls_py_twice (PyInt::litNeg 2)) (PyInt::litNeg 4)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_calls_py_twice_7,
+  parameters: [],
+  statement: ((PyInt::eq (py_calls_py_twice (PyInt::lit 7)) (PyInt::lit 14)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_calls_py_twice_8,
+  parameters: [],
+  statement: ((PyInt::eq (py_calls_py_twice (PyInt::lit 100)) (PyInt::lit 200)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+\end{semanticmodule}
+\end{lexlean}

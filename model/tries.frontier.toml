@@ -1,0 +1,67 @@
+# The lift register, written by uopython from tries.py: every function by the
+# kappa of its question (module path, qualified name and its ast). A lifted
+# kappa is a claim Lean's kernel checked against CPython's answers; a later
+# run that decides it unlifted is a regression. [lift] counts the functions
+# by table, and each [[construct]] row is what stops the functions it counts,
+# the one that stops the most first: the work queue.
+
+# Honesty report: 5 of 6 functions are lifted; 1
+# are residue, 0 foreign and 0 effect rows.
+# Residue by cause:
+#   form: 1
+
+spec = "uopython/register/1"
+
+[lift]
+functions = 6
+lifted = 5
+residue = 1
+foreign = 0
+effect = 0
+
+[[construct]]
+construct = "form outside the lift: try with finally"
+cause = "form"
+functions = 1
+
+[[residue]]
+kappa = "91af045c2bfa03a18222608596483f10a9b50cfd35571d326109d60e77f7ebfe"
+function = "tries.py::tidy"
+source = "tries.py:49"
+reason = "form"
+detail = "form outside the lift: try with finally"
+
+[[lifted]]
+kappa = "5d9595874cb8b3008861e7e68eadb4bd6a78686ada185cb18bfff1be00c82a8e"
+function = "tries.py::describe"
+source = "tries.py:41"
+definition = "Lifted::py_tries_py_describe"
+divergence = "a parameter or field with no type the lift models is held as a PyValue and sampled from plain values only; a try is lifted as its body and its else: where the body raises, Python runs the except clause, and the lift answers as if nothing raised; inputs on which CPython ran an except clause are not vectors; x.name on a value the lift holds as a PyValue reads the field of that name: the vectors sample objects as dicts whose keys are their fields, and a missing field answers None where Python raises AttributeError; the vectors cover only inputs CPython answered"
+
+[[lifted]]
+kappa = "7c2f715bfd991612ed692b036da7c1b3583ba390f7d344d40942e7ed2b0f9b06"
+function = "tries.py::first"
+source = "tries.py:5"
+definition = "Lifted::py_tries_py_first"
+divergence = "a PyValue ordered against a number, or added to a str or an int, is read as that type; on another type Python raises, where this answers; a try is lifted as its body and its else: where the body raises, Python runs the except clause, and the lift answers as if nothing raised; inputs on which CPython ran an except clause are not vectors; d[k] and l[i] answer None where Python raises KeyError or IndexError; the vectors cover only inputs CPython answered"
+
+[[lifted]]
+kappa = "535d3c24a96db620947dcd2f07da06d1ab90b6ea7c9cbf22b47b807fb0332fb9"
+function = "tries.py::lookup"
+source = "tries.py:12"
+definition = "Lifted::py_tries_py_lookup"
+divergence = "a PyValue ordered against a number, or added to a str or an int, is read as that type; on another type Python raises, where this answers; a try is lifted as its body and its else: where the body raises, Python runs the except clause, and the lift answers as if nothing raised; inputs on which CPython ran an except clause are not vectors; d[k] and l[i] answer None where Python raises KeyError or IndexError; the vectors cover only inputs CPython answered"
+
+[[lifted]]
+kappa = "a2cda9dd706f021376f8ee4bc18384eadf7c532738dea7e1e25f2965dd894106"
+function = "tries.py::parse_level"
+source = "tries.py:20"
+definition = "Lifted::py_tries_py_parse_level"
+divergence = "a try is lifted as its body and its else: where the body raises, Python runs the except clause, and the lift answers as if nothing raised; inputs on which CPython ran an except clause are not vectors; the vectors cover only inputs CPython answered"
+
+[[lifted]]
+kappa = "b57a381335b9e0a2109bd087a5e95f8526232014d58d2afa0612d16732375278"
+function = "tries.py::total"
+source = "tries.py:31"
+definition = "Lifted::py_tries_py_total"
+divergence = "a for over a value that is not a list, a dict or a str runs no iteration where Python raises TypeError; a try is lifted as its body and its else: where the body raises, Python runs the except clause, and the lift answers as if nothing raised; inputs on which CPython ran an except clause are not vectors; the vectors cover only inputs CPython answered"

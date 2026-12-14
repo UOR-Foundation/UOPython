@@ -1,0 +1,99 @@
+# The lift register, written by uopython from dynamic.py: every function by the
+# kappa of its question (module path, qualified name and its ast). A lifted
+# kappa is a claim Lean's kernel checked against CPython's answers; a later
+# run that decides it unlifted is a regression. [lift] counts the functions
+# by table, and each [[construct]] row is what stops the functions it counts,
+# the one that stops the most first: the work queue.
+
+# Honesty report: 10 of 11 functions are lifted; 1
+# are residue, 0 foreign and 0 effect rows.
+# Residue by cause:
+#   form: 1
+
+spec = "uopython/register/1"
+
+[lift]
+functions = 11
+lifted = 10
+residue = 1
+foreign = 0
+effect = 0
+
+[[construct]]
+construct = "form outside the lift: Attribute"
+cause = "form"
+functions = 1
+
+[[residue]]
+kappa = "fae3ea566edfc4b03b573247ae6fc5a3d46a218707acfcf9857bccb49be321eb"
+function = "dynamic.py::width"
+source = "dynamic.py:60"
+reason = "form"
+detail = "form outside the lift: Attribute"
+
+[[lifted]]
+kappa = "90dd22d0098d762ddc6e182b27a3f109546dadda40f95e0a0586e20d7d6f92b8"
+function = "dynamic.py::Column.__init__"
+source = "dynamic.py:10"
+definition = "Lifted::py_dynamic_py_Column_init"
+
+[[lifted]]
+kappa = "43cba4ff15b67691624feec42f2a0c80a433313b73eba15679d0c72752f06cae"
+function = "dynamic.py::Service.__init__"
+source = "dynamic.py:45"
+definition = "Lifted::py_dynamic_py_Service_init"
+
+[[lifted]]
+kappa = "bedb7d49e3d3bd7b1a25068c8ba96ab1cc58fd6ddcc4c0f216e2f4cb4babaa33"
+function = "dynamic.py::Service.available"
+source = "dynamic.py:50"
+definition = "Lifted::py_dynamic_py_Service_available"
+divergence = "a parameter or field with no type the lift models is held as a PyValue and sampled from plain values only; the vectors cover only inputs CPython answered"
+
+[[lifted]]
+kappa = "cfae7c94f05ddb279d2c6da81a7754b9e2fd6577f17d66c82017fd8e330634a9"
+function = "dynamic.py::Service.describe"
+source = "dynamic.py:56"
+definition = "Lifted::py_dynamic_py_Service_describe"
+divergence = "a parameter or field with no type the lift models is held as a PyValue and sampled from plain values only; the vectors cover only inputs CPython answered"
+
+[[lifted]]
+kappa = "22ebad81c8d0bbe62955da0ee4c6501113df083cc3deb1c706e3c635700246fa"
+function = "dynamic.py::Service.handle"
+source = "dynamic.py:53"
+definition = "Lifted::py_dynamic_py_Service_handle"
+divergence = "a parameter or field with no type the lift models is held as a PyValue and sampled from plain values only; the vectors cover only inputs CPython answered"
+
+[[lifted]]
+kappa = "dc854acaf00b301ac8e540cb631064457618c1d85951cb8f43d0f33309bfb123"
+function = "dynamic.py::first_or"
+source = "dynamic.py:16"
+definition = "Lifted::py_dynamic_py_first_or"
+divergence = "a parameter or field with no type the lift models is held as a PyValue and sampled from plain values only; d[k] and l[i] answer None where Python raises KeyError or IndexError; the vectors cover only inputs CPython answered"
+
+[[lifted]]
+kappa = "46deed7588fe29024c82ca0de034d808ee542a18c06e82b2404959ed4d408cfb"
+function = "dynamic.py::is_numeric"
+source = "dynamic.py:28"
+definition = "Lifted::py_dynamic_py_is_numeric"
+divergence = "instances of the project's classes are opaque to the lift, and the vectors sample them as plain values; x.name on a value the lift holds as a PyValue reads the field of that name: the vectors sample objects as dicts whose keys are their fields, and a missing field answers None where Python raises AttributeError; the vectors cover only inputs CPython answered"
+
+[[lifted]]
+kappa = "a1aa30223f96ec678bdb9649049bdfcc6b10edd8aa345c138896da367af4c210"
+function = "dynamic.py::label"
+source = "dynamic.py:32"
+definition = "Lifted::py_dynamic_py_label"
+divergence = "a PyValue ordered against a number, or added to a str or an int, is read as that type; on another type Python raises, where this answers; instances of the project's classes are opaque to the lift, and the vectors sample them as plain values; x.name on a value the lift holds as a PyValue reads the field of that name: the vectors sample objects as dicts whose keys are their fields, and a missing field answers None where Python raises AttributeError; the vectors cover only inputs CPython answered"
+
+[[lifted]]
+kappa = "2c36691be4b22e3d9579a5414e1bbc5c10de3feb50370b81408a042946dd333e"
+function = "dynamic.py::nested"
+source = "dynamic.py:38"
+definition = "Lifted::py_dynamic_py_nested"
+divergence = "x.name on a value the lift holds as a PyValue reads the field of that name: the vectors sample objects as dicts whose keys are their fields, and a missing field answers None where Python raises AttributeError; the vectors cover only inputs CPython answered"
+
+[[lifted]]
+kappa = "a37be6fc60a9b120f013f1aad4a191ff7000d920be9c57a27b0d1ec8144ac7ea"
+function = "dynamic.py::pick"
+source = "dynamic.py:22"
+definition = "Lifted::py_dynamic_py_pick"

@@ -1,0 +1,56 @@
+# The lift register, written by uopython from transitions.py: every function by the
+# kappa of its question (module path, qualified name and its ast). A lifted
+# kappa is a claim Lean's kernel checked against CPython's answers; a later
+# run that decides it unlifted is a regression. [lift] counts the functions
+# by table, and each [[construct]] row is what stops the functions it counts,
+# the one that stops the most first: the work queue.
+
+# Honesty report: 4 of 5 functions are lifted; 1
+# are residue, 0 foreign and 0 effect rows.
+# Residue by cause:
+#   call: 1
+
+spec = "uopython/register/1"
+
+[lift]
+functions = 5
+lifted = 4
+residue = 1
+foreign = 0
+effect = 0
+
+[[construct]]
+construct = "call outside the lift: a state transition called inside a loop"
+cause = "call"
+functions = 1
+
+[[residue]]
+kappa = "d699639f8a59ad207194df588c02b13158e6b69f1b2229978a1c2b5515808dac"
+function = "transitions.py::Counter.loop"
+source = "transitions.py:22"
+reason = "call"
+detail = "call outside the lift: a state transition called inside a loop"
+
+[[lifted]]
+kappa = "66cbf00b9b4eccde46a5a8c395b1d87540e3632dfdf03bad742b7aadaf8016cd"
+function = "transitions.py::Counter.__init__"
+source = "transitions.py:5"
+definition = "Lifted::py_transitions_py_Counter_init"
+
+[[lifted]]
+kappa = "effdb4a663eb06e3c4434a31ae61cecf21cfbcd790ac35817029a0fcbcdcb39c"
+function = "transitions.py::Counter.bump"
+source = "transitions.py:17"
+definition = "Lifted::py_transitions_py_Counter_bump"
+
+[[lifted]]
+kappa = "11243806630f3925b0bff571fef9114075b10094c9ba0e86a0562de261ad2b6a"
+function = "transitions.py::Counter.record"
+source = "transitions.py:9"
+definition = "Lifted::py_transitions_py_Counter_record"
+
+[[lifted]]
+kappa = "8fc9f0a6e4d4396de2784bacf98d2299b609173cb965701fb113f44fcb963aea"
+function = "transitions.py::Counter.record_twice"
+source = "transitions.py:13"
+definition = "Lifted::py_transitions_py_Counter_record_twice"
