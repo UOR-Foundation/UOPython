@@ -37,7 +37,7 @@ From a source checkout, using Python 3.11 or later and a POSIX shell:
 printf 'def-body' | PYTHONPATH=src python -m uopython route
 ```
 
-Expected first line: `route UP-R13`. Earlier source `01be9383` passed 3/3 route parity tests on Python 3.12, but its full native suite passed only 16/19; see [#1](https://github.com/UOR-Foundation/UOPython/issues/1). Current full native/kernel qualification is not established.
+Expected first line: `route UP-R13`. Earlier source `01be9383` passed 3/3 route parity tests on Python 3.12, but its full native suite passed only 16/19; see [#1](https://github.com/UOR-Foundation/UOPython/issues/1). The source at `7a4efd54` was subsequently qualified on CPython 3.11.18: 49 Python tests, 702 kernel theorems and 39 acceptance vectors passed using Prism SDK 0.11.14 (see [qualification evidence](https://github.com/UOR-Foundation/UOPython/issues/1#issuecomment-7685792126)). Cross-version frontier identity compatibility remains open in [#5](https://github.com/UOR-Foundation/UOPython/issues/5); the 3.11 qualification is not a claim that newer interpreters reproduce the same identities.
 
 ## Try it
 

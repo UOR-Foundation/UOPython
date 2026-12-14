@@ -1,0 +1,46 @@
+# Qualification of existing product gates; no publication or credentials.
+name: native qualification
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: native-qualification-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  qualify:
+    name: pinned Prism and Python qualification
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e
+        with:
+          node-version: '22'
+      # Historical register/1 identities use the CPython 3.11 AST dump format.
+      # Newer interpreter support is a separate product compatibility defect.
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.11.18'
+      - name: Verify tested revision and SDK pin
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          grep -Fx 'prism-code = "0.11.14"' prism.project
+          python3 --version
+          python3 -c 'import sys; assert sys.version_info[:3] == (3, 11, 18), sys.version'
+      - name: Test source and generated model parity
+        run: PYTHONPATH=src python3 -m unittest discover -s tests -v
+      - name: Check the model and policy through the existing SDK
+        run: npx --yes prism-code@0.11.14 check
+      - name: Build and replay the registered acceptance vectors
+        run: npx --yes prism-code@0.11.14 build
+      - name: Refuse generated source drift
+        run: git diff --exit-code -- .
