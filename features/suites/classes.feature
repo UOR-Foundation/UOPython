@@ -8,4 +8,4 @@ Feature: classes
     Given the definitions python -m uopython model writes into app/src/Classes.lex.tex from model/classes.py
     When prism-code check has Lean's kernel prove every v_ theorem of Classes
     Then each lifted method answers each sampled state and input as CPython did
-    And model/classes.frontier.toml records Meter.scaled, which reads a field __init__ sets from a call, as residue with the cause that the field is outside the class's record
+    And model/classes.frontier.toml records Meter.scaled, which reads a field __init__ sets by unpacking a tuple, as residue with the cause that the field is outside the class's record

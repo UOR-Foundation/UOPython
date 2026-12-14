@@ -541,6 +541,22 @@ definition{
 }
 
 definition{
+  name: num,
+  parameters: [v : Value],
+  result: PyFloat::Value,
+  body: (match v
+    | Value.None => (PyFloat::nan)
+    | Value.Bool b => (PyFloat::exact (PyInt::lit (if b then 1 else 0)))
+    | Value.Int i => (PyFloat::exact i)
+    | Value.Float g => g
+    | Value.Str s => (PyFloat::nan)
+    | Value.Nil => (PyFloat::nan)
+    | Value.Cons h t => (PyFloat::nan)
+    | Value.DictEnd => (PyFloat::nan)
+    | Value.Entry k x r => (PyFloat::nan))
+}
+
+definition{
   name: asStr,
   parameters: [v : Value],
   result: (List Nat),

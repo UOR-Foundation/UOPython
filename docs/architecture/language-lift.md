@@ -11,8 +11,9 @@ The existing [README](../../README.md) describes source-linked translation of su
 | CLI | [__main__.py](../../src/uopython/__main__.py) | Entry and command routing |
 | Fact routing | [route table](../../model/routes.toml), [router](../../src/uopython/routes.py) | Declared routes and refusals |
 | Translation | [lifter](../../src/uopython/lift.py) | Source-to-LexLean translation and supported forms |
+| Runtime source custody | [runtime](../../src/uopython/runtime/), [project instructions](../../README.md), [effects](../effects.md), [debt](../debt.md) | Runtime model generation, source-linked project creation and documented limits |
 | Evidence register | [register](../../src/uopython/register.py), [IDs](../../model/ids.toml), [ledger](../../model/ledger.toml) | Recorded dispositions, claims and evidence boundaries |
-| Formal model | [app/src](../../app/src/) | PyInt, PyStr, PyValue, Loops, Classes and Instances; model definitions and checked vectors |
+| Formal model | [app/src](../../app/src/) | Runtime and lifted models, including numeric, dynamic-value, call, transition, exception and logging forms; model definitions and checked vectors |
 | Qualification | [tests](../../tests/), [scenarios](../../features/suites/), [verification](../../VERIFICATION.md) | Product-specific tests and existing Prism checks |
 
 Python 3.11+; [pyproject.toml](../../pyproject.toml) declares the CLI and build dependencies.

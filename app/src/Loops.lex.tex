@@ -408,7 +408,7 @@ definition{
 theorem{
   name: v_py_loops_py_index_of_1,
   parameters: [],
-  statement: ((PyValue::eq (py_loops_py_index_of (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd))) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd))) = true),
+  statement: ((PyValue::eq (py_loops_py_index_of (ctor PyValue::Value.Entry (cons 107 (cons 101 (cons 121 (cons 115 (nil Nat))))) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd))) (ctor PyValue::Value.Entry (cons 107 (cons 101 (cons 121 (cons 115 (nil Nat))))) (PyValue::ofInt (PyInt::lit 4)) (ctor PyValue::Value.DictEnd))) = true),
   proof: decide{},
   axioms: []
 }
@@ -424,7 +424,7 @@ theorem{
 theorem{
   name: v_py_loops_py_index_of_3,
   parameters: [],
-  statement: ((PyValue::eq (py_loops_py_index_of (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.DictEnd))) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd))) = true),
+  statement: ((PyValue::eq (py_loops_py_index_of (ctor PyValue::Value.Entry (cons 107 (cons 101 (cons 121 (cons 115 (nil Nat))))) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.DictEnd))) (ctor PyValue::Value.Entry (cons 107 (cons 101 (cons 121 (cons 115 (nil Nat))))) (PyValue::ofInt (PyInt::lit 4)) (ctor PyValue::Value.DictEnd))) = true),
   proof: decide{},
   axioms: []
 }
@@ -432,7 +432,7 @@ theorem{
 theorem{
   name: v_py_loops_py_index_of_4,
   parameters: [],
-  statement: ((PyValue::eq (py_loops_py_index_of (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (cons 97 (nil Nat)))) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Nil))) (ctor PyValue::Value.DictEnd))) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd))) = true),
+  statement: ((PyValue::eq (py_loops_py_index_of (ctor PyValue::Value.Entry (cons 107 (cons 101 (cons 121 (cons 115 (nil Nat))))) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 107 (cons 101 (cons 121 (cons 115 (nil Nat))))) (PyValue::ofStr (cons 120 (cons 107 (cons 101 (cons 121 (cons 115 (nil Nat))))))) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 107 (cons 101 (cons 121 (cons 115 (nil Nat))))) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Nil))) (ctor PyValue::Value.DictEnd))) (ctor PyValue::Value.Entry (cons 107 (cons 101 (cons 121 (cons 115 (nil Nat))))) (PyValue::ofInt (PyInt::lit 4)) (ctor PyValue::Value.DictEnd))) = true),
   proof: decide{},
   axioms: []
 }
@@ -440,7 +440,7 @@ theorem{
 theorem{
   name: v_py_loops_py_index_of_5,
   parameters: [],
-  statement: ((PyValue::eq (py_loops_py_index_of (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (cons 97 (nil Nat)))) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Entry (cons 98 (nil Nat)) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Nil)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.DictEnd))) (ctor PyValue::Value.DictEnd))) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd))) = true),
+  statement: ((PyValue::eq (py_loops_py_index_of (ctor PyValue::Value.Entry (cons 107 (cons 101 (cons 121 (cons 115 (nil Nat))))) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Entry (cons 107 (cons 101 (cons 121 (cons 115 (nil Nat))))) (PyValue::ofStr (cons 120 (cons 107 (cons 101 (cons 121 (cons 115 (nil Nat))))))) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Entry (cons 98 (nil Nat)) (ctor PyValue::Value.Entry (cons 107 (cons 101 (cons 121 (cons 115 (nil Nat))))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 107 (cons 101 (cons 121 (cons 115 (nil Nat)))))) (ctor PyValue::Value.Nil)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.DictEnd))) (ctor PyValue::Value.DictEnd))) (ctor PyValue::Value.Entry (cons 107 (cons 101 (cons 121 (cons 115 (nil Nat))))) (PyValue::ofInt (PyInt::lit 4)) (ctor PyValue::Value.DictEnd))) = true),
   proof: decide{},
   axioms: []
 }
@@ -448,7 +448,15 @@ theorem{
 theorem{
   name: v_py_loops_py_index_of_6,
   parameters: [],
-  statement: ((PyValue::eq (py_loops_py_index_of (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (nil Nat)) (ctor PyValue::Value.DictEnd))) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd))) = true),
+  statement: ((PyValue::eq (py_loops_py_index_of (ctor PyValue::Value.Entry (cons 107 (cons 101 (cons 121 (cons 115 (nil Nat))))) (ctor PyValue::Value.Entry (cons 107 (cons 101 (cons 121 (cons 115 (nil Nat))))) (PyValue::ofStr (cons 120 (cons 107 (cons 101 (cons 121 (cons 115 (nil Nat))))))) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.DictEnd))) (ctor PyValue::Value.Entry (cons 107 (cons 101 (cons 121 (cons 115 (nil Nat))))) (PyValue::ofInt (PyInt::lit 4)) (ctor PyValue::Value.DictEnd))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_loops_py_index_of_7,
+  parameters: [],
+  statement: ((PyValue::eq (py_loops_py_index_of (ctor PyValue::Value.Entry (cons 107 (cons 101 (cons 121 (cons 115 (nil Nat))))) (PyValue::ofStr (nil Nat)) (ctor PyValue::Value.DictEnd))) (ctor PyValue::Value.Entry (cons 107 (cons 101 (cons 121 (cons 115 (nil Nat))))) (PyValue::ofInt (PyInt::lit 4)) (ctor PyValue::Value.DictEnd))) = true),
   proof: decide{},
   axioms: []
 }
@@ -487,7 +495,7 @@ definition{
 theorem{
   name: v_py_loops_py_join_keys_1,
   parameters: [],
-  statement: ((PyStr::eq (py_loops_py_join_keys (ctor PyValue::Value.Entry (nil Nat) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Entry (cons 44 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)))) (cons 44 (cons 44 (cons 44 (nil Nat))))) = true),
+  statement: ((PyStr::eq (py_loops_py_join_keys (ctor PyValue::Value.Entry (nil Nat) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Entry (cons 44 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Entry (cons 107 (cons 101 (cons 121 (cons 115 (nil Nat))))) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd))))) (cons 44 (cons 44 (cons 44 (cons 107 (cons 101 (cons 121 (cons 115 (cons 44 (nil Nat)))))))))) = true),
   proof: decide{},
   axioms: []
 }
@@ -511,7 +519,7 @@ theorem{
 theorem{
   name: v_py_loops_py_join_keys_4,
   parameters: [],
-  statement: ((PyStr::eq (py_loops_py_join_keys (ctor PyValue::Value.Entry (nil Nat) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.Entry (cons 44 (nil Nat)) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.DictEnd)))) (cons 44 (cons 44 (cons 44 (nil Nat))))) = true),
+  statement: ((PyStr::eq (py_loops_py_join_keys (ctor PyValue::Value.Entry (nil Nat) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.Entry (cons 44 (nil Nat)) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.Entry (cons 107 (cons 101 (cons 121 (cons 115 (nil Nat))))) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.DictEnd))))) (cons 44 (cons 44 (cons 44 (cons 107 (cons 101 (cons 121 (cons 115 (cons 44 (nil Nat)))))))))) = true),
   proof: decide{},
   axioms: []
 }
@@ -519,7 +527,7 @@ theorem{
 theorem{
   name: v_py_loops_py_join_keys_5,
   parameters: [],
-  statement: ((PyStr::eq (py_loops_py_join_keys (ctor PyValue::Value.Entry (nil Nat) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (nil Nat) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.Entry (cons 44 (nil Nat)) (PyValue::ofStr (cons 120 (cons 44 (nil Nat)))) (ctor PyValue::Value.DictEnd))) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (nil Nat) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Entry (cons 44 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd))) (ctor PyValue::Value.Nil))) (ctor PyValue::Value.Entry (cons 44 (nil Nat)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (nil Nat) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.Entry (cons 44 (nil Nat)) (PyValue::ofStr (cons 120 (cons 44 (nil Nat)))) (ctor PyValue::Value.DictEnd))) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (nil Nat) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Entry (cons 44 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd))) (ctor PyValue::Value.Nil))) (ctor PyValue::Value.DictEnd)))) (cons 44 (cons 44 (cons 44 (nil Nat))))) = true),
+  statement: ((PyStr::eq (py_loops_py_join_keys (ctor PyValue::Value.Entry (nil Nat) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (nil Nat) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.Entry (cons 44 (nil Nat)) (PyValue::ofStr (cons 120 (cons 44 (nil Nat)))) (ctor PyValue::Value.Entry (cons 107 (cons 101 (cons 121 (cons 115 (nil Nat))))) (PyValue::ofStr (cons 120 (cons 107 (cons 101 (cons 121 (cons 115 (nil Nat))))))) (ctor PyValue::Value.DictEnd)))) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (nil Nat) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Entry (cons 44 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Entry (cons 107 (cons 101 (cons 121 (cons 115 (nil Nat))))) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)))) (ctor PyValue::Value.Nil))) (ctor PyValue::Value.Entry (cons 44 (nil Nat)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (nil Nat) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.Entry (cons 44 (nil Nat)) (PyValue::ofStr (cons 120 (cons 44 (nil Nat)))) (ctor PyValue::Value.Entry (cons 107 (cons 101 (cons 121 (cons 115 (nil Nat))))) (PyValue::ofStr (cons 120 (cons 107 (cons 101 (cons 121 (cons 115 (nil Nat))))))) (ctor PyValue::Value.DictEnd)))) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (nil Nat) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Entry (cons 44 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Entry (cons 107 (cons 101 (cons 121 (cons 115 (nil Nat))))) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)))) (ctor PyValue::Value.Nil))) (ctor PyValue::Value.Entry (cons 107 (cons 101 (cons 121 (cons 115 (nil Nat))))) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (nil Nat) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.Entry (cons 44 (nil Nat)) (PyValue::ofStr (cons 120 (cons 44 (nil Nat)))) (ctor PyValue::Value.Entry (cons 107 (cons 101 (cons 121 (cons 115 (nil Nat))))) (PyValue::ofStr (cons 120 (cons 107 (cons 101 (cons 121 (cons 115 (nil Nat))))))) (ctor PyValue::Value.DictEnd)))) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (nil Nat) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Entry (cons 44 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Entry (cons 107 (cons 101 (cons 121 (cons 115 (nil Nat))))) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)))) (ctor PyValue::Value.Nil))) (ctor PyValue::Value.DictEnd))))) (cons 44 (cons 44 (cons 44 (cons 107 (cons 101 (cons 121 (cons 115 (cons 44 (nil Nat)))))))))) = true),
   proof: decide{},
   axioms: []
 }
@@ -527,7 +535,7 @@ theorem{
 theorem{
   name: v_py_loops_py_join_keys_6,
   parameters: [],
-  statement: ((PyStr::eq (py_loops_py_join_keys (ctor PyValue::Value.Entry (nil Nat) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Entry (nil Nat) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.Entry (cons 44 (nil Nat)) (PyValue::ofStr (cons 120 (cons 44 (nil Nat)))) (ctor PyValue::Value.DictEnd))) (ctor PyValue::Value.Entry (cons 98 (nil Nat)) (ctor PyValue::Value.Entry (nil Nat) (ctor PyValue::Value.Cons (PyValue::ofStr (nil Nat)) (ctor PyValue::Value.Nil)) (ctor PyValue::Value.Entry (cons 44 (nil Nat)) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 44 (nil Nat))) (ctor PyValue::Value.Nil)) (ctor PyValue::Value.DictEnd))) (ctor PyValue::Value.DictEnd))) (ctor PyValue::Value.Entry (cons 44 (nil Nat)) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Entry (nil Nat) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.Entry (cons 44 (nil Nat)) (PyValue::ofStr (cons 120 (cons 44 (nil Nat)))) (ctor PyValue::Value.DictEnd))) (ctor PyValue::Value.Entry (cons 98 (nil Nat)) (ctor PyValue::Value.Entry (nil Nat) (ctor PyValue::Value.Cons (PyValue::ofStr (nil Nat)) (ctor PyValue::Value.Nil)) (ctor PyValue::Value.Entry (cons 44 (nil Nat)) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 44 (nil Nat))) (ctor PyValue::Value.Nil)) (ctor PyValue::Value.DictEnd))) (ctor PyValue::Value.DictEnd))) (ctor PyValue::Value.DictEnd)))) (cons 44 (cons 44 (cons 44 (nil Nat))))) = true),
+  statement: ((PyStr::eq (py_loops_py_join_keys (ctor PyValue::Value.Entry (nil Nat) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Entry (nil Nat) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.Entry (cons 44 (nil Nat)) (PyValue::ofStr (cons 120 (cons 44 (nil Nat)))) (ctor PyValue::Value.Entry (cons 107 (cons 101 (cons 121 (cons 115 (nil Nat))))) (PyValue::ofStr (cons 120 (cons 107 (cons 101 (cons 121 (cons 115 (nil Nat))))))) (ctor PyValue::Value.DictEnd)))) (ctor PyValue::Value.Entry (cons 98 (nil Nat)) (ctor PyValue::Value.Entry (nil Nat) (ctor PyValue::Value.Cons (PyValue::ofStr (nil Nat)) (ctor PyValue::Value.Nil)) (ctor PyValue::Value.Entry (cons 44 (nil Nat)) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 44 (nil Nat))) (ctor PyValue::Value.Nil)) (ctor PyValue::Value.Entry (cons 107 (cons 101 (cons 121 (cons 115 (nil Nat))))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 107 (cons 101 (cons 121 (cons 115 (nil Nat)))))) (ctor PyValue::Value.Nil)) (ctor PyValue::Value.DictEnd)))) (ctor PyValue::Value.DictEnd))) (ctor PyValue::Value.Entry (cons 44 (nil Nat)) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Entry (nil Nat) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.Entry (cons 44 (nil Nat)) (PyValue::ofStr (cons 120 (cons 44 (nil Nat)))) (ctor PyValue::Value.Entry (cons 107 (cons 101 (cons 121 (cons 115 (nil Nat))))) (PyValue::ofStr (cons 120 (cons 107 (cons 101 (cons 121 (cons 115 (nil Nat))))))) (ctor PyValue::Value.DictEnd)))) (ctor PyValue::Value.Entry (cons 98 (nil Nat)) (ctor PyValue::Value.Entry (nil Nat) (ctor PyValue::Value.Cons (PyValue::ofStr (nil Nat)) (ctor PyValue::Value.Nil)) (ctor PyValue::Value.Entry (cons 44 (nil Nat)) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 44 (nil Nat))) (ctor PyValue::Value.Nil)) (ctor PyValue::Value.Entry (cons 107 (cons 101 (cons 121 (cons 115 (nil Nat))))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 107 (cons 101 (cons 121 (cons 115 (nil Nat)))))) (ctor PyValue::Value.Nil)) (ctor PyValue::Value.DictEnd)))) (ctor PyValue::Value.DictEnd))) (ctor PyValue::Value.Entry (cons 107 (cons 101 (cons 121 (cons 115 (nil Nat))))) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Entry (nil Nat) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.Entry (cons 44 (nil Nat)) (PyValue::ofStr (cons 120 (cons 44 (nil Nat)))) (ctor PyValue::Value.Entry (cons 107 (cons 101 (cons 121 (cons 115 (nil Nat))))) (PyValue::ofStr (cons 120 (cons 107 (cons 101 (cons 121 (cons 115 (nil Nat))))))) (ctor PyValue::Value.DictEnd)))) (ctor PyValue::Value.Entry (cons 98 (nil Nat)) (ctor PyValue::Value.Entry (nil Nat) (ctor PyValue::Value.Cons (PyValue::ofStr (nil Nat)) (ctor PyValue::Value.Nil)) (ctor PyValue::Value.Entry (cons 44 (nil Nat)) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 44 (nil Nat))) (ctor PyValue::Value.Nil)) (ctor PyValue::Value.Entry (cons 107 (cons 101 (cons 121 (cons 115 (nil Nat))))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 107 (cons 101 (cons 121 (cons 115 (nil Nat)))))) (ctor PyValue::Value.Nil)) (ctor PyValue::Value.DictEnd)))) (ctor PyValue::Value.DictEnd))) (ctor PyValue::Value.DictEnd))))) (cons 44 (cons 44 (cons 44 (cons 107 (cons 101 (cons 121 (cons 115 (cons 44 (nil Nat)))))))))) = true),
   proof: decide{},
   axioms: []
 }
@@ -535,7 +543,7 @@ theorem{
 theorem{
   name: v_py_loops_py_join_keys_7,
   parameters: [],
-  statement: ((PyStr::eq (py_loops_py_join_keys (ctor PyValue::Value.Entry (nil Nat) (PyValue::ofBool true) (ctor PyValue::Value.DictEnd))) (cons 44 (nil Nat))) = true),
+  statement: ((PyStr::eq (py_loops_py_join_keys (ctor PyValue::Value.Entry (nil Nat) (ctor PyValue::Value.Entry (nil Nat) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.Entry (cons 44 (nil Nat)) (PyValue::ofStr (cons 120 (cons 44 (nil Nat)))) (ctor PyValue::Value.Entry (cons 107 (cons 101 (cons 121 (cons 115 (nil Nat))))) (PyValue::ofStr (cons 120 (cons 107 (cons 101 (cons 121 (cons 115 (nil Nat))))))) (ctor PyValue::Value.DictEnd)))) (ctor PyValue::Value.Entry (cons 44 (nil Nat)) (ctor PyValue::Value.Entry (nil Nat) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.Entry (cons 44 (nil Nat)) (PyValue::ofStr (cons 120 (cons 44 (nil Nat)))) (ctor PyValue::Value.Entry (cons 107 (cons 101 (cons 121 (cons 115 (nil Nat))))) (PyValue::ofStr (cons 120 (cons 107 (cons 101 (cons 121 (cons 115 (nil Nat))))))) (ctor PyValue::Value.DictEnd)))) (ctor PyValue::Value.Entry (cons 107 (cons 101 (cons 121 (cons 115 (nil Nat))))) (ctor PyValue::Value.Entry (nil Nat) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.Entry (cons 44 (nil Nat)) (PyValue::ofStr (cons 120 (cons 44 (nil Nat)))) (ctor PyValue::Value.Entry (cons 107 (cons 101 (cons 121 (cons 115 (nil Nat))))) (PyValue::ofStr (cons 120 (cons 107 (cons 101 (cons 121 (cons 115 (nil Nat))))))) (ctor PyValue::Value.DictEnd)))) (ctor PyValue::Value.DictEnd))))) (cons 44 (cons 44 (cons 44 (cons 107 (cons 101 (cons 121 (cons 115 (cons 44 (nil Nat)))))))))) = true),
   proof: decide{},
   axioms: []
 }
@@ -661,7 +669,7 @@ definition{
 theorem{
   name: v_py_loops_py_present_1,
   parameters: [],
-  statement: ((PyValue::eq (py_loops_py_present (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd))) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd))) = true),
+  statement: ((PyValue::eq (py_loops_py_present (ctor PyValue::Value.Entry (cons 105 (cons 116 (cons 101 (cons 109 (cons 115 (nil Nat)))))) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd))) (ctor PyValue::Value.Entry (cons 105 (cons 116 (cons 101 (cons 109 (cons 115 (nil Nat)))))) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd))) = true),
   proof: decide{},
   axioms: []
 }
@@ -677,7 +685,7 @@ theorem{
 theorem{
   name: v_py_loops_py_present_3,
   parameters: [],
-  statement: ((PyValue::eq (py_loops_py_present (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.DictEnd))) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.DictEnd))) = true),
+  statement: ((PyValue::eq (py_loops_py_present (ctor PyValue::Value.Entry (cons 105 (cons 116 (cons 101 (cons 109 (cons 115 (nil Nat)))))) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.DictEnd))) (ctor PyValue::Value.Entry (cons 105 (cons 116 (cons 101 (cons 109 (cons 115 (nil Nat)))))) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.DictEnd))) = true),
   proof: decide{},
   axioms: []
 }
@@ -685,7 +693,7 @@ theorem{
 theorem{
   name: v_py_loops_py_present_4,
   parameters: [],
-  statement: ((PyValue::eq (py_loops_py_present (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (cons 97 (nil Nat)))) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Nil))) (ctor PyValue::Value.DictEnd))) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (cons 97 (nil Nat)))) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Nil))) (ctor PyValue::Value.DictEnd))) = true),
+  statement: ((PyValue::eq (py_loops_py_present (ctor PyValue::Value.Entry (cons 105 (cons 116 (cons 101 (cons 109 (cons 115 (nil Nat)))))) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 105 (cons 116 (cons 101 (cons 109 (cons 115 (nil Nat)))))) (PyValue::ofStr (cons 120 (cons 105 (cons 116 (cons 101 (cons 109 (cons 115 (nil Nat)))))))) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 105 (cons 116 (cons 101 (cons 109 (cons 115 (nil Nat)))))) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Nil))) (ctor PyValue::Value.DictEnd))) (ctor PyValue::Value.Entry (cons 105 (cons 116 (cons 101 (cons 109 (cons 115 (nil Nat)))))) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 105 (cons 116 (cons 101 (cons 109 (cons 115 (nil Nat)))))) (PyValue::ofStr (cons 120 (cons 105 (cons 116 (cons 101 (cons 109 (cons 115 (nil Nat)))))))) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 105 (cons 116 (cons 101 (cons 109 (cons 115 (nil Nat)))))) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Nil))) (ctor PyValue::Value.DictEnd))) = true),
   proof: decide{},
   axioms: []
 }
@@ -693,7 +701,7 @@ theorem{
 theorem{
   name: v_py_loops_py_present_5,
   parameters: [],
-  statement: ((PyValue::eq (py_loops_py_present (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (cons 97 (nil Nat)))) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Entry (cons 98 (nil Nat)) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Nil)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.DictEnd))) (ctor PyValue::Value.DictEnd))) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (cons 97 (nil Nat)))) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Entry (cons 98 (nil Nat)) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Nil)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.DictEnd))) (ctor PyValue::Value.DictEnd))) = true),
+  statement: ((PyValue::eq (py_loops_py_present (ctor PyValue::Value.Entry (cons 105 (cons 116 (cons 101 (cons 109 (cons 115 (nil Nat)))))) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Entry (cons 105 (cons 116 (cons 101 (cons 109 (cons 115 (nil Nat)))))) (PyValue::ofStr (cons 120 (cons 105 (cons 116 (cons 101 (cons 109 (cons 115 (nil Nat)))))))) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Entry (cons 98 (nil Nat)) (ctor PyValue::Value.Entry (cons 105 (cons 116 (cons 101 (cons 109 (cons 115 (nil Nat)))))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 105 (cons 116 (cons 101 (cons 109 (cons 115 (nil Nat))))))) (ctor PyValue::Value.Nil)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.DictEnd))) (ctor PyValue::Value.DictEnd))) (ctor PyValue::Value.Entry (cons 105 (cons 116 (cons 101 (cons 109 (cons 115 (nil Nat)))))) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Entry (cons 105 (cons 116 (cons 101 (cons 109 (cons 115 (nil Nat)))))) (PyValue::ofStr (cons 120 (cons 105 (cons 116 (cons 101 (cons 109 (cons 115 (nil Nat)))))))) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Entry (cons 98 (nil Nat)) (ctor PyValue::Value.Entry (cons 105 (cons 116 (cons 101 (cons 109 (cons 115 (nil Nat)))))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 105 (cons 116 (cons 101 (cons 109 (cons 115 (nil Nat))))))) (ctor PyValue::Value.Nil)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.DictEnd))) (ctor PyValue::Value.DictEnd))) = true),
   proof: decide{},
   axioms: []
 }
@@ -701,7 +709,15 @@ theorem{
 theorem{
   name: v_py_loops_py_present_6,
   parameters: [],
-  statement: ((PyValue::eq (py_loops_py_present (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.DictEnd))) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.DictEnd))) = true),
+  statement: ((PyValue::eq (py_loops_py_present (ctor PyValue::Value.Entry (cons 105 (cons 116 (cons 101 (cons 109 (cons 115 (nil Nat)))))) (ctor PyValue::Value.Entry (cons 105 (cons 116 (cons 101 (cons 109 (cons 115 (nil Nat)))))) (PyValue::ofStr (cons 120 (cons 105 (cons 116 (cons 101 (cons 109 (cons 115 (nil Nat)))))))) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.DictEnd))) (ctor PyValue::Value.Entry (cons 105 (cons 116 (cons 101 (cons 109 (cons 115 (nil Nat)))))) (ctor PyValue::Value.Entry (cons 105 (cons 116 (cons 101 (cons 109 (cons 115 (nil Nat)))))) (PyValue::ofStr (cons 120 (cons 105 (cons 116 (cons 101 (cons 109 (cons 115 (nil Nat)))))))) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.DictEnd))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_loops_py_present_7,
+  parameters: [],
+  statement: ((PyValue::eq (py_loops_py_present (ctor PyValue::Value.Entry (cons 105 (cons 116 (cons 101 (cons 109 (cons 115 (nil Nat)))))) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.DictEnd))) (ctor PyValue::Value.Entry (cons 105 (cons 116 (cons 101 (cons 109 (cons 115 (nil Nat)))))) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.DictEnd))) = true),
   proof: decide{},
   axioms: []
 }
@@ -780,7 +796,7 @@ theorem{
 theorem{
   name: v_py_loops_py_spell_6,
   parameters: [],
-  statement: ((PyValue::eq (py_loops_py_spell (cons 32 (cons 97 (cons 32 (nil Nat))))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 32 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 32 (nil Nat))) (ctor PyValue::Value.Nil))))) = true),
+  statement: ((PyValue::eq (py_loops_py_spell (cons 97 (cons 112 (cons 112 (cons 101 (cons 110 (cons 100 (nil Nat)))))))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 112 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 112 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 101 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 110 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 100 (nil Nat))) (ctor PyValue::Value.Nil)))))))) = true),
   proof: decide{},
   axioms: []
 }
@@ -788,7 +804,7 @@ theorem{
 theorem{
   name: v_py_loops_py_spell_7,
   parameters: [],
-  statement: ((PyValue::eq (py_loops_py_spell (cons 98 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 98 (nil Nat))) (ctor PyValue::Value.Nil))) = true),
+  statement: ((PyValue::eq (py_loops_py_spell (cons 32 (cons 97 (cons 32 (nil Nat))))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 32 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 32 (nil Nat))) (ctor PyValue::Value.Nil))))) = true),
   proof: decide{},
   axioms: []
 }
@@ -796,7 +812,7 @@ theorem{
 theorem{
   name: v_py_loops_py_spell_8,
   parameters: [],
-  statement: ((PyValue::eq (py_loops_py_spell (cons 100 (cons 97 (cons 116 (cons 97 (cons 46 (cons 99 (cons 115 (cons 118 (nil Nat)))))))))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 100 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 116 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 46 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 99 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 115 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 118 (nil Nat))) (ctor PyValue::Value.Nil)))))))))) = true),
+  statement: ((PyValue::eq (py_loops_py_spell (cons 98 (nil Nat))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 98 (nil Nat))) (ctor PyValue::Value.Nil))) = true),
   proof: decide{},
   axioms: []
 }

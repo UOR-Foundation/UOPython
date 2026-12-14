@@ -20,10 +20,30 @@ is to Rust. It reads a Python project and turns it into a source-linked
 
 ## Try it
 
+Lift any Python project into a Prism project that Lean's kernel checks:
+
 ```sh
-python -m pip install -e .            # Python 3.11 or later; no dependencies
-uopython lift path/to/project out     # writes out/Lifted.lex.tex and out/frontier.toml
+pip install git+https://github.com/UOR-Foundation/UOPython   # Python 3.11 or later; no dependencies
+uopython project path/to/project lifted   # writes lifted/, a complete Prism project
+cd lifted && npx prism-code@0.11.14 check # Lean's kernel checks every lifted function against CPython's answers
+uopython check path/to/project lifted     # exits 1 when lifted/ no longer matches the source
+```
+
+`project` makes the folder with `prism-code init` when it holds no project,
+then writes into `app/src` the runtime models (PyInt, PyStr, PyFloat, PyValue)
+and the lifted modules, each under 500 KB, and `frontier.toml` with every
+function's route: lifted, residue, foreign or effect, and what stopped it.
+Running the project again replaces the lifted modules and keeps the rest.
+A large project's check needs memory: the kernel checked ANIMA's 173 lifted
+functions one module at a time.
+
+In this repository:
+
+```sh
+python -m pip install -e .
+uopython lift path/to/project out     # only the modules and frontier.toml
 printf 'def-body' | uopython route    # answers as the model does
+uopython model                        # regenerates app/src from model/ and UOPython's own source
 npx prism-code check                  # Lean's kernel proves every theorem of app/
 npx prism-code build                  # writes app/.prism/build/uopython.holo and replays its vectors
 ```
@@ -43,6 +63,11 @@ npx prism-code build                  # writes app/.prism/build/uopython.holo an
 | Classes | `model/classes.py`, `app/src/Classes.lex.tex`, `model/classes.frontier.toml` | A dataclass and a class whose fields `__init__` sets, as records; properties as getters; transitions (`UP-13`); and one method over a field the record cannot hold, recorded as refused. |
 | Instances | `model/instances.py`, `app/src/Instances.lex.tex`, `model/instances.frontier.toml` | Instances of the project's own classes as opaque values: held, counted, keyed, indexed, iterated and tested against `None` (`UP-14`); two methods that compare one or take its truth, recorded as refused. |
 | Floats | `model/floats.py`, `app/src/Floats.lex.tex`, `model/floats.frontier.toml` | Float arithmetic, comparison, rounding and a dataclass that holds floats, each float answer checked to be CPython's double bit for bit (`UP-16`); one function that takes the str of a float, recorded as refused. |
+| Dynamic values | `model/dynamic.py`, `app/src/Dynamic.lex.tex`, `model/dynamic.frontier.toml` | Untyped parameters, fields of no modelled type, fields read from objects and from objects inside them, and PyValues read as the plain type around them (`UP-17`); one field read on an int, recorded as refused. |
+| Try | `model/tries.py`, `app/src/Tries.lex.tex`, `model/tries.frontier.toml` | `try` and `except` lifted as the body and its `else`: a body that returns, one that assigns, an `else` clause and a `try` in a loop (`UP-18`); a `try` with `finally`, recorded as refused. |
+| Logs | `model/logs.py`, `app/src/Logs.lex.tex`, `model/logs.frontier.toml` | Functions whose only effect is log and print lines, lifted as their value and their log (`UP-19`); a caller of a logging function and a log call with format arguments, recorded as not lifted. |
+| Calls | `model/calls.py`, `app/src/Calls.lex.tex`, `model/calls.frontier.toml` | Calls of the project's own functions and methods with keyword arguments in any order and literal defaults left out (`UP-20`); a keyword the callee does not take and a computed default, recorded as refused. |
+| Transitions | `model/transitions.py`, `app/src/Transitions.lex.tex`, `model/transitions.frontier.toml` | Methods that change their object by calling another method that does, as a statement: twice in a row and in one branch (`UP-21`); a call inside a loop, recorded as refused. |
 | Self-lift | `app/src/Lifted.lex.tex` | The lift applied to UOPython's own source (`UP-09`). |
 
 ## The route table
@@ -91,9 +116,34 @@ where Python raises, and the register says so on each row that divides.
 An instance of one of the project's own classes is an opaque value (`UP-14`):
 `Optional[Action]`, `Dict[str, Action]` and `List[Action]` are held, counted,
 keyed, indexed and iterated, and an instance is returned or tested against
-`None`. Comparing one, taking its truth, reading inside it or storing it in a
-plain dict or list is refused. The vectors sample instances as plain values,
+`None`. Comparing one, taking its truth or storing it in a plain dict or list
+is refused. The vectors sample an instance as a dict of its class's fields,
 and the register says so on every row that reads one.
+
+What the lift cannot type is a PyValue (`UP-17`): an untyped parameter, one
+annotated with a type it does not model, and a field `__init__` sets from
+anything. `x.name` on a PyValue or an instance reads the field of that name,
+and the vectors sample objects as dicts whose keys are their fields. A PyValue
+returned where the annotation names a plain type, added to a str or an int,
+or ordered against a number, is read as that type; the vectors refuse the
+function when CPython answered another. A field read that no answered input
+reaches is refused, as a loop no input enters is. Each lifted row that relies
+on any of this says so in its divergence.
+
+Log lines are outputs (`UP-19`, the io-log capability). A function whose
+only effect is `logger.<level>(message)` and `print(...)` lifts as two
+definitions: its value, with the lines removed, and its log, which answers in
+order `[level, message]` for each log call and `["print", values...]` for each
+print. CPython runs the original function with a logger that records each
+line, and the kernel checks both definitions against it. A log call with
+format arguments stays an effect, and so does a caller of a function that
+logs, until a caller's log carries its callees' lines.
+
+The lift has no model of raising, so a `try` is lifted as its body and its
+`else` (`UP-18`). An input on which CPython ran an `except` clause is not a
+vector, as an input CPython raised on is not one; every lifted row with a
+`try` says that it answers as if nothing raised. A `try` with `finally` is
+refused.
 
 A loop is lifted only when it is bounded (`UP-12`). A `for` over a list, a
 dict, a str, `items()`, `keys()`, `values()`, `enumerate()` or `range()`
@@ -113,23 +163,39 @@ LexLean refuses a source over 4 MiB.
 
 Measured, not claimed:
 
-- **UOPython itself:** 1 of 99 functions lifted (`lift.py::lit_int`).
+- **UOPython itself:** 2 of 106 functions lifted.
 - **The loop fixture:** 13 of 14 functions lifted, 91 CPython vectors, all
   kernel-checked; the fourteenth is the `while` the lift must refuse.
 - **The float fixture:** 14 of 15 functions lifted, 112 CPython vectors, all
   kernel-checked; the other takes the str of a float.
+- **The dynamic-value fixture:** 10 of 11 functions lifted, 66 CPython
+  vectors, all kernel-checked; the other reads a field of an int.
+- **The transition fixture:** 4 of 5 methods lifted, 32 CPython vectors,
+  all kernel-checked.
+- **The call fixture:** 10 of 12 functions lifted, 78 CPython vectors, all
+  kernel-checked.
+- **The log fixture:** 4 of 6 functions lifted with their logs, 62 CPython
+  vectors, all kernel-checked.
+- **The try fixture:** 5 of 6 functions lifted, 24 CPython vectors, all
+  kernel-checked; the other has a `finally` clause.
 - **The instance fixture:** 10 of 12 methods lifted, 80 CPython vectors, all
   kernel-checked; the other two compare an instance or take its truth.
 - **The class fixture:** 11 of 13 methods lifted, 88 CPython vectors, all
   kernel-checked; the other two touch a field the record cannot hold.
-- **ANIMA, the target (3,576 functions, Flask):** 128 lifted, kernel-checked
-  against CPython on 962 sampled inputs; the check takes 45 minutes. 2,037
-  are residue, 409 foreign (pandas 203, numpy 128) and 1,002 effect (clock
-  364, log 329). A planted swap of the two arguments in
-  `CategoricalMapper._key` was refused on 4 of its 8 vectors. What stops the
-  residue, first: nested functions, mostly route handlers (440), fields a
-  record cannot hold (201), untyped parameters (150), float (134), reading
-  inside an instance (119), methods of self that are not lifted (112).
+- **ANIMA, the target (3,576 functions, Flask):** 173 lifted (128 before
+  floats), kernel-checked against CPython on 1,322 sampled inputs, as 19
+  modules checked one at a time in about 5 minutes. 1,992 are residue, 409
+  foreign (pandas 203, numpy 128) and 1,002 effect (clock 364, log 329).
+  Planted defects: a swap of the two arguments in `CategoricalMapper._key`
+  was refused on 4 of its 8 vectors, and a float ratio over the total count
+  in place of the non-null count, in `ColumnProfile.uniqueness_ratio`, on 3
+  of 8. What stops the residue, first: nested functions, mostly route
+  handlers (440), fields a record cannot hold (170), untyped parameters
+  (150), reading inside an instance (130), methods of self that are not
+  lifted (123).
+- **pandas and numpy stay foreign.** The 331 functions that use them are
+  35,777 lines over 1,690 distinct attribute names: they would be rewritten,
+  not lifted.
 - **An older ANIMA copy (2,558 functions, FastAPI):** 117 lifted,
   kernel-checked against CPython on 881 sampled inputs. A planted read of the
   wrong field in `UnstructuredDataProcessor.get_result` was refused on 1 of

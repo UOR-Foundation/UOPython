@@ -1,0 +1,624 @@
+\begin{lexlean}{Dynamic}
+\useglossary{lexlean.std.bool@1.2.0}
+\useglossary{lexlean.std.nat@1.2.0}
+\useglossary{prism.arch@1.0.0}
+\importmodule{PyInt}
+\importmodule{PyStr}
+\importmodule{PyFloat}
+\importmodule{PyValue}
+\title{Text application model}
+\begin{semanticmodule}
+structure{
+  name: py_dynamic_py_ColumnState,
+  type_parameters: [],
+  parameters: [],
+  fields: [{name: f_name, type: (List Nat)}, {name: f_kind, type: (List Nat)}, {name: f_nulls, type: PyInt::Value}]
+}
+
+structure{
+  name: py_dynamic_py_ServiceState,
+  type_parameters: [],
+  parameters: [],
+  fields: [{name: f_client, type: PyValue::Value}, {name: f_timeout, type: PyInt::Value}, {name: f_ready, type: Bool}]
+}
+
+definition{
+  name: py_dynamic_py_Column_init,
+  parameters: [st : py_dynamic_py_ColumnState, name : (List Nat), kind : (List Nat), nulls : PyInt::Value],
+  result: py_dynamic_py_ColumnState,
+  body: (record py_dynamic_py_ColumnState {f_name := name, f_kind := kind, f_nulls := nulls})
+}
+
+theorem{
+  name: v_py_dynamic_py_Column_init_1,
+  parameters: [],
+  statement: (((PyStr::eq (project (py_dynamic_py_Column_init (record py_dynamic_py_ColumnState {f_name := (nil Nat), f_kind := (nil Nat), f_nulls := (PyInt::lit 3)}) (nil Nat) (nil Nat) (PyInt::lit 3)) f_name) (nil Nat)) && ((PyStr::eq (project (py_dynamic_py_Column_init (record py_dynamic_py_ColumnState {f_name := (nil Nat), f_kind := (nil Nat), f_nulls := (PyInt::lit 3)}) (nil Nat) (nil Nat) (PyInt::lit 3)) f_kind) (nil Nat)) && (PyInt::eq (project (py_dynamic_py_Column_init (record py_dynamic_py_ColumnState {f_name := (nil Nat), f_kind := (nil Nat), f_nulls := (PyInt::lit 3)}) (nil Nat) (nil Nat) (PyInt::lit 3)) f_nulls) (PyInt::lit 3)))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_dynamic_py_Column_init_2,
+  parameters: [],
+  statement: (((PyStr::eq (project (py_dynamic_py_Column_init (record py_dynamic_py_ColumnState {f_name := (cons 115 (cons 52 (nil Nat))), f_kind := (cons 115 (cons 53 (nil Nat))), f_nulls := (PyInt::lit 7)}) (cons 115 (cons 49 (nil Nat))) (cons 115 (cons 50 (nil Nat))) (PyInt::lit 4)) f_name) (cons 115 (cons 49 (nil Nat)))) && ((PyStr::eq (project (py_dynamic_py_Column_init (record py_dynamic_py_ColumnState {f_name := (cons 115 (cons 52 (nil Nat))), f_kind := (cons 115 (cons 53 (nil Nat))), f_nulls := (PyInt::lit 7)}) (cons 115 (cons 49 (nil Nat))) (cons 115 (cons 50 (nil Nat))) (PyInt::lit 4)) f_kind) (cons 115 (cons 50 (nil Nat)))) && (PyInt::eq (project (py_dynamic_py_Column_init (record py_dynamic_py_ColumnState {f_name := (cons 115 (cons 52 (nil Nat))), f_kind := (cons 115 (cons 53 (nil Nat))), f_nulls := (PyInt::lit 7)}) (cons 115 (cons 49 (nil Nat))) (cons 115 (cons 50 (nil Nat))) (PyInt::lit 4)) f_nulls) (PyInt::lit 4)))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_dynamic_py_Column_init_3,
+  parameters: [],
+  statement: (((PyStr::eq (project (py_dynamic_py_Column_init (record py_dynamic_py_ColumnState {f_name := (cons 97 (cons 98 (nil Nat))), f_kind := (cons 97 (cons 98 (nil Nat))), f_nulls := (PyInt::lit 0)}) (cons 97 (cons 98 (nil Nat))) (cons 97 (cons 98 (nil Nat))) (PyInt::lit 0)) f_name) (cons 97 (cons 98 (nil Nat)))) && ((PyStr::eq (project (py_dynamic_py_Column_init (record py_dynamic_py_ColumnState {f_name := (cons 97 (cons 98 (nil Nat))), f_kind := (cons 97 (cons 98 (nil Nat))), f_nulls := (PyInt::lit 0)}) (cons 97 (cons 98 (nil Nat))) (cons 97 (cons 98 (nil Nat))) (PyInt::lit 0)) f_kind) (cons 97 (cons 98 (nil Nat)))) && (PyInt::eq (project (py_dynamic_py_Column_init (record py_dynamic_py_ColumnState {f_name := (cons 97 (cons 98 (nil Nat))), f_kind := (cons 97 (cons 98 (nil Nat))), f_nulls := (PyInt::lit 0)}) (cons 97 (cons 98 (nil Nat))) (cons 97 (cons 98 (nil Nat))) (PyInt::lit 0)) f_nulls) (PyInt::lit 0)))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_dynamic_py_Column_init_4,
+  parameters: [],
+  statement: (((PyStr::eq (project (py_dynamic_py_Column_init (record py_dynamic_py_ColumnState {f_name := (cons 97 (nil Nat)), f_kind := (cons 97 (nil Nat)), f_nulls := (PyInt::litNeg 1)}) (cons 97 (nil Nat)) (cons 97 (nil Nat)) (PyInt::litNeg 1)) f_name) (cons 97 (nil Nat))) && ((PyStr::eq (project (py_dynamic_py_Column_init (record py_dynamic_py_ColumnState {f_name := (cons 97 (nil Nat)), f_kind := (cons 97 (nil Nat)), f_nulls := (PyInt::litNeg 1)}) (cons 97 (nil Nat)) (cons 97 (nil Nat)) (PyInt::litNeg 1)) f_kind) (cons 97 (nil Nat))) && (PyInt::eq (project (py_dynamic_py_Column_init (record py_dynamic_py_ColumnState {f_name := (cons 97 (nil Nat)), f_kind := (cons 97 (nil Nat)), f_nulls := (PyInt::litNeg 1)}) (cons 97 (nil Nat)) (cons 97 (nil Nat)) (PyInt::litNeg 1)) f_nulls) (PyInt::litNeg 1)))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_dynamic_py_Column_init_5,
+  parameters: [],
+  statement: (((PyStr::eq (project (py_dynamic_py_Column_init (record py_dynamic_py_ColumnState {f_name := (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat)))))), f_kind := (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat)))))), f_nulls := (PyInt::lit 1)}) (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat)))))) (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat)))))) (PyInt::lit 1)) f_name) (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat))))))) && ((PyStr::eq (project (py_dynamic_py_Column_init (record py_dynamic_py_ColumnState {f_name := (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat)))))), f_kind := (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat)))))), f_nulls := (PyInt::lit 1)}) (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat)))))) (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat)))))) (PyInt::lit 1)) f_kind) (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat))))))) && (PyInt::eq (project (py_dynamic_py_Column_init (record py_dynamic_py_ColumnState {f_name := (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat)))))), f_kind := (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat)))))), f_nulls := (PyInt::lit 1)}) (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat)))))) (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat)))))) (PyInt::lit 1)) f_nulls) (PyInt::lit 1)))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_dynamic_py_Column_init_6,
+  parameters: [],
+  statement: (((PyStr::eq (project (py_dynamic_py_Column_init (record py_dynamic_py_ColumnState {f_name := (cons 233 (nil Nat)), f_kind := (cons 49 (cons 48 (nil Nat))), f_nulls := (PyInt::lit 0)}) (cons 100 (cons 97 (cons 116 (cons 97 (cons 46 (cons 99 (cons 115 (cons 118 (nil Nat))))))))) (cons 9 (nil Nat)) (PyInt::litNeg 1)) f_name) (cons 100 (cons 97 (cons 116 (cons 97 (cons 46 (cons 99 (cons 115 (cons 118 (nil Nat)))))))))) && ((PyStr::eq (project (py_dynamic_py_Column_init (record py_dynamic_py_ColumnState {f_name := (cons 233 (nil Nat)), f_kind := (cons 49 (cons 48 (nil Nat))), f_nulls := (PyInt::lit 0)}) (cons 100 (cons 97 (cons 116 (cons 97 (cons 46 (cons 99 (cons 115 (cons 118 (nil Nat))))))))) (cons 9 (nil Nat)) (PyInt::litNeg 1)) f_kind) (cons 9 (nil Nat))) && (PyInt::eq (project (py_dynamic_py_Column_init (record py_dynamic_py_ColumnState {f_name := (cons 233 (nil Nat)), f_kind := (cons 49 (cons 48 (nil Nat))), f_nulls := (PyInt::lit 0)}) (cons 100 (cons 97 (cons 116 (cons 97 (cons 46 (cons 99 (cons 115 (cons 118 (nil Nat))))))))) (cons 9 (nil Nat)) (PyInt::litNeg 1)) f_nulls) (PyInt::litNeg 1)))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_dynamic_py_Column_init_7,
+  parameters: [],
+  statement: (((PyStr::eq (project (py_dynamic_py_Column_init (record py_dynamic_py_ColumnState {f_name := (cons 97 (cons 98 (nil Nat))), f_kind := (cons 100 (cons 97 (cons 116 (cons 97 (cons 46 (cons 99 (cons 115 (cons 118 (nil Nat))))))))), f_nulls := (PyInt::litNeg 1)}) (cons 100 (cons 97 (cons 116 (cons 97 (cons 46 (cons 99 (cons 115 (cons 118 (nil Nat))))))))) (cons 9 (nil Nat)) (PyInt::lit 3)) f_name) (cons 100 (cons 97 (cons 116 (cons 97 (cons 46 (cons 99 (cons 115 (cons 118 (nil Nat)))))))))) && ((PyStr::eq (project (py_dynamic_py_Column_init (record py_dynamic_py_ColumnState {f_name := (cons 97 (cons 98 (nil Nat))), f_kind := (cons 100 (cons 97 (cons 116 (cons 97 (cons 46 (cons 99 (cons 115 (cons 118 (nil Nat))))))))), f_nulls := (PyInt::litNeg 1)}) (cons 100 (cons 97 (cons 116 (cons 97 (cons 46 (cons 99 (cons 115 (cons 118 (nil Nat))))))))) (cons 9 (nil Nat)) (PyInt::lit 3)) f_kind) (cons 9 (nil Nat))) && (PyInt::eq (project (py_dynamic_py_Column_init (record py_dynamic_py_ColumnState {f_name := (cons 97 (cons 98 (nil Nat))), f_kind := (cons 100 (cons 97 (cons 116 (cons 97 (cons 46 (cons 99 (cons 115 (cons 118 (nil Nat))))))))), f_nulls := (PyInt::litNeg 1)}) (cons 100 (cons 97 (cons 116 (cons 97 (cons 46 (cons 99 (cons 115 (cons 118 (nil Nat))))))))) (cons 9 (nil Nat)) (PyInt::lit 3)) f_nulls) (PyInt::lit 3)))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_dynamic_py_Column_init_8,
+  parameters: [],
+  statement: (((PyStr::eq (project (py_dynamic_py_Column_init (record py_dynamic_py_ColumnState {f_name := (nil Nat), f_kind := (cons 97 (nil Nat)), f_nulls := (PyInt::lit 3)}) (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat)))))) (cons 97 (nil Nat)) (PyInt::lit 0)) f_name) (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat))))))) && ((PyStr::eq (project (py_dynamic_py_Column_init (record py_dynamic_py_ColumnState {f_name := (nil Nat), f_kind := (cons 97 (nil Nat)), f_nulls := (PyInt::lit 3)}) (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat)))))) (cons 97 (nil Nat)) (PyInt::lit 0)) f_kind) (cons 97 (nil Nat))) && (PyInt::eq (project (py_dynamic_py_Column_init (record py_dynamic_py_ColumnState {f_name := (nil Nat), f_kind := (cons 97 (nil Nat)), f_nulls := (PyInt::lit 3)}) (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat)))))) (cons 97 (nil Nat)) (PyInt::lit 0)) f_nulls) (PyInt::lit 0)))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+definition{
+  name: py_dynamic_py_Service_init,
+  parameters: [st : py_dynamic_py_ServiceState, client : PyValue::Value, timeout : PyInt::Value],
+  result: py_dynamic_py_ServiceState,
+  body: (record py_dynamic_py_ServiceState {f_client := client, f_timeout := timeout, f_ready := (not (PyValue::isNone client))})
+}
+
+theorem{
+  name: v_py_dynamic_py_Service_init_1,
+  parameters: [],
+  statement: (((PyValue::eq (project (py_dynamic_py_Service_init (record py_dynamic_py_ServiceState {f_client := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)), f_timeout := (PyInt::lit 3), f_ready := true}) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)) (PyInt::lit 3)) f_client) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd))) && ((PyInt::eq (project (py_dynamic_py_Service_init (record py_dynamic_py_ServiceState {f_client := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)), f_timeout := (PyInt::lit 3), f_ready := true}) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)) (PyInt::lit 3)) f_timeout) (PyInt::lit 3)) && (((project (py_dynamic_py_Service_init (record py_dynamic_py_ServiceState {f_client := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)), f_timeout := (PyInt::lit 3), f_ready := true}) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)) (PyInt::lit 3)) f_ready) && true) || ((not (project (py_dynamic_py_Service_init (record py_dynamic_py_ServiceState {f_client := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)), f_timeout := (PyInt::lit 3), f_ready := true}) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)) (PyInt::lit 3)) f_ready)) && (not true))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_dynamic_py_Service_init_2,
+  parameters: [],
+  statement: (((PyValue::eq (project (py_dynamic_py_Service_init (record py_dynamic_py_ServiceState {f_client := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 3)) (ctor PyValue::Value.DictEnd)), f_timeout := (PyInt::lit 5), f_ready := false}) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)) (PyInt::lit 3)) f_client) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd))) && ((PyInt::eq (project (py_dynamic_py_Service_init (record py_dynamic_py_ServiceState {f_client := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 3)) (ctor PyValue::Value.DictEnd)), f_timeout := (PyInt::lit 5), f_ready := false}) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)) (PyInt::lit 3)) f_timeout) (PyInt::lit 3)) && (((project (py_dynamic_py_Service_init (record py_dynamic_py_ServiceState {f_client := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 3)) (ctor PyValue::Value.DictEnd)), f_timeout := (PyInt::lit 5), f_ready := false}) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)) (PyInt::lit 3)) f_ready) && true) || ((not (project (py_dynamic_py_Service_init (record py_dynamic_py_ServiceState {f_client := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 3)) (ctor PyValue::Value.DictEnd)), f_timeout := (PyInt::lit 5), f_ready := false}) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)) (PyInt::lit 3)) f_ready)) && (not true))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_dynamic_py_Service_init_3,
+  parameters: [],
+  statement: (((PyValue::eq (project (py_dynamic_py_Service_init (record py_dynamic_py_ServiceState {f_client := (ctor PyValue::Value.DictEnd), f_timeout := (PyInt::lit 0), f_ready := false}) (ctor PyValue::Value.DictEnd) (PyInt::lit 0)) f_client) (ctor PyValue::Value.DictEnd)) && ((PyInt::eq (project (py_dynamic_py_Service_init (record py_dynamic_py_ServiceState {f_client := (ctor PyValue::Value.DictEnd), f_timeout := (PyInt::lit 0), f_ready := false}) (ctor PyValue::Value.DictEnd) (PyInt::lit 0)) f_timeout) (PyInt::lit 0)) && (((project (py_dynamic_py_Service_init (record py_dynamic_py_ServiceState {f_client := (ctor PyValue::Value.DictEnd), f_timeout := (PyInt::lit 0), f_ready := false}) (ctor PyValue::Value.DictEnd) (PyInt::lit 0)) f_ready) && true) || ((not (project (py_dynamic_py_Service_init (record py_dynamic_py_ServiceState {f_client := (ctor PyValue::Value.DictEnd), f_timeout := (PyInt::lit 0), f_ready := false}) (ctor PyValue::Value.DictEnd) (PyInt::lit 0)) f_ready)) && (not true))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_dynamic_py_Service_init_4,
+  parameters: [],
+  statement: (((PyValue::eq (project (py_dynamic_py_Service_init (record py_dynamic_py_ServiceState {f_client := (PyValue::none), f_timeout := (PyInt::litNeg 1), f_ready := true}) (PyValue::none) (PyInt::litNeg 1)) f_client) (PyValue::none)) && ((PyInt::eq (project (py_dynamic_py_Service_init (record py_dynamic_py_ServiceState {f_client := (PyValue::none), f_timeout := (PyInt::litNeg 1), f_ready := true}) (PyValue::none) (PyInt::litNeg 1)) f_timeout) (PyInt::litNeg 1)) && (((project (py_dynamic_py_Service_init (record py_dynamic_py_ServiceState {f_client := (PyValue::none), f_timeout := (PyInt::litNeg 1), f_ready := true}) (PyValue::none) (PyInt::litNeg 1)) f_ready) && false) || ((not (project (py_dynamic_py_Service_init (record py_dynamic_py_ServiceState {f_client := (PyValue::none), f_timeout := (PyInt::litNeg 1), f_ready := true}) (PyValue::none) (PyInt::litNeg 1)) f_ready)) && (not false))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_dynamic_py_Service_init_5,
+  parameters: [],
+  statement: (((PyValue::eq (project (py_dynamic_py_Service_init (record py_dynamic_py_ServiceState {f_client := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.DictEnd)), f_timeout := (PyInt::lit 1), f_ready := false}) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.DictEnd)) (PyInt::lit 1)) f_client) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.DictEnd))) && ((PyInt::eq (project (py_dynamic_py_Service_init (record py_dynamic_py_ServiceState {f_client := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.DictEnd)), f_timeout := (PyInt::lit 1), f_ready := false}) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.DictEnd)) (PyInt::lit 1)) f_timeout) (PyInt::lit 1)) && (((project (py_dynamic_py_Service_init (record py_dynamic_py_ServiceState {f_client := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.DictEnd)), f_timeout := (PyInt::lit 1), f_ready := false}) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.DictEnd)) (PyInt::lit 1)) f_ready) && true) || ((not (project (py_dynamic_py_Service_init (record py_dynamic_py_ServiceState {f_client := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.DictEnd)), f_timeout := (PyInt::lit 1), f_ready := false}) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.DictEnd)) (PyInt::lit 1)) f_ready)) && (not true))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_dynamic_py_Service_init_6,
+  parameters: [],
+  statement: (((PyValue::eq (project (py_dynamic_py_Service_init (record py_dynamic_py_ServiceState {f_client := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (cons 97 (nil Nat)))) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Nil))) (ctor PyValue::Value.DictEnd)), f_timeout := (PyInt::lit 0), f_ready := true}) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (cons 97 (nil Nat)))) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Nil))) (ctor PyValue::Value.DictEnd)) (PyInt::lit 0)) f_client) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (cons 97 (nil Nat)))) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Nil))) (ctor PyValue::Value.DictEnd))) && ((PyInt::eq (project (py_dynamic_py_Service_init (record py_dynamic_py_ServiceState {f_client := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (cons 97 (nil Nat)))) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Nil))) (ctor PyValue::Value.DictEnd)), f_timeout := (PyInt::lit 0), f_ready := true}) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (cons 97 (nil Nat)))) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Nil))) (ctor PyValue::Value.DictEnd)) (PyInt::lit 0)) f_timeout) (PyInt::lit 0)) && (((project (py_dynamic_py_Service_init (record py_dynamic_py_ServiceState {f_client := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (cons 97 (nil Nat)))) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Nil))) (ctor PyValue::Value.DictEnd)), f_timeout := (PyInt::lit 0), f_ready := true}) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (cons 97 (nil Nat)))) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Nil))) (ctor PyValue::Value.DictEnd)) (PyInt::lit 0)) f_ready) && true) || ((not (project (py_dynamic_py_Service_init (record py_dynamic_py_ServiceState {f_client := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (cons 97 (nil Nat)))) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Nil))) (ctor PyValue::Value.DictEnd)), f_timeout := (PyInt::lit 0), f_ready := true}) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (cons 97 (nil Nat)))) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Nil))) (ctor PyValue::Value.DictEnd)) (PyInt::lit 0)) f_ready)) && (not true))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_dynamic_py_Service_init_7,
+  parameters: [],
+  statement: (((PyValue::eq (project (py_dynamic_py_Service_init (record py_dynamic_py_ServiceState {f_client := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (cons 97 (nil Nat)))) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Entry (cons 98 (nil Nat)) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Nil)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.DictEnd))) (ctor PyValue::Value.DictEnd)), f_timeout := (PyInt::litNeg 1), f_ready := true}) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (cons 97 (nil Nat)))) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Entry (cons 98 (nil Nat)) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Nil)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.DictEnd))) (ctor PyValue::Value.DictEnd)) (PyInt::lit 0)) f_client) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (cons 97 (nil Nat)))) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Entry (cons 98 (nil Nat)) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Nil)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.DictEnd))) (ctor PyValue::Value.DictEnd))) && ((PyInt::eq (project (py_dynamic_py_Service_init (record py_dynamic_py_ServiceState {f_client := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (cons 97 (nil Nat)))) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Entry (cons 98 (nil Nat)) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Nil)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.DictEnd))) (ctor PyValue::Value.DictEnd)), f_timeout := (PyInt::litNeg 1), f_ready := true}) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (cons 97 (nil Nat)))) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Entry (cons 98 (nil Nat)) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Nil)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.DictEnd))) (ctor PyValue::Value.DictEnd)) (PyInt::lit 0)) f_timeout) (PyInt::lit 0)) && (((project (py_dynamic_py_Service_init (record py_dynamic_py_ServiceState {f_client := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (cons 97 (nil Nat)))) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Entry (cons 98 (nil Nat)) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Nil)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.DictEnd))) (ctor PyValue::Value.DictEnd)), f_timeout := (PyInt::litNeg 1), f_ready := true}) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (cons 97 (nil Nat)))) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Entry (cons 98 (nil Nat)) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Nil)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.DictEnd))) (ctor PyValue::Value.DictEnd)) (PyInt::lit 0)) f_ready) && true) || ((not (project (py_dynamic_py_Service_init (record py_dynamic_py_ServiceState {f_client := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (cons 97 (nil Nat)))) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Entry (cons 98 (nil Nat)) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Nil)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.DictEnd))) (ctor PyValue::Value.DictEnd)), f_timeout := (PyInt::litNeg 1), f_ready := true}) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (cons 97 (nil Nat)))) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Entry (cons 98 (nil Nat)) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Nil)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.DictEnd))) (ctor PyValue::Value.DictEnd)) (PyInt::lit 0)) f_ready)) && (not true))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_dynamic_py_Service_init_8,
+  parameters: [],
+  statement: (((PyValue::eq (project (py_dynamic_py_Service_init (record py_dynamic_py_ServiceState {f_client := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (cons 97 (nil Nat)))) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.DictEnd)), f_timeout := (PyInt::lit 3), f_ready := false}) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (cons 97 (nil Nat)))) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.DictEnd)) (PyInt::litNeg 1)) f_client) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (cons 97 (nil Nat)))) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.DictEnd))) && ((PyInt::eq (project (py_dynamic_py_Service_init (record py_dynamic_py_ServiceState {f_client := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (cons 97 (nil Nat)))) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.DictEnd)), f_timeout := (PyInt::lit 3), f_ready := false}) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (cons 97 (nil Nat)))) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.DictEnd)) (PyInt::litNeg 1)) f_timeout) (PyInt::litNeg 1)) && (((project (py_dynamic_py_Service_init (record py_dynamic_py_ServiceState {f_client := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (cons 97 (nil Nat)))) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.DictEnd)), f_timeout := (PyInt::lit 3), f_ready := false}) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (cons 97 (nil Nat)))) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.DictEnd)) (PyInt::litNeg 1)) f_ready) && true) || ((not (project (py_dynamic_py_Service_init (record py_dynamic_py_ServiceState {f_client := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (cons 97 (nil Nat)))) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.DictEnd)), f_timeout := (PyInt::lit 3), f_ready := false}) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (cons 97 (nil Nat)))) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.DictEnd)) (PyInt::litNeg 1)) f_ready)) && (not true))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+definition{
+  name: py_dynamic_py_Service_available,
+  parameters: [st : py_dynamic_py_ServiceState],
+  result: Bool,
+  body: ((project st f_ready) && (not (PyValue::isNone (project st f_client))))
+}
+
+theorem{
+  name: v_py_dynamic_py_Service_available_1,
+  parameters: [],
+  statement: ((py_dynamic_py_Service_available (record py_dynamic_py_ServiceState {f_client := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)), f_timeout := (PyInt::lit 3), f_ready := true})) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_dynamic_py_Service_available_2,
+  parameters: [],
+  statement: ((py_dynamic_py_Service_available (record py_dynamic_py_ServiceState {f_client := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)), f_timeout := (PyInt::lit 3), f_ready := false})) = false),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_dynamic_py_Service_available_3,
+  parameters: [],
+  statement: ((py_dynamic_py_Service_available (record py_dynamic_py_ServiceState {f_client := (ctor PyValue::Value.DictEnd), f_timeout := (PyInt::lit 0), f_ready := false})) = false),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_dynamic_py_Service_available_4,
+  parameters: [],
+  statement: ((py_dynamic_py_Service_available (record py_dynamic_py_ServiceState {f_client := (PyValue::none), f_timeout := (PyInt::litNeg 1), f_ready := true})) = false),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_dynamic_py_Service_available_5,
+  parameters: [],
+  statement: ((py_dynamic_py_Service_available (record py_dynamic_py_ServiceState {f_client := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.DictEnd)), f_timeout := (PyInt::lit 1), f_ready := false})) = false),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_dynamic_py_Service_available_6,
+  parameters: [],
+  statement: ((py_dynamic_py_Service_available (record py_dynamic_py_ServiceState {f_client := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (cons 97 (nil Nat)))) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Nil))) (ctor PyValue::Value.DictEnd)), f_timeout := (PyInt::litNeg 1), f_ready := true})) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_dynamic_py_Service_available_7,
+  parameters: [],
+  statement: ((py_dynamic_py_Service_available (record py_dynamic_py_ServiceState {f_client := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (cons 97 (nil Nat)))) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Entry (cons 98 (nil Nat)) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Nil)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.DictEnd))) (ctor PyValue::Value.DictEnd)), f_timeout := (PyInt::lit 3), f_ready := true})) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_dynamic_py_Service_available_8,
+  parameters: [],
+  statement: ((py_dynamic_py_Service_available (record py_dynamic_py_ServiceState {f_client := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (cons 97 (nil Nat)))) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.DictEnd)), f_timeout := (PyInt::lit 1), f_ready := false})) = false),
+  proof: decide{},
+  axioms: []
+}
+
+definition{
+  name: py_dynamic_py_Service_describe,
+  parameters: [st : py_dynamic_py_ServiceState],
+  result: PyValue::Value,
+  body: (PyValue::put (PyValue::put (PyValue::put (ctor PyValue::Value.DictEnd) (cons 114 (cons 101 (cons 97 (cons 100 (cons 121 (nil Nat)))))) (PyValue::ofBool (project st f_ready))) (cons 116 (cons 105 (cons 109 (cons 101 (cons 111 (cons 117 (cons 116 (nil Nat)))))))) (PyValue::ofInt (project st f_timeout))) (cons 99 (cons 108 (cons 105 (cons 101 (cons 110 (cons 116 (nil Nat))))))) (PyValue::ofBool (not (PyValue::isNone (project st f_client)))))
+}
+
+theorem{
+  name: v_py_dynamic_py_Service_describe_1,
+  parameters: [],
+  statement: ((PyValue::eq (py_dynamic_py_Service_describe (record py_dynamic_py_ServiceState {f_client := (ctor PyValue::Value.Entry (cons 99 (cons 108 (cons 105 (cons 101 (cons 110 (cons 116 (nil Nat))))))) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Entry (cons 114 (cons 101 (cons 97 (cons 100 (cons 121 (nil Nat)))))) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Entry (cons 116 (cons 105 (cons 109 (cons 101 (cons 111 (cons 117 (cons 116 (nil Nat)))))))) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)))), f_timeout := (PyInt::lit 3), f_ready := true})) (ctor PyValue::Value.Entry (cons 114 (cons 101 (cons 97 (cons 100 (cons 121 (nil Nat)))))) (PyValue::ofBool true) (ctor PyValue::Value.Entry (cons 116 (cons 105 (cons 109 (cons 101 (cons 111 (cons 117 (cons 116 (nil Nat)))))))) (PyValue::ofInt (PyInt::lit 3)) (ctor PyValue::Value.Entry (cons 99 (cons 108 (cons 105 (cons 101 (cons 110 (cons 116 (nil Nat))))))) (PyValue::ofBool true) (ctor PyValue::Value.DictEnd))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_dynamic_py_Service_describe_2,
+  parameters: [],
+  statement: ((PyValue::eq (py_dynamic_py_Service_describe (record py_dynamic_py_ServiceState {f_client := (ctor PyValue::Value.Entry (cons 99 (cons 108 (cons 105 (cons 101 (cons 110 (cons 116 (nil Nat))))))) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)), f_timeout := (PyInt::lit 3), f_ready := false})) (ctor PyValue::Value.Entry (cons 114 (cons 101 (cons 97 (cons 100 (cons 121 (nil Nat)))))) (PyValue::ofBool false) (ctor PyValue::Value.Entry (cons 116 (cons 105 (cons 109 (cons 101 (cons 111 (cons 117 (cons 116 (nil Nat)))))))) (PyValue::ofInt (PyInt::lit 3)) (ctor PyValue::Value.Entry (cons 99 (cons 108 (cons 105 (cons 101 (cons 110 (cons 116 (nil Nat))))))) (PyValue::ofBool true) (ctor PyValue::Value.DictEnd))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_dynamic_py_Service_describe_3,
+  parameters: [],
+  statement: ((PyValue::eq (py_dynamic_py_Service_describe (record py_dynamic_py_ServiceState {f_client := (ctor PyValue::Value.DictEnd), f_timeout := (PyInt::lit 0), f_ready := false})) (ctor PyValue::Value.Entry (cons 114 (cons 101 (cons 97 (cons 100 (cons 121 (nil Nat)))))) (PyValue::ofBool false) (ctor PyValue::Value.Entry (cons 116 (cons 105 (cons 109 (cons 101 (cons 111 (cons 117 (cons 116 (nil Nat)))))))) (PyValue::ofInt (PyInt::lit 0)) (ctor PyValue::Value.Entry (cons 99 (cons 108 (cons 105 (cons 101 (cons 110 (cons 116 (nil Nat))))))) (PyValue::ofBool true) (ctor PyValue::Value.DictEnd))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_dynamic_py_Service_describe_4,
+  parameters: [],
+  statement: ((PyValue::eq (py_dynamic_py_Service_describe (record py_dynamic_py_ServiceState {f_client := (PyValue::none), f_timeout := (PyInt::litNeg 1), f_ready := true})) (ctor PyValue::Value.Entry (cons 114 (cons 101 (cons 97 (cons 100 (cons 121 (nil Nat)))))) (PyValue::ofBool true) (ctor PyValue::Value.Entry (cons 116 (cons 105 (cons 109 (cons 101 (cons 111 (cons 117 (cons 116 (nil Nat)))))))) (PyValue::ofInt (PyInt::litNeg 1)) (ctor PyValue::Value.Entry (cons 99 (cons 108 (cons 105 (cons 101 (cons 110 (cons 116 (nil Nat))))))) (PyValue::ofBool false) (ctor PyValue::Value.DictEnd))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_dynamic_py_Service_describe_5,
+  parameters: [],
+  statement: ((PyValue::eq (py_dynamic_py_Service_describe (record py_dynamic_py_ServiceState {f_client := (ctor PyValue::Value.Entry (cons 99 (cons 108 (cons 105 (cons 101 (cons 110 (cons 116 (nil Nat))))))) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.Entry (cons 114 (cons 101 (cons 97 (cons 100 (cons 121 (nil Nat)))))) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.Entry (cons 116 (cons 105 (cons 109 (cons 101 (cons 111 (cons 117 (cons 116 (nil Nat)))))))) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.DictEnd)))), f_timeout := (PyInt::lit 1), f_ready := false})) (ctor PyValue::Value.Entry (cons 114 (cons 101 (cons 97 (cons 100 (cons 121 (nil Nat)))))) (PyValue::ofBool false) (ctor PyValue::Value.Entry (cons 116 (cons 105 (cons 109 (cons 101 (cons 111 (cons 117 (cons 116 (nil Nat)))))))) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Entry (cons 99 (cons 108 (cons 105 (cons 101 (cons 110 (cons 116 (nil Nat))))))) (PyValue::ofBool true) (ctor PyValue::Value.DictEnd))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_dynamic_py_Service_describe_6,
+  parameters: [],
+  statement: ((PyValue::eq (py_dynamic_py_Service_describe (record py_dynamic_py_ServiceState {f_client := (ctor PyValue::Value.Entry (cons 99 (cons 108 (cons 105 (cons 101 (cons 110 (cons 116 (nil Nat))))))) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 99 (cons 108 (cons 105 (cons 101 (cons 110 (cons 116 (nil Nat))))))) (PyValue::ofStr (cons 120 (cons 99 (cons 108 (cons 105 (cons 101 (cons 110 (cons 116 (nil Nat))))))))) (ctor PyValue::Value.Entry (cons 114 (cons 101 (cons 97 (cons 100 (cons 121 (nil Nat)))))) (PyValue::ofStr (cons 120 (cons 114 (cons 101 (cons 97 (cons 100 (cons 121 (nil Nat)))))))) (ctor PyValue::Value.Entry (cons 116 (cons 105 (cons 109 (cons 101 (cons 111 (cons 117 (cons 116 (nil Nat)))))))) (PyValue::ofStr (cons 120 (cons 116 (cons 105 (cons 109 (cons 101 (cons 111 (cons 117 (cons 116 (nil Nat)))))))))) (ctor PyValue::Value.DictEnd)))) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 99 (cons 108 (cons 105 (cons 101 (cons 110 (cons 116 (nil Nat))))))) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Entry (cons 114 (cons 101 (cons 97 (cons 100 (cons 121 (nil Nat)))))) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Entry (cons 116 (cons 105 (cons 109 (cons 101 (cons 111 (cons 117 (cons 116 (nil Nat)))))))) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)))) (ctor PyValue::Value.Nil))) (ctor PyValue::Value.Entry (cons 114 (cons 101 (cons 97 (cons 100 (cons 121 (nil Nat)))))) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 99 (cons 108 (cons 105 (cons 101 (cons 110 (cons 116 (nil Nat))))))) (PyValue::ofStr (cons 120 (cons 99 (cons 108 (cons 105 (cons 101 (cons 110 (cons 116 (nil Nat))))))))) (ctor PyValue::Value.Entry (cons 114 (cons 101 (cons 97 (cons 100 (cons 121 (nil Nat)))))) (PyValue::ofStr (cons 120 (cons 114 (cons 101 (cons 97 (cons 100 (cons 121 (nil Nat)))))))) (ctor PyValue::Value.Entry (cons 116 (cons 105 (cons 109 (cons 101 (cons 111 (cons 117 (cons 116 (nil Nat)))))))) (PyValue::ofStr (cons 120 (cons 116 (cons 105 (cons 109 (cons 101 (cons 111 (cons 117 (cons 116 (nil Nat)))))))))) (ctor PyValue::Value.DictEnd)))) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 99 (cons 108 (cons 105 (cons 101 (cons 110 (cons 116 (nil Nat))))))) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Entry (cons 114 (cons 101 (cons 97 (cons 100 (cons 121 (nil Nat)))))) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Entry (cons 116 (cons 105 (cons 109 (cons 101 (cons 111 (cons 117 (cons 116 (nil Nat)))))))) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)))) (ctor PyValue::Value.Nil))) (ctor PyValue::Value.Entry (cons 116 (cons 105 (cons 109 (cons 101 (cons 111 (cons 117 (cons 116 (nil Nat)))))))) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 99 (cons 108 (cons 105 (cons 101 (cons 110 (cons 116 (nil Nat))))))) (PyValue::ofStr (cons 120 (cons 99 (cons 108 (cons 105 (cons 101 (cons 110 (cons 116 (nil Nat))))))))) (ctor PyValue::Value.Entry (cons 114 (cons 101 (cons 97 (cons 100 (cons 121 (nil Nat)))))) (PyValue::ofStr (cons 120 (cons 114 (cons 101 (cons 97 (cons 100 (cons 121 (nil Nat)))))))) (ctor PyValue::Value.Entry (cons 116 (cons 105 (cons 109 (cons 101 (cons 111 (cons 117 (cons 116 (nil Nat)))))))) (PyValue::ofStr (cons 120 (cons 116 (cons 105 (cons 109 (cons 101 (cons 111 (cons 117 (cons 116 (nil Nat)))))))))) (ctor PyValue::Value.DictEnd)))) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 99 (cons 108 (cons 105 (cons 101 (cons 110 (cons 116 (nil Nat))))))) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Entry (cons 114 (cons 101 (cons 97 (cons 100 (cons 121 (nil Nat)))))) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Entry (cons 116 (cons 105 (cons 109 (cons 101 (cons 111 (cons 117 (cons 116 (nil Nat)))))))) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)))) (ctor PyValue::Value.Nil))) (ctor PyValue::Value.DictEnd)))), f_timeout := (PyInt::lit 0), f_ready := true})) (ctor PyValue::Value.Entry (cons 114 (cons 101 (cons 97 (cons 100 (cons 121 (nil Nat)))))) (PyValue::ofBool true) (ctor PyValue::Value.Entry (cons 116 (cons 105 (cons 109 (cons 101 (cons 111 (cons 117 (cons 116 (nil Nat)))))))) (PyValue::ofInt (PyInt::lit 0)) (ctor PyValue::Value.Entry (cons 99 (cons 108 (cons 105 (cons 101 (cons 110 (cons 116 (nil Nat))))))) (PyValue::ofBool true) (ctor PyValue::Value.DictEnd))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_dynamic_py_Service_describe_7,
+  parameters: [],
+  statement: ((PyValue::eq (py_dynamic_py_Service_describe (record py_dynamic_py_ServiceState {f_client := (ctor PyValue::Value.Entry (cons 99 (cons 108 (cons 105 (cons 101 (cons 110 (cons 116 (nil Nat))))))) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Entry (cons 99 (cons 108 (cons 105 (cons 101 (cons 110 (cons 116 (nil Nat))))))) (PyValue::ofStr (cons 120 (cons 99 (cons 108 (cons 105 (cons 101 (cons 110 (cons 116 (nil Nat))))))))) (ctor PyValue::Value.Entry (cons 114 (cons 101 (cons 97 (cons 100 (cons 121 (nil Nat)))))) (PyValue::ofStr (cons 120 (cons 114 (cons 101 (cons 97 (cons 100 (cons 121 (nil Nat)))))))) (ctor PyValue::Value.Entry (cons 116 (cons 105 (cons 109 (cons 101 (cons 111 (cons 117 (cons 116 (nil Nat)))))))) (PyValue::ofStr (cons 120 (cons 116 (cons 105 (cons 109 (cons 101 (cons 111 (cons 117 (cons 116 (nil Nat)))))))))) (ctor PyValue::Value.DictEnd)))) (ctor PyValue::Value.Entry (cons 98 (nil Nat)) (ctor PyValue::Value.Entry (cons 99 (cons 108 (cons 105 (cons 101 (cons 110 (cons 116 (nil Nat))))))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 99 (cons 108 (cons 105 (cons 101 (cons 110 (cons 116 (nil Nat)))))))) (ctor PyValue::Value.Nil)) (ctor PyValue::Value.Entry (cons 114 (cons 101 (cons 97 (cons 100 (cons 121 (nil Nat)))))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 114 (cons 101 (cons 97 (cons 100 (cons 121 (nil Nat))))))) (ctor PyValue::Value.Nil)) (ctor PyValue::Value.Entry (cons 116 (cons 105 (cons 109 (cons 101 (cons 111 (cons 117 (cons 116 (nil Nat)))))))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 116 (cons 105 (cons 109 (cons 101 (cons 111 (cons 117 (cons 116 (nil Nat))))))))) (ctor PyValue::Value.Nil)) (ctor PyValue::Value.DictEnd)))) (ctor PyValue::Value.DictEnd))) (ctor PyValue::Value.Entry (cons 114 (cons 101 (cons 97 (cons 100 (cons 121 (nil Nat)))))) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Entry (cons 99 (cons 108 (cons 105 (cons 101 (cons 110 (cons 116 (nil Nat))))))) (PyValue::ofStr (cons 120 (cons 99 (cons 108 (cons 105 (cons 101 (cons 110 (cons 116 (nil Nat))))))))) (ctor PyValue::Value.Entry (cons 114 (cons 101 (cons 97 (cons 100 (cons 121 (nil Nat)))))) (PyValue::ofStr (cons 120 (cons 114 (cons 101 (cons 97 (cons 100 (cons 121 (nil Nat)))))))) (ctor PyValue::Value.Entry (cons 116 (cons 105 (cons 109 (cons 101 (cons 111 (cons 117 (cons 116 (nil Nat)))))))) (PyValue::ofStr (cons 120 (cons 116 (cons 105 (cons 109 (cons 101 (cons 111 (cons 117 (cons 116 (nil Nat)))))))))) (ctor PyValue::Value.DictEnd)))) (ctor PyValue::Value.Entry (cons 98 (nil Nat)) (ctor PyValue::Value.Entry (cons 99 (cons 108 (cons 105 (cons 101 (cons 110 (cons 116 (nil Nat))))))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 99 (cons 108 (cons 105 (cons 101 (cons 110 (cons 116 (nil Nat)))))))) (ctor PyValue::Value.Nil)) (ctor PyValue::Value.Entry (cons 114 (cons 101 (cons 97 (cons 100 (cons 121 (nil Nat)))))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 114 (cons 101 (cons 97 (cons 100 (cons 121 (nil Nat))))))) (ctor PyValue::Value.Nil)) (ctor PyValue::Value.Entry (cons 116 (cons 105 (cons 109 (cons 101 (cons 111 (cons 117 (cons 116 (nil Nat)))))))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 116 (cons 105 (cons 109 (cons 101 (cons 111 (cons 117 (cons 116 (nil Nat))))))))) (ctor PyValue::Value.Nil)) (ctor PyValue::Value.DictEnd)))) (ctor PyValue::Value.DictEnd))) (ctor PyValue::Value.Entry (cons 116 (cons 105 (cons 109 (cons 101 (cons 111 (cons 117 (cons 116 (nil Nat)))))))) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Entry (cons 99 (cons 108 (cons 105 (cons 101 (cons 110 (cons 116 (nil Nat))))))) (PyValue::ofStr (cons 120 (cons 99 (cons 108 (cons 105 (cons 101 (cons 110 (cons 116 (nil Nat))))))))) (ctor PyValue::Value.Entry (cons 114 (cons 101 (cons 97 (cons 100 (cons 121 (nil Nat)))))) (PyValue::ofStr (cons 120 (cons 114 (cons 101 (cons 97 (cons 100 (cons 121 (nil Nat)))))))) (ctor PyValue::Value.Entry (cons 116 (cons 105 (cons 109 (cons 101 (cons 111 (cons 117 (cons 116 (nil Nat)))))))) (PyValue::ofStr (cons 120 (cons 116 (cons 105 (cons 109 (cons 101 (cons 111 (cons 117 (cons 116 (nil Nat)))))))))) (ctor PyValue::Value.DictEnd)))) (ctor PyValue::Value.Entry (cons 98 (nil Nat)) (ctor PyValue::Value.Entry (cons 99 (cons 108 (cons 105 (cons 101 (cons 110 (cons 116 (nil Nat))))))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 99 (cons 108 (cons 105 (cons 101 (cons 110 (cons 116 (nil Nat)))))))) (ctor PyValue::Value.Nil)) (ctor PyValue::Value.Entry (cons 114 (cons 101 (cons 97 (cons 100 (cons 121 (nil Nat)))))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 114 (cons 101 (cons 97 (cons 100 (cons 121 (nil Nat))))))) (ctor PyValue::Value.Nil)) (ctor PyValue::Value.Entry (cons 116 (cons 105 (cons 109 (cons 101 (cons 111 (cons 117 (cons 116 (nil Nat)))))))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 116 (cons 105 (cons 109 (cons 101 (cons 111 (cons 117 (cons 116 (nil Nat))))))))) (ctor PyValue::Value.Nil)) (ctor PyValue::Value.DictEnd)))) (ctor PyValue::Value.DictEnd))) (ctor PyValue::Value.DictEnd)))), f_timeout := (PyInt::lit 1), f_ready := false})) (ctor PyValue::Value.Entry (cons 114 (cons 101 (cons 97 (cons 100 (cons 121 (nil Nat)))))) (PyValue::ofBool false) (ctor PyValue::Value.Entry (cons 116 (cons 105 (cons 109 (cons 101 (cons 111 (cons 117 (cons 116 (nil Nat)))))))) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Entry (cons 99 (cons 108 (cons 105 (cons 101 (cons 110 (cons 116 (nil Nat))))))) (PyValue::ofBool true) (ctor PyValue::Value.DictEnd))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_dynamic_py_Service_describe_8,
+  parameters: [],
+  statement: ((PyValue::eq (py_dynamic_py_Service_describe (record py_dynamic_py_ServiceState {f_client := (ctor PyValue::Value.Entry (cons 99 (cons 108 (cons 105 (cons 101 (cons 110 (cons 116 (nil Nat))))))) (ctor PyValue::Value.Entry (cons 99 (cons 108 (cons 105 (cons 101 (cons 110 (cons 116 (nil Nat))))))) (PyValue::ofStr (cons 120 (cons 99 (cons 108 (cons 105 (cons 101 (cons 110 (cons 116 (nil Nat))))))))) (ctor PyValue::Value.Entry (cons 114 (cons 101 (cons 97 (cons 100 (cons 121 (nil Nat)))))) (PyValue::ofStr (cons 120 (cons 114 (cons 101 (cons 97 (cons 100 (cons 121 (nil Nat)))))))) (ctor PyValue::Value.Entry (cons 116 (cons 105 (cons 109 (cons 101 (cons 111 (cons 117 (cons 116 (nil Nat)))))))) (PyValue::ofStr (cons 120 (cons 116 (cons 105 (cons 109 (cons 101 (cons 111 (cons 117 (cons 116 (nil Nat)))))))))) (ctor PyValue::Value.DictEnd)))) (ctor PyValue::Value.Entry (cons 114 (cons 101 (cons 97 (cons 100 (cons 121 (nil Nat)))))) (ctor PyValue::Value.Entry (cons 99 (cons 108 (cons 105 (cons 101 (cons 110 (cons 116 (nil Nat))))))) (PyValue::ofStr (cons 120 (cons 99 (cons 108 (cons 105 (cons 101 (cons 110 (cons 116 (nil Nat))))))))) (ctor PyValue::Value.Entry (cons 114 (cons 101 (cons 97 (cons 100 (cons 121 (nil Nat)))))) (PyValue::ofStr (cons 120 (cons 114 (cons 101 (cons 97 (cons 100 (cons 121 (nil Nat)))))))) (ctor PyValue::Value.Entry (cons 116 (cons 105 (cons 109 (cons 101 (cons 111 (cons 117 (cons 116 (nil Nat)))))))) (PyValue::ofStr (cons 120 (cons 116 (cons 105 (cons 109 (cons 101 (cons 111 (cons 117 (cons 116 (nil Nat)))))))))) (ctor PyValue::Value.DictEnd)))) (ctor PyValue::Value.Entry (cons 116 (cons 105 (cons 109 (cons 101 (cons 111 (cons 117 (cons 116 (nil Nat)))))))) (ctor PyValue::Value.Entry (cons 99 (cons 108 (cons 105 (cons 101 (cons 110 (cons 116 (nil Nat))))))) (PyValue::ofStr (cons 120 (cons 99 (cons 108 (cons 105 (cons 101 (cons 110 (cons 116 (nil Nat))))))))) (ctor PyValue::Value.Entry (cons 114 (cons 101 (cons 97 (cons 100 (cons 121 (nil Nat)))))) (PyValue::ofStr (cons 120 (cons 114 (cons 101 (cons 97 (cons 100 (cons 121 (nil Nat)))))))) (ctor PyValue::Value.Entry (cons 116 (cons 105 (cons 109 (cons 101 (cons 111 (cons 117 (cons 116 (nil Nat)))))))) (PyValue::ofStr (cons 120 (cons 116 (cons 105 (cons 109 (cons 101 (cons 111 (cons 117 (cons 116 (nil Nat)))))))))) (ctor PyValue::Value.DictEnd)))) (ctor PyValue::Value.DictEnd)))), f_timeout := (PyInt::lit 2), f_ready := true})) (ctor PyValue::Value.Entry (cons 114 (cons 101 (cons 97 (cons 100 (cons 121 (nil Nat)))))) (PyValue::ofBool true) (ctor PyValue::Value.Entry (cons 116 (cons 105 (cons 109 (cons 101 (cons 111 (cons 117 (cons 116 (nil Nat)))))))) (PyValue::ofInt (PyInt::lit 2)) (ctor PyValue::Value.Entry (cons 99 (cons 108 (cons 105 (cons 101 (cons 110 (cons 116 (nil Nat))))))) (PyValue::ofBool true) (ctor PyValue::Value.DictEnd))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+definition{
+  name: py_dynamic_py_Service_handle,
+  parameters: [st : py_dynamic_py_ServiceState],
+  result: PyValue::Value,
+  body: (project st f_client)
+}
+
+theorem{
+  name: v_py_dynamic_py_Service_handle_1,
+  parameters: [],
+  statement: ((PyValue::eq (py_dynamic_py_Service_handle (record py_dynamic_py_ServiceState {f_client := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)), f_timeout := (PyInt::lit 3), f_ready := true})) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_dynamic_py_Service_handle_2,
+  parameters: [],
+  statement: ((PyValue::eq (py_dynamic_py_Service_handle (record py_dynamic_py_ServiceState {f_client := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)), f_timeout := (PyInt::lit 3), f_ready := false})) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_dynamic_py_Service_handle_3,
+  parameters: [],
+  statement: ((PyValue::eq (py_dynamic_py_Service_handle (record py_dynamic_py_ServiceState {f_client := (ctor PyValue::Value.DictEnd), f_timeout := (PyInt::lit 0), f_ready := false})) (ctor PyValue::Value.DictEnd)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_dynamic_py_Service_handle_4,
+  parameters: [],
+  statement: ((PyValue::eq (py_dynamic_py_Service_handle (record py_dynamic_py_ServiceState {f_client := (PyValue::none), f_timeout := (PyInt::litNeg 1), f_ready := true})) (PyValue::none)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_dynamic_py_Service_handle_5,
+  parameters: [],
+  statement: ((PyValue::eq (py_dynamic_py_Service_handle (record py_dynamic_py_ServiceState {f_client := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.DictEnd)), f_timeout := (PyInt::lit 1), f_ready := false})) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.DictEnd))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_dynamic_py_Service_handle_6,
+  parameters: [],
+  statement: ((PyValue::eq (py_dynamic_py_Service_handle (record py_dynamic_py_ServiceState {f_client := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (cons 97 (nil Nat)))) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Nil))) (ctor PyValue::Value.DictEnd)), f_timeout := (PyInt::lit 0), f_ready := false})) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (cons 97 (nil Nat)))) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Nil))) (ctor PyValue::Value.DictEnd))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_dynamic_py_Service_handle_7,
+  parameters: [],
+  statement: ((PyValue::eq (py_dynamic_py_Service_handle (record py_dynamic_py_ServiceState {f_client := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (cons 97 (nil Nat)))) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Entry (cons 98 (nil Nat)) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Nil)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.DictEnd))) (ctor PyValue::Value.DictEnd)), f_timeout := (PyInt::lit 0), f_ready := false})) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (cons 97 (nil Nat)))) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.Entry (cons 98 (nil Nat)) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 97 (nil Nat))) (ctor PyValue::Value.Nil)) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.DictEnd))) (ctor PyValue::Value.DictEnd))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_dynamic_py_Service_handle_8,
+  parameters: [],
+  statement: ((PyValue::eq (py_dynamic_py_Service_handle (record py_dynamic_py_ServiceState {f_client := (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (cons 97 (nil Nat)))) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.DictEnd)), f_timeout := (PyInt::lit 2), f_ready := true})) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (PyValue::ofStr (cons 120 (cons 97 (nil Nat)))) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.DictEnd))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+definition{
+  name: py_dynamic_py_first_or,
+  parameters: [items : PyValue::Value, fallback : PyValue::Value],
+  result: PyValue::Value,
+  body: (if (PyValue::truthy items) then (PyValue::index items (PyInt::lit 0)) else fallback)
+}
+
+theorem{
+  name: v_py_dynamic_py_first_or_1,
+  parameters: [],
+  statement: ((PyValue::eq (py_dynamic_py_first_or (ctor PyValue::Value.DictEnd) (ctor PyValue::Value.DictEnd)) (ctor PyValue::Value.DictEnd)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_dynamic_py_first_or_2,
+  parameters: [],
+  statement: ((PyValue::eq (py_dynamic_py_first_or (PyValue::none) (PyValue::none)) (PyValue::none)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+definition{
+  name: py_dynamic_py_is_numeric,
+  parameters: [col : PyValue::Value],
+  result: Bool,
+  body: ((PyValue::eq (PyValue::getOr col (cons 107 (cons 105 (cons 110 (cons 100 (nil Nat))))) (PyValue::none)) (PyValue::ofStr (cons 105 (cons 110 (cons 116 (nil Nat)))))) || (PyValue::eq (PyValue::getOr col (cons 107 (cons 105 (cons 110 (cons 100 (nil Nat))))) (PyValue::none)) (PyValue::ofStr (cons 102 (cons 108 (cons 111 (cons 97 (cons 116 (nil Nat)))))))))
+}
+
+theorem{
+  name: v_py_dynamic_py_is_numeric_1,
+  parameters: [],
+  statement: ((py_dynamic_py_is_numeric (ctor PyValue::Value.Entry (cons 110 (cons 97 (cons 109 (cons 101 (nil Nat))))) (PyValue::ofStr (nil Nat)) (ctor PyValue::Value.Entry (cons 107 (cons 105 (cons 110 (cons 100 (nil Nat))))) (PyValue::ofStr (nil Nat)) (ctor PyValue::Value.Entry (cons 110 (cons 117 (cons 108 (cons 108 (cons 115 (nil Nat)))))) (PyValue::ofInt (PyInt::lit 3)) (ctor PyValue::Value.DictEnd))))) = false),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_dynamic_py_is_numeric_2,
+  parameters: [],
+  statement: ((py_dynamic_py_is_numeric (ctor PyValue::Value.Entry (cons 110 (cons 97 (cons 109 (cons 101 (nil Nat))))) (PyValue::ofStr (cons 115 (cons 49 (nil Nat)))) (ctor PyValue::Value.Entry (cons 107 (cons 105 (cons 110 (cons 100 (nil Nat))))) (PyValue::ofStr (cons 115 (cons 50 (nil Nat)))) (ctor PyValue::Value.Entry (cons 110 (cons 117 (cons 108 (cons 108 (cons 115 (nil Nat)))))) (PyValue::ofInt (PyInt::lit 4)) (ctor PyValue::Value.DictEnd))))) = false),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_dynamic_py_is_numeric_3,
+  parameters: [],
+  statement: ((py_dynamic_py_is_numeric (ctor PyValue::Value.Entry (cons 110 (cons 97 (cons 109 (cons 101 (nil Nat))))) (PyValue::ofStr (cons 97 (cons 98 (nil Nat)))) (ctor PyValue::Value.Entry (cons 107 (cons 105 (cons 110 (cons 100 (nil Nat))))) (PyValue::ofStr (cons 97 (cons 98 (nil Nat)))) (ctor PyValue::Value.Entry (cons 110 (cons 117 (cons 108 (cons 108 (cons 115 (nil Nat)))))) (PyValue::ofInt (PyInt::lit 0)) (ctor PyValue::Value.DictEnd))))) = false),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_dynamic_py_is_numeric_4,
+  parameters: [],
+  statement: ((py_dynamic_py_is_numeric (ctor PyValue::Value.Entry (cons 110 (cons 97 (cons 109 (cons 101 (nil Nat))))) (PyValue::ofStr (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat))))))) (ctor PyValue::Value.Entry (cons 107 (cons 105 (cons 110 (cons 100 (nil Nat))))) (PyValue::ofStr (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat))))))) (ctor PyValue::Value.Entry (cons 110 (cons 117 (cons 108 (cons 108 (cons 115 (nil Nat)))))) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd))))) = false),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_dynamic_py_is_numeric_5,
+  parameters: [],
+  statement: ((py_dynamic_py_is_numeric (ctor PyValue::Value.Entry (cons 110 (cons 97 (cons 109 (cons 101 (nil Nat))))) (PyValue::ofStr (cons 102 (cons 108 (cons 111 (cons 97 (cons 116 (nil Nat))))))) (ctor PyValue::Value.Entry (cons 107 (cons 105 (cons 110 (cons 100 (nil Nat))))) (PyValue::ofStr (cons 102 (cons 108 (cons 111 (cons 97 (cons 116 (nil Nat))))))) (ctor PyValue::Value.Entry (cons 110 (cons 117 (cons 108 (cons 108 (cons 115 (nil Nat)))))) (PyValue::ofInt (PyInt::lit 2)) (ctor PyValue::Value.DictEnd))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_dynamic_py_is_numeric_6,
+  parameters: [],
+  statement: ((py_dynamic_py_is_numeric (ctor PyValue::Value.Entry (cons 110 (cons 97 (cons 109 (cons 101 (nil Nat))))) (PyValue::ofStr (cons 105 (cons 110 (cons 116 (nil Nat))))) (ctor PyValue::Value.Entry (cons 107 (cons 105 (cons 110 (cons 100 (nil Nat))))) (PyValue::ofStr (cons 105 (cons 110 (cons 116 (nil Nat))))) (ctor PyValue::Value.Entry (cons 110 (cons 117 (cons 108 (cons 108 (cons 115 (nil Nat)))))) (PyValue::ofInt (PyInt::lit 0)) (ctor PyValue::Value.DictEnd))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_dynamic_py_is_numeric_7,
+  parameters: [],
+  statement: ((py_dynamic_py_is_numeric (ctor PyValue::Value.Entry (cons 110 (cons 97 (cons 109 (cons 101 (nil Nat))))) (PyValue::ofStr (cons 107 (cons 105 (cons 110 (cons 100 (nil Nat)))))) (ctor PyValue::Value.Entry (cons 107 (cons 105 (cons 110 (cons 100 (nil Nat))))) (PyValue::ofStr (cons 107 (cons 105 (cons 110 (cons 100 (nil Nat)))))) (ctor PyValue::Value.Entry (cons 110 (cons 117 (cons 108 (cons 108 (cons 115 (nil Nat)))))) (PyValue::ofInt (PyInt::litNeg 1)) (ctor PyValue::Value.DictEnd))))) = false),
+  proof: decide{},
+  axioms: []
+}
+
+definition{
+  name: py_dynamic_py_label,
+  parameters: [col : PyValue::Value],
+  result: (List Nat),
+  body: (PyValue::asStr (if (PyFloat::lt (PyFloat::exact (PyInt::lit 0)) (PyValue::num (PyValue::getOr col (cons 110 (cons 117 (cons 108 (cons 108 (cons 115 (nil Nat)))))) (PyValue::none)))) then (PyValue::ofStr (PyStr::concat (PyValue::asStr (PyValue::getOr col (cons 110 (cons 97 (cons 109 (cons 101 (nil Nat))))) (PyValue::none))) (cons 32 (cons 40 (cons 110 (cons 117 (cons 108 (cons 108 (cons 97 (cons 98 (cons 108 (cons 101 (cons 41 (nil Nat)))))))))))))) else (PyValue::getOr col (cons 110 (cons 97 (cons 109 (cons 101 (nil Nat))))) (PyValue::none))))
+}
+
+theorem{
+  name: v_py_dynamic_py_label_1,
+  parameters: [],
+  statement: ((PyStr::eq (py_dynamic_py_label (ctor PyValue::Value.Entry (cons 110 (cons 97 (cons 109 (cons 101 (nil Nat))))) (PyValue::ofStr (nil Nat)) (ctor PyValue::Value.Entry (cons 107 (cons 105 (cons 110 (cons 100 (nil Nat))))) (PyValue::ofStr (nil Nat)) (ctor PyValue::Value.Entry (cons 110 (cons 117 (cons 108 (cons 108 (cons 115 (nil Nat)))))) (PyValue::ofInt (PyInt::lit 3)) (ctor PyValue::Value.DictEnd))))) (cons 32 (cons 40 (cons 110 (cons 117 (cons 108 (cons 108 (cons 97 (cons 98 (cons 108 (cons 101 (cons 41 (nil Nat))))))))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_dynamic_py_label_2,
+  parameters: [],
+  statement: ((PyStr::eq (py_dynamic_py_label (ctor PyValue::Value.Entry (cons 110 (cons 97 (cons 109 (cons 101 (nil Nat))))) (PyValue::ofStr (cons 115 (cons 49 (nil Nat)))) (ctor PyValue::Value.Entry (cons 107 (cons 105 (cons 110 (cons 100 (nil Nat))))) (PyValue::ofStr (cons 115 (cons 50 (nil Nat)))) (ctor PyValue::Value.Entry (cons 110 (cons 117 (cons 108 (cons 108 (cons 115 (nil Nat)))))) (PyValue::ofInt (PyInt::lit 4)) (ctor PyValue::Value.DictEnd))))) (cons 115 (cons 49 (cons 32 (cons 40 (cons 110 (cons 117 (cons 108 (cons 108 (cons 97 (cons 98 (cons 108 (cons 101 (cons 41 (nil Nat))))))))))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_dynamic_py_label_3,
+  parameters: [],
+  statement: ((PyStr::eq (py_dynamic_py_label (ctor PyValue::Value.Entry (cons 110 (cons 97 (cons 109 (cons 101 (nil Nat))))) (PyValue::ofStr (cons 97 (cons 98 (nil Nat)))) (ctor PyValue::Value.Entry (cons 107 (cons 105 (cons 110 (cons 100 (nil Nat))))) (PyValue::ofStr (cons 97 (cons 98 (nil Nat)))) (ctor PyValue::Value.Entry (cons 110 (cons 117 (cons 108 (cons 108 (cons 115 (nil Nat)))))) (PyValue::ofInt (PyInt::lit 0)) (ctor PyValue::Value.DictEnd))))) (cons 97 (cons 98 (nil Nat)))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_dynamic_py_label_4,
+  parameters: [],
+  statement: ((PyStr::eq (py_dynamic_py_label (ctor PyValue::Value.Entry (cons 110 (cons 97 (cons 109 (cons 101 (nil Nat))))) (PyValue::ofStr (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat))))))) (ctor PyValue::Value.Entry (cons 107 (cons 105 (cons 110 (cons 100 (nil Nat))))) (PyValue::ofStr (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat))))))) (ctor PyValue::Value.Entry (cons 110 (cons 117 (cons 108 (cons 108 (cons 115 (nil Nat)))))) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd))))) (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (cons 32 (cons 40 (cons 110 (cons 117 (cons 108 (cons 108 (cons 97 (cons 98 (cons 108 (cons 101 (cons 41 (nil Nat)))))))))))))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_dynamic_py_label_5,
+  parameters: [],
+  statement: ((PyStr::eq (py_dynamic_py_label (ctor PyValue::Value.Entry (cons 110 (cons 97 (cons 109 (cons 101 (nil Nat))))) (PyValue::ofStr (cons 32 (cons 40 (cons 110 (cons 117 (cons 108 (cons 108 (cons 97 (cons 98 (cons 108 (cons 101 (cons 41 (nil Nat))))))))))))) (ctor PyValue::Value.Entry (cons 107 (cons 105 (cons 110 (cons 100 (nil Nat))))) (PyValue::ofStr (cons 32 (cons 40 (cons 110 (cons 117 (cons 108 (cons 108 (cons 97 (cons 98 (cons 108 (cons 101 (cons 41 (nil Nat))))))))))))) (ctor PyValue::Value.Entry (cons 110 (cons 117 (cons 108 (cons 108 (cons 115 (nil Nat)))))) (PyValue::ofInt (PyInt::lit 0)) (ctor PyValue::Value.DictEnd))))) (cons 32 (cons 40 (cons 110 (cons 117 (cons 108 (cons 108 (cons 97 (cons 98 (cons 108 (cons 101 (cons 41 (nil Nat))))))))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_dynamic_py_label_6,
+  parameters: [],
+  statement: ((PyStr::eq (py_dynamic_py_label (ctor PyValue::Value.Entry (cons 110 (cons 97 (cons 109 (cons 101 (nil Nat))))) (PyValue::ofStr (cons 110 (cons 97 (cons 109 (cons 101 (nil Nat)))))) (ctor PyValue::Value.Entry (cons 107 (cons 105 (cons 110 (cons 100 (nil Nat))))) (PyValue::ofStr (cons 110 (cons 97 (cons 109 (cons 101 (nil Nat)))))) (ctor PyValue::Value.Entry (cons 110 (cons 117 (cons 108 (cons 108 (cons 115 (nil Nat)))))) (PyValue::ofInt (PyInt::lit 0)) (ctor PyValue::Value.DictEnd))))) (cons 110 (cons 97 (cons 109 (cons 101 (nil Nat)))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_dynamic_py_label_7,
+  parameters: [],
+  statement: ((PyStr::eq (py_dynamic_py_label (ctor PyValue::Value.Entry (cons 110 (cons 97 (cons 109 (cons 101 (nil Nat))))) (PyValue::ofStr (cons 110 (cons 117 (cons 108 (cons 108 (cons 115 (nil Nat))))))) (ctor PyValue::Value.Entry (cons 107 (cons 105 (cons 110 (cons 100 (nil Nat))))) (PyValue::ofStr (cons 110 (cons 117 (cons 108 (cons 108 (cons 115 (nil Nat))))))) (ctor PyValue::Value.Entry (cons 110 (cons 117 (cons 108 (cons 108 (cons 115 (nil Nat)))))) (PyValue::ofInt (PyInt::lit 0)) (ctor PyValue::Value.DictEnd))))) (cons 110 (cons 117 (cons 108 (cons 108 (cons 115 (nil Nat))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+definition{
+  name: py_dynamic_py_nested,
+  parameters: [event : PyValue::Value],
+  result: PyValue::Value,
+  body: (if ((PyValue::isNone event) || (PyValue::isNone (PyValue::getOr event (cons 115 (cons 111 (cons 117 (cons 114 (cons 99 (cons 101 (nil Nat))))))) (PyValue::none)))) then (PyValue::none) else (PyValue::getOr (PyValue::getOr event (cons 115 (cons 111 (cons 117 (cons 114 (cons 99 (cons 101 (nil Nat))))))) (PyValue::none)) (cons 110 (cons 97 (cons 109 (cons 101 (nil Nat))))) (PyValue::none)))
+}
+
+theorem{
+  name: v_py_dynamic_py_nested_1,
+  parameters: [],
+  statement: ((PyValue::eq (py_dynamic_py_nested (PyValue::none)) (PyValue::none)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_dynamic_py_nested_2,
+  parameters: [],
+  statement: ((PyValue::eq (py_dynamic_py_nested (ctor PyValue::Value.Entry (cons 110 (cons 97 (cons 109 (cons 101 (nil Nat))))) (ctor PyValue::Value.Entry (cons 110 (cons 97 (cons 109 (cons 101 (nil Nat))))) (PyValue::ofStr (cons 120 (cons 110 (cons 97 (cons 109 (cons 101 (nil Nat))))))) (ctor PyValue::Value.Entry (cons 115 (cons 111 (cons 117 (cons 114 (cons 99 (cons 101 (nil Nat))))))) (PyValue::ofStr (cons 120 (cons 115 (cons 111 (cons 117 (cons 114 (cons 99 (cons 101 (nil Nat))))))))) (ctor PyValue::Value.DictEnd))) (ctor PyValue::Value.Entry (cons 115 (cons 111 (cons 117 (cons 114 (cons 99 (cons 101 (nil Nat))))))) (ctor PyValue::Value.Entry (cons 110 (cons 97 (cons 109 (cons 101 (nil Nat))))) (PyValue::ofStr (cons 120 (cons 110 (cons 97 (cons 109 (cons 101 (nil Nat))))))) (ctor PyValue::Value.Entry (cons 115 (cons 111 (cons 117 (cons 114 (cons 99 (cons 101 (nil Nat))))))) (PyValue::ofStr (cons 120 (cons 115 (cons 111 (cons 117 (cons 114 (cons 99 (cons 101 (nil Nat))))))))) (ctor PyValue::Value.DictEnd))) (ctor PyValue::Value.DictEnd)))) (PyValue::ofStr (cons 120 (cons 110 (cons 97 (cons 109 (cons 101 (nil Nat)))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+definition{
+  name: py_dynamic_py_pick,
+  parameters: [config : PyValue::Value, key : (List Nat), default : (List Nat)],
+  result: PyValue::Value,
+  body: (if (PyValue::isNone config) then (PyValue::ofStr default) else (PyValue::getOr config key (PyValue::ofStr default)))
+}
+
+theorem{
+  name: v_py_dynamic_py_pick_1,
+  parameters: [],
+  statement: ((PyValue::eq (py_dynamic_py_pick (ctor PyValue::Value.Entry (nil Nat) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Entry (cons 103 (cons 101 (cons 116 (nil Nat)))) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd))) (nil Nat) (nil Nat)) (PyValue::ofInt (PyInt::lit 1))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_dynamic_py_pick_2,
+  parameters: [],
+  statement: ((PyValue::eq (py_dynamic_py_pick (ctor PyValue::Value.Entry (nil Nat) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd)) (cons 115 (cons 50 (nil Nat))) (cons 115 (cons 51 (nil Nat)))) (PyValue::ofStr (cons 115 (cons 51 (nil Nat))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_dynamic_py_pick_3,
+  parameters: [],
+  statement: ((PyValue::eq (py_dynamic_py_pick (ctor PyValue::Value.DictEnd) (cons 97 (cons 98 (nil Nat))) (cons 97 (cons 98 (nil Nat)))) (PyValue::ofStr (cons 97 (cons 98 (nil Nat))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_dynamic_py_pick_4,
+  parameters: [],
+  statement: ((PyValue::eq (py_dynamic_py_pick (PyValue::none) (cons 97 (nil Nat)) (cons 97 (nil Nat))) (PyValue::ofStr (cons 97 (nil Nat)))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_dynamic_py_pick_5,
+  parameters: [],
+  statement: ((PyValue::eq (py_dynamic_py_pick (ctor PyValue::Value.Entry (nil Nat) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.Entry (cons 103 (cons 101 (cons 116 (nil Nat)))) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.DictEnd))) (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat)))))) (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat))))))) (PyValue::ofStr (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat)))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_dynamic_py_pick_6,
+  parameters: [],
+  statement: ((PyValue::eq (py_dynamic_py_pick (ctor PyValue::Value.Entry (nil Nat) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (nil Nat) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.Entry (cons 103 (cons 101 (cons 116 (nil Nat)))) (PyValue::ofStr (cons 120 (cons 103 (cons 101 (cons 116 (nil Nat)))))) (ctor PyValue::Value.DictEnd))) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (nil Nat) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Entry (cons 103 (cons 101 (cons 116 (nil Nat)))) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd))) (ctor PyValue::Value.Nil))) (ctor PyValue::Value.Entry (cons 103 (cons 101 (cons 116 (nil Nat)))) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (nil Nat) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.Entry (cons 103 (cons 101 (cons 116 (nil Nat)))) (PyValue::ofStr (cons 120 (cons 103 (cons 101 (cons 116 (nil Nat)))))) (ctor PyValue::Value.DictEnd))) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (nil Nat) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Entry (cons 103 (cons 101 (cons 116 (nil Nat)))) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd))) (ctor PyValue::Value.Nil))) (ctor PyValue::Value.DictEnd))) (cons 103 (cons 101 (cons 116 (nil Nat)))) (cons 103 (cons 101 (cons 116 (nil Nat))))) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (nil Nat) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.Entry (cons 103 (cons 101 (cons 116 (nil Nat)))) (PyValue::ofStr (cons 120 (cons 103 (cons 101 (cons 116 (nil Nat)))))) (ctor PyValue::Value.DictEnd))) (ctor PyValue::Value.Cons (ctor PyValue::Value.Entry (nil Nat) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.Entry (cons 103 (cons 101 (cons 116 (nil Nat)))) (PyValue::ofInt (PyInt::lit 1)) (ctor PyValue::Value.DictEnd))) (ctor PyValue::Value.Nil)))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_dynamic_py_pick_7,
+  parameters: [],
+  statement: ((PyValue::eq (py_dynamic_py_pick (ctor PyValue::Value.Entry (nil Nat) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Entry (nil Nat) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.Entry (cons 103 (cons 101 (cons 116 (nil Nat)))) (PyValue::ofStr (cons 120 (cons 103 (cons 101 (cons 116 (nil Nat)))))) (ctor PyValue::Value.DictEnd))) (ctor PyValue::Value.Entry (cons 98 (nil Nat)) (ctor PyValue::Value.Entry (nil Nat) (ctor PyValue::Value.Cons (PyValue::ofStr (nil Nat)) (ctor PyValue::Value.Nil)) (ctor PyValue::Value.Entry (cons 103 (cons 101 (cons 116 (nil Nat)))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 103 (cons 101 (cons 116 (nil Nat))))) (ctor PyValue::Value.Nil)) (ctor PyValue::Value.DictEnd))) (ctor PyValue::Value.DictEnd))) (ctor PyValue::Value.Entry (cons 103 (cons 101 (cons 116 (nil Nat)))) (ctor PyValue::Value.Entry (cons 97 (nil Nat)) (ctor PyValue::Value.Entry (nil Nat) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.Entry (cons 103 (cons 101 (cons 116 (nil Nat)))) (PyValue::ofStr (cons 120 (cons 103 (cons 101 (cons 116 (nil Nat)))))) (ctor PyValue::Value.DictEnd))) (ctor PyValue::Value.Entry (cons 98 (nil Nat)) (ctor PyValue::Value.Entry (nil Nat) (ctor PyValue::Value.Cons (PyValue::ofStr (nil Nat)) (ctor PyValue::Value.Nil)) (ctor PyValue::Value.Entry (cons 103 (cons 101 (cons 116 (nil Nat)))) (ctor PyValue::Value.Cons (PyValue::ofStr (cons 103 (cons 101 (cons 116 (nil Nat))))) (ctor PyValue::Value.Nil)) (ctor PyValue::Value.DictEnd))) (ctor PyValue::Value.DictEnd))) (ctor PyValue::Value.DictEnd))) (cons 32 (cons 97 (cons 32 (nil Nat)))) (cons 97 (cons 98 (nil Nat)))) (PyValue::ofStr (cons 97 (cons 98 (nil Nat))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_py_dynamic_py_pick_8,
+  parameters: [],
+  statement: ((PyValue::eq (py_dynamic_py_pick (ctor PyValue::Value.Entry (nil Nat) (ctor PyValue::Value.Entry (nil Nat) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.Entry (cons 103 (cons 101 (cons 116 (nil Nat)))) (PyValue::ofStr (cons 120 (cons 103 (cons 101 (cons 116 (nil Nat)))))) (ctor PyValue::Value.DictEnd))) (ctor PyValue::Value.Entry (cons 103 (cons 101 (cons 116 (nil Nat)))) (ctor PyValue::Value.Entry (nil Nat) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.Entry (cons 103 (cons 101 (cons 116 (nil Nat)))) (PyValue::ofStr (cons 120 (cons 103 (cons 101 (cons 116 (nil Nat)))))) (ctor PyValue::Value.DictEnd))) (ctor PyValue::Value.DictEnd))) (nil Nat) (cons 97 (cons 98 (nil Nat)))) (ctor PyValue::Value.Entry (nil Nat) (PyValue::ofStr (cons 120 (nil Nat))) (ctor PyValue::Value.Entry (cons 103 (cons 101 (cons 116 (nil Nat)))) (PyValue::ofStr (cons 120 (cons 103 (cons 101 (cons 116 (nil Nat)))))) (ctor PyValue::Value.DictEnd)))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+\end{semanticmodule}
+\end{lexlean}

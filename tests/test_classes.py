@@ -31,8 +31,8 @@ class Classes(unittest.TestCase):
 
     def test_every_method_but_those_over_an_unheld_field_is_lifted(self):
         rows = {r["function"].split("::")[1]: r for r in self.rows}
-        self.assertEqual(rows.pop("Meter.scaled")["detail"], "state outside the lift: reads self.scale, a field outside the class's record")
-        self.assertEqual(rows.pop("Meter.__init__")["detail"], "state outside the lift: writes self.scale, a field outside the class's record")
+        self.assertEqual(rows.pop("Meter.scaled")["detail"], "state outside the lift: reads self.high, a field outside the class's record")
+        self.assertEqual(rows.pop("Meter.__init__")["detail"], "form outside the lift: assignment to other than one name")
         self.assertEqual({r["kind"] for r in rows.values()}, {"lifted"})
         self.assertEqual(len(rows), 11)
         self.assertEqual(self.by["Key.label"].state["fields"],
@@ -58,7 +58,7 @@ class Classes(unittest.TestCase):
         self.assertEqual(got["A.called"]["detail"], "call outside the lift: a call of what a property returns")
         self.assertEqual((got["A.twice"]["kind"], got["A.read"]["kind"]), ("lifted", "lifted"))
 
-    def test_fields_the_record_cannot_hold_are_left_out(self):
+    def test_fields_of_no_modelled_type_are_held_as_pyvalues_and_tuples_are_left_out(self):
         got = verdicts(
             "class B:\n    def __init__(self, n: int, f: bytes, o, late: int):\n        self.n = n\n        self.f = f\n        self.o = o\n"
             "        self.twice = 0\n        self.twice = 'a'\n        self.a, self.b = 1, 2\n        late = 'x'\n        self.late = late\n\n"
@@ -70,8 +70,24 @@ class Classes(unittest.TestCase):
             "    def get_late(self) -> int:\n        return self.late\n\n"
             "    def get_other(self) -> int:\n        return self.other\n")
         self.assertEqual(got["B.get_n"]["kind"], "lifted")
-        for name in ("get_f", "get_o", "get_twice", "get_a", "get_late", "get_other"):
+        self.assertNotIn("divergence", got["B.get_n"])
+        for name in ("get_f", "get_o"):
+            self.assertEqual(got[f"B.{name}"]["kind"], "lifted", name)
+            self.assertIn(lift.PLAIN, got[f"B.{name}"]["divergence"], name)
+        # Held as PyValues, they are read as the int the annotation names, and the vectors refuse it: CPython returned a dict.
+        self.assertEqual(got["B.get_twice"]["detail"], "type outside the lift: CPython returned dict where the lift infers Int")
+        for name in ("get_a", "get_other"):
             self.assertEqual(got[f"B.{name}"]["reason"], "state", name)
+        self.assertEqual(got["B.get_late"]["detail"], "type outside the lift: CPython returned dict where the lift infers Int")
+
+
+    def test_fields_that_differ_only_by_underscores_keep_apart(self):
+        """ANIMA's VeryLargeDataset has sample_df and _sample_df; one LexLean name for both is a duplicate field."""
+        names = [lift.field_lex(x) for x in ("x", "_x", "__x", "x_", "_x_")]
+        self.assertEqual(len(set(names)), len(names))
+        got = verdicts("class A:\n    def __init__(self, a: int):\n        self.x = a\n        self._x = 0\n\n"
+                       "    def get(self) -> int:\n        return self.x + self._x\n")
+        self.assertEqual(got["A.get"]["kind"], "lifted")
 
 
 if __name__ == "__main__":

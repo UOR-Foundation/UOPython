@@ -1,0 +1,104 @@
+# The lift register, written by uopython from calls.py: every function by the
+# kappa of its question (module path, qualified name and its ast). A lifted
+# kappa is a claim Lean's kernel checked against CPython's answers; a later
+# run that decides it unlifted is a regression. [lift] counts the functions
+# by table, and each [[construct]] row is what stops the functions it counts,
+# the one that stops the most first: the work queue.
+
+# Honesty report: 10 of 12 functions are lifted; 2
+# are residue, 0 foreign and 0 effect rows.
+# Residue by cause:
+#   call: 2
+
+spec = "uopython/register/1"
+
+[lift]
+functions = 12
+lifted = 10
+residue = 2
+foreign = 0
+effect = 0
+
+[[construct]]
+construct = "call outside the lift: a keyword scaled does not take where it is given"
+cause = "call"
+functions = 1
+
+[[construct]]
+construct = "call outside the lift: count with a default that is not a literal left out"
+cause = "call"
+functions = 1
+
+[[residue]]
+kappa = "ab9ae052653930742f6ecca1b01ec396719bc083d92acc5b00d985658d1b16e7"
+function = "calls.py::made"
+source = "calls.py:44"
+reason = "call"
+detail = "call outside the lift: count with a default that is not a literal left out"
+
+[[residue]]
+kappa = "3aa6d48b4478dafe327eee2611f35b524a7821099bb2946233044bcbdb26c61b"
+function = "calls.py::unknown"
+source = "calls.py:40"
+reason = "call"
+detail = "call outside the lift: a keyword scaled does not take where it is given"
+
+[[lifted]]
+kappa = "1951890f96e5f396f0ccfdf96a4a02414ca88aa5a760f3978faa8b0d2c3a6f79"
+function = "calls.py::Box.__init__"
+source = "calls.py:30"
+definition = "Lifted::py_calls_py_Box_init"
+
+[[lifted]]
+kappa = "3ed2f47899b5f410c4989ef4a97b7e3d60448e21451611021f89c3e656b4492f"
+function = "calls.py::Box.double"
+source = "calls.py:36"
+definition = "Lifted::py_calls_py_Box_double"
+
+[[lifted]]
+kappa = "75bbacb4cb3bd98b8ebae6e01c167fdf13e082fa4ecc7653018bd08c4104770b"
+function = "calls.py::Box.grow"
+source = "calls.py:33"
+definition = "Lifted::py_calls_py_Box_grow"
+
+[[lifted]]
+kappa = "5c26c78653baea7bf18e9962705f84044c47549deb29c1ab5c9b06be6add2eec"
+function = "calls.py::both"
+source = "calls.py:25"
+definition = "Lifted::py_calls_py_both"
+
+[[lifted]]
+kappa = "000a2bcdad05f1cb1f430a9225281214f76fffd0884d7b61657255314e6f323f"
+function = "calls.py::count"
+source = "calls.py:48"
+definition = "Lifted::py_calls_py_count"
+
+[[lifted]]
+kappa = "2f80977b1442bdd67522712df5f388d805650373d86ab5f2d755de90affad596"
+function = "calls.py::named"
+source = "calls.py:21"
+definition = "Lifted::py_calls_py_named"
+
+[[lifted]]
+kappa = "4392c025688f42d2ed1768fd4e785e85002218bdca98b6196daa052ae3b6f919"
+function = "calls.py::scaled"
+source = "calls.py:5"
+definition = "Lifted::py_calls_py_scaled"
+
+[[lifted]]
+kappa = "01c91b3070d7b8fdb9179b2becc2cbd1e6f9b4fedee1376335087c9aa1e76b2e"
+function = "calls.py::shifted"
+source = "calls.py:17"
+definition = "Lifted::py_calls_py_shifted"
+
+[[lifted]]
+kappa = "70ad31ebdce8db509af3838462ef55923526cface6f998bdfb41a19f520b84bc"
+function = "calls.py::tag"
+source = "calls.py:9"
+definition = "Lifted::py_calls_py_tag"
+
+[[lifted]]
+kappa = "b8b94e16f927b0c61e628e1608bc5a848e520268ff7e222a069114bb5954e16f"
+function = "calls.py::twice"
+source = "calls.py:13"
+definition = "Lifted::py_calls_py_twice"

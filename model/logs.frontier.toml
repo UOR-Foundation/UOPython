@@ -1,0 +1,71 @@
+# The lift register, written by uopython from logs.py: every function by the
+# kappa of its question (module path, qualified name and its ast). A lifted
+# kappa is a claim Lean's kernel checked against CPython's answers; a later
+# run that decides it unlifted is a regression. [lift] counts the functions
+# by table, and each [[construct]] row is what stops the functions it counts,
+# the one that stops the most first: the work queue.
+
+# Honesty report: 4 of 6 functions are lifted; 1
+# are residue, 0 foreign and 1 effect rows.
+# Residue by cause:
+#   call: 1
+
+spec = "uopython/register/1"
+
+[lift]
+functions = 6
+lifted = 4
+residue = 1
+foreign = 0
+effect = 1
+
+[[construct]]
+construct = "Log effect: logger"
+cause = "Log effect"
+functions = 1
+
+[[construct]]
+construct = "call outside the lift: a call of a function that logs, whose lines the caller's log would not carry"
+cause = "call"
+functions = 1
+
+[[residue]]
+kappa = "c9b922035f3b305679bb2abdf86cc4efb144205fd828abcb4e634ab0b262d8a1"
+function = "logs.py::caller"
+source = "logs.py:45"
+reason = "call"
+detail = "call outside the lift: a call of a function that logs, whose lines the caller's log would not carry"
+
+[[effect]]
+kappa = "06a607f90b4d292ded644194061f80e0248be24deed049f3286d3d3e7bef3489"
+function = "logs.py::noisy"
+source = "logs.py:40"
+effect = "Log effect: logger"
+
+[[lifted]]
+kappa = "87c08b03a55a57a09cffc9af3444ad405400db9b74f33cd3f62a2c5fde4c00dc"
+function = "logs.py::admit"
+source = "logs.py:8"
+definition = "Lifted::py_logs_py_admit"
+divergence = "each log and print statement is an output (io-log): the function's log definition answers, in order, [level, message] for each log call and [\"print\", values...] for each print, as CPython called them; formatting and where the lines go are the host's; the vectors cover only inputs CPython answered"
+
+[[lifted]]
+kappa = "c2411d27521ebfc6a85c234a4308857bfc2e3f3331123ec6000fb6ed2c0e3ded"
+function = "logs.py::lookup"
+source = "logs.py:27"
+definition = "Lifted::py_logs_py_lookup"
+divergence = "d[k] and l[i] answer None where Python raises KeyError or IndexError; each log and print statement is an output (io-log): the function's log definition answers, in order, [level, message] for each log call and [\"print\", values...] for each print, as CPython called them; formatting and where the lines go are the host's; the vectors cover only inputs CPython answered"
+
+[[lifted]]
+kappa = "03055f8dcd62c224027f7af86e36205afd7572e2c0aa587294a28ddeec5bceb5"
+function = "logs.py::report"
+source = "logs.py:34"
+definition = "Lifted::py_logs_py_report"
+divergence = "each log and print statement is an output (io-log): the function's log definition answers, in order, [level, message] for each log call and [\"print\", values...] for each print, as CPython called them; formatting and where the lines go are the host's; the vectors cover only inputs CPython answered"
+
+[[lifted]]
+kappa = "a2e70ffaecb78263d7b2118bf1d08a6007b8070a09d89bcdc1f52c46a201edf9"
+function = "logs.py::tally"
+source = "logs.py:16"
+definition = "Lifted::py_logs_py_tally"
+divergence = "a for over a value that is not a list, a dict or a str runs no iteration where Python raises TypeError; each log and print statement is an output (io-log): the function's log definition answers, in order, [level, message] for each log call and [\"print\", values...] for each print, as CPython called them; formatting and where the lines go are the host's; the vectors cover only inputs CPython answered"
